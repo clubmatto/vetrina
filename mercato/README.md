@@ -95,6 +95,9 @@ Text-only posts omit the field, and published files keep it as the record of wha
 shipped. A post that ships with several images uses an `images:` list instead, same
 URL form, one entry per image in attach order.
 
+A post that ships with a video uses `video:` and the same URL form. It is the file to
+attach when posting, so the copy does not link to it.
+
 ## Post Images
 
 Articles ship with an OG image. The full style — layout, palette, fonts, the prompt
