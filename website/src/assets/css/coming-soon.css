@@ -26,22 +26,6 @@
   line-height: 1.2;
 }
 
-.coming-soon-features .ds-features-grid {
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--ds-space-3);
-  margin: var(--ds-space-4) 0 var(--ds-space-10) 0;
-}
-
-.coming-soon-features .ds-feature-card h3 {
-  font-size: 1.05rem;
-  margin: 0 0 0.6rem 0;
-}
-
-.coming-soon-features .ds-feature-card p {
-  font-size: 0.95rem;
-  text-wrap: balance;
-}
-
 .coming-soon-waitlist {
   position: relative;
   padding-top: 3rem;
@@ -108,17 +92,7 @@
   margin: 0;
 }
 
-@media (max-width: 1024px) {
-  .coming-soon-features .ds-features-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 @media (max-width: 768px) {
-  .coming-soon-features .ds-features-grid {
-    grid-template-columns: 1fr;
-  }
-
   .coming-soon-waitlist form {
     flex-direction: column;
   }

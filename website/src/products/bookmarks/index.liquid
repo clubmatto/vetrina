@@ -1,60 +1,71 @@
 ---
 layout: page.liquid
 title: Bookmarks
-description: Save anything, find everything. A dead-simple bookmark manager with nested tags and instant search — no link you ever saved will ever get forgotten again.
+description: Save anything, find everything. Nested tags and instant search, a browser extension, and CSV export so your library never gets stuck in a folder tree.
+image: /assets/products/bookmarks/bookmarks-demo-poster.png
+image_width: 1280
+image_height: 720
 ---
-<div class="coming-soon-ribbon-container">
-  <span class="coming-soon-badge">Coming soon</span>
-</div>
 <div class="showcase-header">
   <div class="showcase-page-icon">{{ 'bookmark' | lucide }}</div>
   <h1 class="showcase-page-title">Bookmarks</h1>
   <p class="showcase-page-tagline">Save anything, find everything</p>
+  <p class="showcase-page-lede">
+    Browser bookmarks give you folders, and folders stop working the moment your interests overlap. Bookmarks nests tags
+    instead, so <code>work/clients/acme</code> is one tag, not three folders, and search runs as you type.
+  </p>
+  <div class="showcase-actions">
+    <a href="https://bookmarks.matto.club" class="ds-btn ds-btn--primary">Start bookmarking</a>
+  </div>
 </div>
 
-<div class="coming-soon-features">
+<figure class="product-demo">
+  <video
+    autoplay
+    loop
+    muted
+    playsinline
+    poster="/assets/products/bookmarks/bookmarks-demo-poster.png"
+    aria-label="Bookmarks demo: saving a link with nested tags and finding it again with search"
+  >
+    <source src="/assets/products/bookmarks/bookmarks-demo-16x9.mp4" type="video/mp4">
+  </video>
+  <figcaption class="product-demo-caption">Save a link, tag it, find it again.</figcaption>
+</figure>
+
+<section class="showcase-features">
   <div class="ds-features-grid">
     <div class="ds-feature-card">
       <h3>Nested tags</h3>
-      <p>Use <code>/</code> to nest your tags ala bear.app</p>
+      <p><code>work/clients/acme</code> is one tag, not three folders.</p>
     </div>
     <div class="ds-feature-card">
       <h3>Instant search</h3>
-      <p>Type-as-you-go across title, URL, and tags</p>
+      <p>Search runs as you type across title, URL, and tags.</p>
     </div>
     <div class="ds-feature-card">
-      <h3>Import & export</h3>
-      <p>CSV import/export and JSON API: never locked in</p>
+      <h3>Save from anywhere</h3>
+      <p>The browser extension, the Android share sheet, or one API call.</p>
     </div>
     <div class="ds-feature-card">
-      <h3>Browser extension</h3>
-      <p>Save bookmarks from anywhere</p>
+      <h3>No lock-in</h3>
+      <p>Import and export CSV, and add or find bookmarks through the JSON API.</p>
     </div>
   </div>
-</div>
+</section>
 
-<div class="coming-soon-waitlist" x-data="{ submitted: false }">
-  <p>Leave your email and we'll let you know when Bookmarks is ready.</p>
-  <form
-    x-show="!submitted"
-    @submit.prevent="
-      fetch($el.action, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: $el.email.value,
-          product_id: $el.product_id.value
-        })
-      }).then(r => { if(r.ok) submitted = true })
-    "
-    action="{{ apiBaseUrl }}/waiting-list/signup"
-    method="POST"
-  >
-    <input type="email" name="email" required placeholder="your@email.com">
-    <input type="hidden" name="product_id" value="4099b6e1-8139-410f-92f6-262bdbdd3b34">
-    <button type="submit" class="ds-btn ds-btn--primary">Join waitlist</button>
-  </form>
-  <div class="waiting-list-submitted" x-show="submitted">
-    <p>Thanks! We'll be in touch.</p>
+<section class="product-cta">
+  <div class="product-cta-content">
+    <h2 class="product-cta-title">Free today. Pro later.</h2>
+    <p class="product-cta-desc">
+      Bookmarks is free to use now. Pro is planned, with dead-link checks and an archive. No date yet.
+    </p>
+    <a href="https://bookmarks.matto.club" class="ds-btn ds-btn--primary">Start bookmarking</a>
   </div>
+</section>
+
+<div class="product-tos-link">
+  <a href="/products/bookmarks/privacy/">Privacy policy</a>
+  ·
+  <a href="/products/bookmarks/terms/">Terms of service</a>
 </div>

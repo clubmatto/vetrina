@@ -1,0 +1,143 @@
+---
+layout: page.liquid
+title: Bookmarks Privacy policy
+description: Privacy policy for Bookmarks.
+display_title: Bookmarks Privacy policy
+last_updated: "2026-12-02"
+---
+<div class="ds-prose">
+  <p>Last updated: {{ last_updated | formatDate }}</p>
+
+  <p>
+    Bookmarks is a hosted bookmark manager. Your links live on our servers, tied to your Club Matto account, so this
+    policy covers both the web app and the browser extension. Club Matto is the data controller for that data.
+  </p>
+
+  <h2>Information we collect</h2>
+
+  <p>
+    <strong>Your account.</strong> You sign in with your Club Matto account through our account service. Bookmarks never
+    sees or stores a password. The account service tells us which account you are, and Bookmarks stores that account ID
+    with the bookmarks you save. The email address on the account is shown in the app, but it is not stored in the
+    Bookmarks database. If you use the API, the client signs in the same way and its token is checked with the account
+    service on every call. Bookmarks does not store that token.
+  </p>
+
+  <p>
+    <strong>Your bookmarks.</strong> For each link you save, we store the URL, the title, the tags you give it, whether
+    you marked it unread, and when you saved it. Importing a CSV stores the same fields.
+  </p>
+
+  <p>
+    <strong>Nothing else.</strong> The app does not collect analytics, advertising identifiers, or location data. Our
+    application logs record the path, method, status, and duration of a request, not your IP address or user agent.
+  </p>
+
+  <h2>Browser extension</h2>
+
+  <p>
+    The extension needs to know whether the page you are on is already saved, so once you sign in it reads the active
+    tab's URL. When you switch or load a tab, and when you open the extension, it sends that URL to bookmarks.matto.club
+    and asks whether it matches one of your bookmarks. When you save a page, it sends the URL, the page title, and any
+    tags you add.
+  </p>
+
+  <p>
+    The extension stores your session tokens, the email address shown in its options page, and the last URL it checked
+    in your browser's local extension storage. It does not keep a copy of your browsing history, and it does not send
+    page content. Signing out clears the session, and removing the extension clears everything it stored.
+  </p>
+
+  <p>
+    The extension asks only for the <code>tabs</code> and <code>storage</code> permissions, and it can talk only to
+    bookmarks.matto.club and hub.matto.club.
+  </p>
+
+  <h2>Cookies and local storage</h2>
+
+  <p>When you sign in through the web app, we set two cookies:</p>
+
+  <ul>
+    <li>
+      <strong>Session</strong>: keeps you signed in. It holds a token issued by Club Matto, is HttpOnly and
+      SameSite=Lax, and expires when the session does.
+    </li>
+    <li>
+      <strong>Sign-in</strong>: a short-lived cookie that protects the sign-in round trip. It is deleted as soon as
+      sign-in completes, and expires after ten minutes anyway.
+    </li>
+  </ul>
+
+  <p>
+    The web app also keeps a small cache of pages you have viewed in your browser's local storage, so the Back button
+    restores them. That cache stays on your device, and clearing site data removes it.
+  </p>
+
+  <p>
+    There are no advertising, analytics, or tracking cookies. Cloudflare, our CDN provider, and our hosting provider
+    process connection data such as your IP address to deliver the site and protect it from abuse.
+  </p>
+
+  <h2>How we use your information</h2>
+
+  <p>
+    We use your bookmarks to show them to you, to search them, and to let you export them. We use your account ID to
+    keep each account's bookmarks separate. We do not sell your data, and we do not use it for advertising. We process
+    this data to provide the service you signed up for and to keep it secure.
+  </p>
+
+  <h2>Who processes it</h2>
+
+  <p>
+    Our own servers and database store your bookmarks. Cloudflare delivers the site and sits in front of it. Club
+    Matto's account service handles sign-in and sends the sign-in email through its email provider, Resend. These
+    providers process data on our behalf and only as needed to run the service.
+  </p>
+
+  <p>We do not share your bookmarks with anyone else unless the law requires it.</p>
+
+  <h2>Your data and deletion</h2>
+
+  <p>
+    You can delete individual bookmarks in the app, and you can download everything from the Export page in Settings in
+    CSV format. To delete your account and every bookmark attached to it, use the
+    <a href="https://account.matto.club/delete">account deletion page</a> or <a href="/contact/">contact us</a>. We
+    process deletion requests within 30 days.
+  </p>
+
+  <p>We keep your bookmarks until you delete them or close your account.</p>
+
+  <h2>Security</h2>
+
+  <p>
+    We serve Bookmarks over HTTPS, scope every query to the signed-in account, and keep session cookies out of reach of
+    JavaScript. No service is perfectly secure, but we do not store passwords, and signing out revokes the session
+    token.
+  </p>
+
+  <h2>Your rights</h2>
+
+  <p>
+    You can ask to access, correct, export, or delete the data we hold about you. Export and deletion are available in
+    the app as described above; for anything else, <a href="/contact/">contact us</a>. If you are in the EU or the UK,
+    you also have the right to complain to your data protection authority.
+  </p>
+
+  <h2>Children</h2>
+
+  <p>Bookmarks is not intended for children under 16.</p>
+
+  <h2>Changes to this policy</h2>
+
+  <p>
+    If we change how Bookmarks handles data, we update this page and the date at the top. Where a change materially
+    affects you, we will also notify you by email.
+  </p>
+
+  <h2>Contact</h2>
+
+  <p>
+    If you have questions about this privacy policy, or want to exercise a data right,
+    <a href="/contact/">contact us</a> or email <a href="mailto:hello@matto.club">hello@matto.club</a>.
+  </p>
+</div>
