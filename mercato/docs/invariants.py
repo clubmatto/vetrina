@@ -153,9 +153,13 @@ def main():
         if "## Twitter" not in txt:
             continue
         tw = txt.split("## Twitter")[1].split("## LinkedIn")[0]
-        parts = re.split(r"\n### ", tw)[1:] or [tw]
-        for i, tweet in enumerate(parts, 1):
-            n = len(re.sub(r"https?://\S+", "x" * 23, tweet.strip()))
+        parts = re.split(r"\n### ", tw)[1:]
+        if parts:
+            blocks = [p.strip() for p in parts]
+        else:
+            blocks = [b.strip() for b in re.split(r"\n\s*\n", tw) if b.strip()]
+        for i, tweet in enumerate(blocks, 1):
+            n = len(re.sub(r"https?://\S+", "x" * 23, tweet))
             if n > 280:
                 viol.append(f"tweet over 280 ({n}): {f.name} #{i}")
 
