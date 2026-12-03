@@ -1,5 +1,5 @@
 ---
-title: "Why nested tags beat folders, with the data model to prove it"
+title: "Folders make you pick one place. Tags don't."
 platforms:
   - twitter
   - linkedin
@@ -12,38 +12,32 @@ video: https://github.com/clubmatto/vetrina/blob/main/assets/posts/bookmarks-nes
 
 ## Twitter
 
-Nested tags beat folders, and the schema is the proof.
+Folders make you pick one place for a link. Tags don't.
 
-One flat tag table, no parent pointers. "dev/go" lives under "dev"
-because you typed it. Selecting "dev" is one prefix match.
+Save a link about Go testing. It belongs under dev, under reading,
+and under the client it is for. Type dev/go/testing. One tag, and dev
+shows everything under it.
 
-Three tables, no tree to maintain.
-
-https://matto.club/products/bookmarks
+https://bookmarks.matto.club
 
 ## LinkedIn
 
-Why nested tags beat folders: the data model is the argument.
+Folders make you pick one place. Tags don't.
 
-Folders nest by pointing at each other. Every folder carries a parent id,
-and "everything under X" means walking the tree with a recursive query.
-That is how folder trees work, in bookmark apps and filesystems alike,
-and it leaves you a structure to maintain.
+You save a link about Go testing. It belongs under dev, under reading,
+and under the client it is for. A folder makes you choose. Bookmarks
+doesn't.
 
-Bookmarks does none of that. The whole model is three tables:
-bookmarks, tags, and a join table between them. A tag is just a name in
-one flat table with a unique index per account. Nesting is a naming
-convention: tag something "dev/go" and it lives under "dev" because you
-typed it that way.
+Type dev/go/testing and you have one tag. The slash is the nesting:
+open dev and you see everything under it: dev/go, dev/databases,
+dev/tools. No bookmark to move when your interests overlap.
 
-Selecting a tag is one query: names equal to "dev", plus names starting
-with "dev/". No tree walk, no recursion. The count query is the same
-shape.
+The proof is boring. A tag is just a name in one flat table, and the
+slash is a convention. No parent ids, no tree to walk.
 
-Two details worth stealing: the join table refuses to delete a tag that
-is still in use, and every query is scoped to one account, so nothing
-crosses users.
+The trade is typing: a typo makes a new tag, and autocomplete only knows
+the tags you already have.
 
 Folders are structure you maintain. Nested tags are structure you type.
 
-Check it out: https://matto.club/products/bookmarks
+Check it out: https://bookmarks.matto.club
