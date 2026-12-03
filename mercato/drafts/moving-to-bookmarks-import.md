@@ -7,15 +7,16 @@ publish_date: 2026-12-03
 topics:
   - bookmarks
   - release
+video: https://github.com/clubmatto/vetrina/blob/main/assets/posts/bookmarks-import.mp4
 ---
 
 ## Twitter
 
 ✨ Moving to Bookmarks is now an import button. ✨
 
-It reads the exports you already have: browser HTML, CSV, and JSON from
-Pinboard, Linkding or Firefox. Folders come along as nested tags. The
-settings got a rebuild too.
+It reads browser HTML, CSV, and JSON from Pinboard, Linkding or
+Firefox. Folders arrive as nested tags, wrappers like "Bookmarks bar"
+are dropped, and nothing is written before you confirm.
 
 https://matto.club/products/bookmarks
 
@@ -24,19 +25,20 @@ https://matto.club/products/bookmarks
 ✨ Moving to Bookmarks is now an import button. ✨
 
 Switching bookmarking apps always had the same tax: your library stayed
-behind. The new importer removes it. It reads the three exports people
-actually have: the HTML file every browser writes, CSV, and JSON from
+behind. The importer removes it. It reads the exports people actually
+have: the HTML file every browser writes, CSV, and JSON backups from
 Pinboard, Linkding or Firefox.
 
-Folders come with you as nested tags: a bookmark filed under Dev/Go in your
-export arrives tagged Dev/Go, which is the same convention we wrote about
-today. The wrappers every export adds ("Bookmarks bar", "Favorites")
-disappear automatically, but a folder someone genuinely called "Bookmarks"
-deeper in the tree survives. If a CSV has no column holding the URL, the
-importer asks you to map the columns instead of failing.
+Folders come with you as nested tags. A bookmark filed under dev/go
+arrives tagged dev/go, and the wrappers every export adds ("Bookmarks
+bar", "Favorites") disappear. A folder someone genuinely called
+"Bookmarks" deeper in the tree survives, because only the top level is
+treated as a wrapper. If a CSV header has no URL column, the importer
+asks you to map the columns instead of failing.
 
-The settings around it got a full rebuild too: General, API & Mobile, and a
-Data page that brings bookmarks in and takes a copy out when you need one.
-Your library is never hostage.
+Nothing is written until you confirm: the preview shows the format, the
+bookmark count, the tags and any duplicates first. The settings got a
+rebuild too: Overview, Your data, and Apps & devices, with import and
+export together on one page.
 
 Check it out: https://matto.club/products/bookmarks
