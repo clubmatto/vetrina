@@ -29,8 +29,8 @@ and under the client it is for. A folder makes you choose. Bookmarks
 doesn't.
 
 Type dev/go/testing and you have one tag. The slash is the nesting:
-open dev and you see everything under it: dev/go, dev/databases,
-dev/tools. No bookmark to move when your interests overlap.
+open dev and you see everything under it, including dev/go,
+dev/databases, and dev/tools. No bookmark to move when your interests overlap.
 
 The proof is boring. A tag is just a name in one flat table, and the
 slash is a convention. No parent ids, no tree to walk.
