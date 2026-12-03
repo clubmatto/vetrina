@@ -13,9 +13,8 @@ topics:
 
 Nested tags beat folders, and the schema is the proof.
 
-One flat tag table, no parent pointers anywhere. Tag something "dev/go" and
-it lives under "dev" by typing, not by structure. Selecting "dev" is one
-prefix match that pulls in everything under "dev/".
+One flat tag table, no parent pointers. "dev/go" lives under "dev" because
+you typed it. Selecting "dev" is one prefix match.
 
 Three tables, zero tree code: https://matto.club/products/bookmarks
 
