@@ -13,9 +13,9 @@ topics:
 
 ✨ Moving to Bookmarks is now an import button. ✨
 
-It reads the exports you already have: the HTML every browser writes, CSV,
-and JSON from Pinboard, Linkding or Firefox. Folders come along as nested
-tags, and the settings got a full rebuild while we were in there.
+It reads the exports you already have: browser HTML, CSV, and JSON from
+Pinboard, Linkding or Firefox. Folders come along as nested tags. The
+settings got a rebuild too.
 
 https://matto.club/products/bookmarks
 
