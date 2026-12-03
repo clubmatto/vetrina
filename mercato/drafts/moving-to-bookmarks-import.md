@@ -1,5 +1,5 @@
 ---
-title: "Moving to Bookmarks is now an import button"
+title: "The importer now reads the formats your old app exports"
 platforms:
   - twitter
   - linkedin
@@ -12,9 +12,9 @@ video: https://github.com/clubmatto/vetrina/blob/main/assets/posts/bookmarks-imp
 
 ## Twitter
 
-✨ Moving to Bookmarks is now an import button. ✨
+✨ The importer now reads the formats your old app exports. ✨
 
-It reads browser HTML, CSV, and JSON from Pinboard, Linkding or
+Browser HTML, CSV, and JSON backups from Pinboard, Linkding or
 Firefox. Folders arrive as nested tags, wrappers like "Bookmarks bar"
 are dropped, and nothing is written before you confirm.
 
@@ -22,10 +22,10 @@ https://matto.club/products/bookmarks
 
 ## LinkedIn
 
-✨ Moving to Bookmarks is now an import button. ✨
+✨ The importer now reads the formats your old app exports. ✨
 
-Switching bookmarking apps has always had the same tax: your library stayed
-behind. The importer removes it. It reads the exports people actually
+Importing bookmarks used to require a CSV in one exact shape. We
+improved the importer, and it now reads the exports people actually
 have: the HTML file every browser writes, CSV, and JSON backups from
 Pinboard, Linkding or Firefox.
 
@@ -37,8 +37,6 @@ treated as a wrapper. If a CSV header has no URL column, the importer
 asks you to map the columns instead of failing.
 
 Nothing is written until you confirm: the preview shows the format, the
-bookmark count, the tags and any duplicates first. The settings got a
-rebuild too: Overview, Your data, and Apps & devices, with import and
-export together on one page.
+bookmark count, the tags and any duplicates first.
 
 Check it out: https://matto.club/products/bookmarks
