@@ -30,7 +30,7 @@ and "everything under X" means walking the tree with a recursive query.
 That is how folder trees work, in bookmark apps and filesystems alike,
 and it leaves you a structure to maintain.
 
-Our bookmarking app does none of that. The whole model is three tables:
+Bookmarks does none of that. The whole model is three tables:
 bookmarks, tags, and a join table between them. A tag is just a name in
 one flat table with a unique index per account. Nesting is a naming
 convention: tag something "dev/go" and it lives under "dev" because you

@@ -24,7 +24,7 @@ https://matto.club/products/bookmarks
 
 ✨ Moving to Bookmarks is now an import button. ✨
 
-Switching bookmarking apps always had the same tax: your library stayed
+Switching bookmarking apps has always had the same tax: your library stayed
 behind. The importer removes it. It reads the exports people actually
 have: the HTML file every browser writes, CSV, and JSON backups from
 Pinboard, Linkding or Firefox.
