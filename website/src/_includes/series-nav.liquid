@@ -1,9 +1,10 @@
-{% if series and collections.seriesPosts.length > 1 %}
+{% assign series_posts = collections.seriesPosts | where: 'data.series', series %}
+{% if series and series_posts.length > 1 %}
   {% if series_index %}
     <section class="series-toc" aria-label="Posts in this series">
       <h2>Posts in this series</h2>
       <ol>
-        {% for post in collections.seriesPosts %}
+        {% for post in series_posts %}
           <li
             {% if post.url == page.url %}
               aria-current="page"
@@ -19,7 +20,7 @@
     </section>
   {% else %}
     {% assign isCurrent = false %}
-    {% for post in collections.seriesPosts %}
+    {% for post in series_posts %}
       {% if isCurrent %}
         {% assign nextPost = post %}
         {% break %}
@@ -37,7 +38,7 @@
             <span class="series-nav-title">{{ previousPost.data.title }}</span>
           </a>
         {% endif %}
-        <a class="series-nav-overview" href="{{ collections.seriesPosts[0].url }}">Series overview</a>
+        <a class="series-nav-overview" href="{{ series_posts[0].url }}">Series overview</a>
         {% if nextPost %}
           <a class="series-nav-post series-nav-next" href="{{ nextPost.url }}">
             <span class="series-nav-label">Next</span>
