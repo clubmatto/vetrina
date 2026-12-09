@@ -114,25 +114,25 @@ def pipeline_body():
     labels = ["TEXT", "TOKENS", "EMBEDDING", "BLOCKS", "LOGITS", "NEXT TOKEN"]
     for x, label in zip(xs, labels):
         out.append(box(x, y, w, h))
-        out.append(text(x + 20, y + 30, label, 12, MUTED, MONO, spacing="2"))
+        out.append(text(x + 20, y + 30, label, 18, MUTED, MONO, spacing="2"))
 
-    out.append(text(centers[0], y + 84, "The capital of", 16, TEXT, MONO, "middle"))
-    out.append(text(centers[0], y + 108, "France is", 16, TEXT, MONO, "middle"))
+    out.append(text(centers[0], y + 86, "The capital of", 18, TEXT, MONO, "middle"))
+    out.append(text(centers[0], y + 110, "France is", 18, TEXT, MONO, "middle"))
 
-    out.append(text(centers[1], y + 84, "785 6722 315", 14, TEXT, MONO, "middle"))
-    out.append(text(centers[1], y + 108, "9625 374", 14, TEXT, MONO, "middle"))
+    out.append(text(centers[1], y + 86, "785 6722 315", 18, TEXT, MONO, "middle"))
+    out.append(text(centers[1], y + 110, "9625 374", 18, TEXT, MONO, "middle"))
 
-    out.append(text(centers[2], y + 90, "5 x 1,024", 20, TEXT, MONO, "middle"))
-    out.append(text(centers[2], y + 114, "vectors", 12, MUTED, MONO, "middle"))
+    out.append(text(centers[2], y + 92, "5 x 1,024", 24, TEXT, MONO, "middle"))
+    out.append(text(centers[2], y + 118, "vectors", 18, "#d8dee9", MONO, "middle"))
 
-    out.append(text(centers[3], y + 92, "x 28", 30, LABEL, MONO, "middle"))
-    out.append(text(centers[3], y + 120, "attention +", 11, MUTED, MONO, "middle"))
-    out.append(text(centers[3], y + 136, "feed-forward", 11, MUTED, MONO, "middle"))
+    out.append(text(centers[3], y + 92, "x 28", 34, LABEL, MONO, "middle"))
+    out.append(text(centers[3], y + 124, "attention +", 18, "#d8dee9", MONO, "middle"))
+    out.append(text(centers[3], y + 144, "feed-forward", 18, "#d8dee9", MONO, "middle"))
 
-    out.append(text(centers[4], y + 92, "151,936", 22, TEXT, MONO, "middle"))
-    out.append(text(centers[4], y + 116, "scores", 12, MUTED, MONO, "middle"))
+    out.append(text(centers[4], y + 92, "151,936", 24, TEXT, MONO, "middle"))
+    out.append(text(centers[4], y + 118, "scores", 18, "#d8dee9", MONO, "middle"))
 
-    out.append(text(centers[5], y + 98, "Paris", 24, LABEL, MONO, "middle"))
+    out.append(text(centers[5], y + 100, "Paris", 28, LABEL, MONO, "middle"))
 
     for i in range(5):
         out.append(h_arrow(xs[i] + w, xs[i + 1], y + h / 2))
@@ -146,12 +146,12 @@ def pipeline_body():
         f'{centers[3] + 6},{y - 11}" fill="{ACCENT}"/>'
     )
     out.append(text((centers[3] + centers[5]) / 2, 180, "append and run again",
-                    14, ACCENT, MONO, "middle"))
+                    18, ACCENT, MONO, "middle"))
 
     # The cache sits under the blocks.
     out.append(box(centers[3] - 110, 425, 220, 56, 12, "none", ACCENT, "7 7"))
-    out.append(text(centers[3], 450, "KV cache", 15, ACCENT, MONO, "middle"))
-    out.append(text(centers[3], 470, "grows with every token", 11, MUTED, MONO, "middle"))
+    out.append(text(centers[3], 450, "KV cache", 18, ACCENT, MONO, "middle"))
+    out.append(text(centers[3], 474, "grows with every token", 16, "#d8dee9", MONO, "middle"))
     out.append(v_arrow(425, y + h, centers[3], ACCENT, "7 7"))
 
     out.append(text(35, 540, "The text never reaches the model. The loop turns one token into the next.",
@@ -162,28 +162,28 @@ def pipeline_body():
 def block_body():
     out = []
     out.append(box(180, 200, 840, 240, 20, "none", STROKE))
-    out.append(text(200, 228, "one transformer block", 13, MUTED, MONO))
+    out.append(text(200, 228, "one transformer block", 18, MUTED, MONO))
 
-    out.append(box(230, 250, 230, 90))
-    out.append(text(250, 288, "attention", 20, TEXT, MONO))
-    out.append(text(250, 312, "every token looks backwards", 11, MUTED, MONO))
+    out.append(box(220, 250, 270, 90))
+    out.append(text(240, 290, "attention", 26, TEXT, MONO))
+    out.append(text(240, 316, "reads earlier tokens", 18, "#d8dee9", MONO))
 
-    out.append(box(590, 250, 230, 90))
-    out.append(text(610, 288, "feed-forward", 20, TEXT, MONO))
-    out.append(text(610, 312, "each position on its own", 11, MUTED, MONO))
+    out.append(box(560, 250, 270, 90))
+    out.append(text(580, 290, "feed-forward", 26, TEXT, MONO))
+    out.append(text(580, 316, "each position alone", 18, "#d8dee9", MONO))
 
-    out.append(h_arrow(190, 230, 295))
-    out.append(h_arrow(460, 590, 295))
-    out.append(h_arrow(820, 980, 295))
+    out.append(h_arrow(190, 220, 295))
+    out.append(h_arrow(490, 560, 295))
+    out.append(h_arrow(830, 980, 295))
 
     # The depth badge.
-    out.append(box(870, 212, 130, 44, 10, ACCENT, ACCENT))
-    out.append(text(935, 241, "x 28", 20, TEXT, MONO, "middle"))
+    out.append(box(870, 210, 130, 48, 10, ACCENT, ACCENT))
+    out.append(text(935, 243, "x 28", 24, TEXT, MONO, "middle"))
 
     # The cache the attention reads.
-    out.append(box(230, 470, 230, 50, 10, "none", ACCENT, "7 7"))
-    out.append(text(250, 501, "KV cache", 15, ACCENT, MONO))
-    out.append(v_arrow(470, 340, 345, ACCENT, "7 7"))
+    out.append(box(220, 470, 270, 50, 10, "none", ACCENT, "7 7"))
+    out.append(text(240, 502, "KV cache", 20, ACCENT, MONO))
+    out.append(v_arrow(470, 340, 355, ACCENT, "7 7"))
 
     out.append(text(180, 560, "28 is this model's depth. Every block has its own weights.",
                     20, "#d8dee9", SANS, weight="700"))
@@ -192,42 +192,42 @@ def block_body():
 
 def phases_body():
     out = []
-    out.append(text(60, 188, "PREFILL", 13, LABEL, MONO, spacing="2"))
+    out.append(text(60, 188, "PREFILL", 18, LABEL, MONO, spacing="2"))
 
     chips = ["The", "capital", "of", "France", "is"]
-    cw, ch, cy = 62, 54, 205
+    cw, ch, cy = 78, 54, 205
     for i, word in enumerate(chips):
-        x = 60 + i * (cw + 8)
+        x = 60 + i * (cw + 6)
         out.append(box(x, cy, cw, ch, 8))
-        out.append(text(x + cw / 2, cy + 33, word, 13, TEXT, MONO, "middle"))
+        out.append(text(x + cw / 2, cy + 33, word, 17, TEXT, MONO, "middle"))
 
-    out.append(h_arrow(60 + 5 * (cw + 8) - 8, 470, cy + ch / 2))
-    out.append(box(470, cy, 180, ch, 10))
-    out.append(text(560, cy + 33, "one pass", 16, TEXT, MONO, "middle"))
-    out.append(h_arrow(650, 700, cy + ch / 2))
-    out.append(box(700, cy, 120, ch, 10, "none", LABEL, "2"))
-    out.append(text(760, cy + 34, "Paris", 18, LABEL, MONO, "middle"))
+    out.append(h_arrow(474, 520, cy + ch / 2))
+    out.append(box(520, cy, 180, ch, 10))
+    out.append(text(610, cy + 33, "one pass", 20, TEXT, MONO, "middle"))
+    out.append(h_arrow(700, 745, cy + ch / 2))
+    out.append(box(745, cy, 120, ch, 10, "none", LABEL, "2"))
+    out.append(text(805, cy + 34, "Paris", 24, LABEL, MONO, "middle"))
 
-    out.append(text(60, 348, "DECODE", 13, LABEL, MONO, spacing="2"))
+    out.append(text(60, 348, "DECODE", 18, LABEL, MONO, spacing="2"))
 
     dy = 365
     out.append(box(60, dy, 120, ch, 10, "none", LABEL, "2"))
-    out.append(text(120, dy + 34, "Paris", 18, LABEL, MONO, "middle"))
-    out.append(h_arrow(180, 230, dy + ch / 2))
-    out.append(box(230, dy, 180, ch, 10))
-    out.append(text(320, dy + 33, "one pass", 16, TEXT, MONO, "middle"))
-    out.append(h_arrow(410, 460, dy + ch / 2))
-    out.append(box(460, dy, 90, ch, 10))
-    out.append(text(505, dy + 34, ".", 18, TEXT, MONO, "middle"))
+    out.append(text(120, dy + 34, "Paris", 24, LABEL, MONO, "middle"))
+    out.append(h_arrow(180, 225, dy + ch / 2))
+    out.append(box(225, dy, 180, ch, 10))
+    out.append(text(315, dy + 33, "one pass", 20, TEXT, MONO, "middle"))
+    out.append(h_arrow(405, 450, dy + ch / 2))
+    out.append(box(450, dy, 90, ch, 10))
+    out.append(text(495, dy + 34, ".", 24, TEXT, MONO, "middle"))
 
     # The loop back to the model, one token at a time.
     out.append(
-        f'  <path d="M 550 {dy + ch} L 550 470 L 320 470 L 320 {dy + ch + 10}" '
+        f'  <path d="M 540 {dy + ch} L 540 470 L 315 470 L 315 {dy + ch + 10}" '
         f'fill="none" stroke="{STROKE}" stroke-width="2" stroke-dasharray="7 7"/>'
-        f'  <polygon points="320,{dy + ch} 314,{dy + ch + 11} 326,{dy + ch + 11}" '
+        f'  <polygon points="315,{dy + ch} 309,{dy + ch + 11} 321,{dy + ch + 11}" '
         f'fill="{STROKE}"/>'
     )
-    out.append(text(435, 494, "one pass per token", 13, MUTED, MONO, "middle"))
+    out.append(text(428, 496, "one pass per token", 18, "#d8dee9", MONO, "middle"))
 
     out.append(text(60, 560, "The prompt goes through once. After that, every token is its own pass.",
                     20, "#d8dee9", SANS, weight="700"))
@@ -236,7 +236,7 @@ def phases_body():
 
 CHARTS = [
     ("scaling-ai-pipeline", "From a sentence to a token", pipeline_body()),
-    ("scaling-ai-block", "One block, repeated 28 times", block_body()),
+    ("scaling-ai-block", "Inside a transformer block", block_body()),
     ("scaling-ai-phases", "Prefill and decode", phases_body()),
 ]
 
