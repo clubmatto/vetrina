@@ -232,6 +232,42 @@ article.post .post-content .admonition > :first-child {
   margin-top: 0;
 }
 
+/* --- footnotes ----------------------------------------------------------- */
+
+/* markdown-it-footnote turns the sources into a list at the end of the post.
+   It is reference material: a step down in size and muted, so it does not
+   compete with the prose that cites it. */
+article.post .post-content .footnotes {
+  margin-top: 2.5em;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+article.post .post-content .footnotes-list {
+  margin: 0 0 1.5em;
+  padding-inline-start: 1.25em;
+}
+
+article.post .post-content .footnote-item {
+  margin-bottom: 0.6em;
+}
+
+article.post .post-content .footnote-item p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+article.post .post-content .footnote-ref a {
+  text-decoration: none;
+  padding: 0 0.1em;
+}
+
+article.post .post-content .footnote-backref {
+  margin-left: 0.25em;
+  text-decoration: none;
+}
+
 article.post .post-content ul,
 article.post .post-content ol {
   margin-bottom: 1.5em;
