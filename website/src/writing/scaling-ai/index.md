@@ -9,6 +9,9 @@ tags:
   - inference
 series: scaling-ai
 series_index: true
+image: /assets/writing/scaling-ai.png
+image_width: 2400
+image_height: 1260
 ---
 
 A few weeks ago we closed our series
