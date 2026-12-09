@@ -3,7 +3,7 @@
 
   Set these before including (they persist across includes in the same page,
   so reset any you do not want to reuse):
-    waitlist_product_id  required, the product's UUID
+    waitlist_newsletter  required, the product's newsletter slug
     waitlist_heading     optional line above the form
     waitlist_note        optional line below it (HTML allowed)
     waitlist_button      optional button label
@@ -25,7 +25,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               email: form.email.value,
-              product_id: form.product_id.value,
+              newsletter: form.newsletter.value,
               company_website: form.company_website.value
             })
           });
@@ -62,7 +62,7 @@
       autocomplete="off"
       aria-hidden="true"
     >
-    <input type="hidden" name="product_id" value="{{ waitlist_product_id }}">
+    <input type="hidden" name="newsletter" value="{{ waitlist_newsletter }}">
     <button type="submit" class="ds-btn ds-btn--primary" :disabled="sending">
       <span x-show="!sending">{{ waitlist_button | default: 'Join the beta' }}</span>
       <span x-show="sending" x-cloak>Joining…</span>

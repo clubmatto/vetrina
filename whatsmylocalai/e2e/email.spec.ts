@@ -36,7 +36,7 @@ async function openForm(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Get updates" }).click();
 }
 
-test("submits the email with the product id", async ({ page }) => {
+test("submits the email with the newsletter slug", async ({ page }) => {
   await mockSignup(page, 200);
   await openForm(page);
 
@@ -51,10 +51,10 @@ test("submits the email with the product id", async ({ page }) => {
 
   const body = (await posted).postDataJSON() as {
     email: string;
-    product_id: string;
+    newsletter: string;
   };
   expect(body.email).toBe("reader@example.com");
-  expect(body.product_id).toMatch(/^[0-9a-f-]{36}$/);
+  expect(body.newsletter).toBe("whatsmylocalai");
 
   await expect(page.getByText("Thanks! We'll be in touch.")).toBeVisible();
 });
