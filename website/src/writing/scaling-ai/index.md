@@ -3,7 +3,6 @@ title: "What's a model?"
 description: An API is all we see of AI. This series goes the other way, from a
   checkpoint on disk to a service that survives traffic.
 date: 2026-12-09
-draft: true
 tags:
   - ai
   - inference
