@@ -182,9 +182,9 @@ func (r *runner) writeSlice(ctx context.Context, db *sql.DB, cat *catalog.Catalo
 		Out:  dir,
 		Seed: seed,
 		Report: func(progress pg.Progress) {
-			r.out.Printf("%s %-30s %s rows  %s\n",
+			r.out.Printf("%s %-30s %s  %s\n",
 				output.Check.Render("✓"), progress.Table,
-				humanCount(progress.Rows), humanBytes(progress.Bytes))
+				humanPlural(progress.Rows, "row"), humanBytes(progress.Bytes))
 		},
 	})
 	if err != nil {
@@ -200,9 +200,9 @@ func (r *runner) writeSlice(ctx context.Context, db *sql.DB, cat *catalog.Catalo
 	}
 
 	rows, bytes := totals(manifest.Tables)
-	r.out.Printf("\n%s %d tables, %s rows, %s in %s\n",
-		output.Success.Render("wrote"), len(manifest.Tables),
-		humanCount(rows), humanBytes(bytes), dir)
+	r.out.Printf("\n%s %s, %s, %s in %s\n",
+		output.Success.Render("wrote"), humanPlural(int64(len(manifest.Tables)), "table"),
+		humanPlural(rows, "row"), humanBytes(bytes), dir)
 
 	return ExitClean
 }
@@ -256,8 +256,8 @@ func (r *runner) load(args []string) int {
 
 	manifest, err := pg.Load(ctx, src.DB(), opts.from, pg.LoadOptions{
 		Report: func(progress pg.LoadProgress) {
-			r.out.Printf("%s %-30s %s rows\n",
-				output.Check.Render("✓"), progress.Table, humanCount(progress.Rows))
+			r.out.Printf("%s %-30s %s\n",
+				output.Check.Render("✓"), progress.Table, humanPlural(progress.Rows, "row"))
 		},
 	})
 	if err != nil {
@@ -274,8 +274,9 @@ func (r *runner) load(args []string) int {
 	}
 
 	rows, _ := totals(manifest.Tables)
-	r.out.Printf("\n%s %d tables, %s rows from %s\n",
-		output.Success.Render("loaded"), len(manifest.Tables), humanCount(rows), opts.from)
+	r.out.Printf("\n%s %s, %s from %s\n",
+		output.Success.Render("loaded"), humanPlural(int64(len(manifest.Tables)), "table"),
+		humanPlural(rows, "row"), opts.from)
 
 	return ExitClean
 }

@@ -32,6 +32,15 @@ func humanCount(n int64) string {
 	return b.String()
 }
 
+// humanPlural renders a count with its noun, singular when the count is one.
+func humanPlural(n int64, singular string) string {
+	if n == 1 {
+		return humanCount(n) + " " + singular
+	}
+
+	return humanCount(n) + " " + singular + "s"
+}
+
 // humanBytes renders a size for a progress line.
 func humanBytes(n int64) string {
 	const unit = 1024

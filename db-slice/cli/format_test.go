@@ -34,3 +34,11 @@ func TestHumanBytes(t *testing.T) {
 		assert.Equal(t, want, humanBytes(value))
 	}
 }
+
+func TestHumanPlural(t *testing.T) {
+	assert.Equal(t, "0 rows", humanPlural(0, "row"))
+	assert.Equal(t, "1 row", humanPlural(1, "row"))
+	assert.Equal(t, "1,200 rows", humanPlural(1200, "row"))
+	assert.Equal(t, "1 table", humanPlural(1, "table"))
+	assert.Equal(t, "5 tables", humanPlural(5, "table"))
+}
