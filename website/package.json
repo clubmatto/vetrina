@@ -1,7 +1,7 @@
 {
   "name": "website",
   "version": "0.0.1",
-  "main": "src/assets/js/main.js",
+  "main": "src/assets/js/main.ts",
   "scripts": {
     "clean": "rm -rf _site",
     "build": "npm run clean && NODE_ENV=production tsx ./node_modules/.bin/eleventy --config=eleventy.config.ts",

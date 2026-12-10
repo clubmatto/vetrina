@@ -8,7 +8,8 @@ Thanks for taking the time to report a bug!
 
 **Project**
 
-Which project is affected? (ai-kit, fakedata, website, or other)
+Which project is affected? ai-kit, fakedata, db-diff, db-slice,
+whatsmylocalai, website, mercato, or other
 
 **Version**
 

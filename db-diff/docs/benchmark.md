@@ -2,11 +2,11 @@
 
 Measured numbers for the claims this tool makes, so the next person does not have to guess. Run
 [benchmark.sh](benchmark.sh) to reproduce them; it starts its own engine container and needs
-nothing but Docker.
+Docker, `python3`, and a `db-diff` binary on your PATH.
 
 ## The setup
 
-Two databases of the same engine in one container, on the same machine as the client. A single
+Three databases of the same engine in one container, on the same machine as the client. A single
 `orders` table with an integer `id`, six columns, one million rows on each side. The client is the
 released `db-diff v0.0.5` on macOS on Apple silicon.
 
@@ -57,7 +57,7 @@ size to 100000 made the identical case 2.9 times faster. On ClickHouse it helped
 
 **Bigger segments are a trade-off even where they help.** A differing segment is read whole, so a
 larger segment reads more rows when it differs. On MySQL at 100000 rows, clustered drift was
-slower with larger segments (1.83s against 1.02s). The right value depends on how much drift you
+slower with larger segments (17.13s against 9.31s). The right value depends on how much drift you
 expect and how it is spread.
 
 **Scattered drift is the worst case everywhere.** When every segment contains a difference, every

@@ -67,10 +67,11 @@ sqlc diff
 All Go projects should use a Makefile with consistent targets:
 
 ```bash
-make test   # Run unit tests
+make unit   # Unit tests, no external dependencies
+make test   # Unit plus integration tests
 make lint   # Run golangci-lint and go vet
 make build  # Build the binary
-make ci     # Full pipeline (lint + test + build)
+make ci     # Full pipeline (lint + test + build), where defined
 ```
 
 Common patterns:
@@ -99,9 +100,10 @@ ci: lint test build
 
 ### The `ci` Target
 
-Go projects in this repo expose a single `make ci` target that aggregates the
+db-diff and db-slice expose a single `make ci` target that aggregates the
 checks a change must pass (`lint`, `test`, `build`), so CI/merge gates call one
 command. Add project extras (e.g. frontend typecheck, e2e) to `ci` as needed.
+fakedata runs `make lint` and `make test` from its workflow instead.
 
 ## 📝 Go Code Standards
 

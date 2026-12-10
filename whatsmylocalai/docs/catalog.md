@@ -1,6 +1,6 @@
 # Catalog
 
-The page is a static build over four data sources: two npm packages, one
+The page is a static build over five data sources: two npm packages, one
 curated file, and two hardware tables generated or curated in this repo.
 
 For detection and ranking, see [how-it-works.md](how-it-works.md).
@@ -153,5 +153,5 @@ baseline. Update `src/_data/cloud_prices.js` when that happens.
 ## Enrichment
 
 `src/_data/enrichment.json` adds what the packages do not carry: an Ollama tag
-and a one-line blurb, keyed by model name. About twenty models have entries.
-Everything else falls back to a slug for the Ollama command and no blurb.
+and a one-line blurb, keyed by model name. 93 models have entries. Everything else falls back to a
+slug for the Ollama command and no blurb.

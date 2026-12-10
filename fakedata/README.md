@@ -86,7 +86,8 @@ fakedata -g int
 fakedata -g polygon
 ```
 
-Custom generators (those accepting options) are marked with `*` in the list.
+Generators that accept options show their arguments in brackets, for example
+`distinct [count,generator[:options]]`.
 
 Use country-specific generators by appending the 2-letter country code:
 
@@ -94,7 +95,7 @@ Use country-specific generators by appending the 2-letter country code:
 fakedata phone_it city_de phone_jp
 ```
 
-> TODO: add `--browse` GIF here once the interactive TUI browser is implemented
+Run `fakedata --explore` to browse the generators interactively.
 
 ## Column Spec
 
@@ -121,8 +122,8 @@ Custom generators and their option formats:
 | `file` | path | `file:./names.txt` | required |
 | `distinct` | `count:generator[:options]` | `distinct:50000:uuidv4` | required |
 | `date` | `min,max` (YYYY-MM-DD) | `date:2024-01-01,2024-12-31` | last 365 days |
-| `datetime` | `min,max` (YYYY-MM-DD) | `datetime:2024-01-01,` | last year, output YYYY-MM-DD HH:MM:SS |
-| `timestamp` | `min,max` (YYYY-MM-DD) | `timestamp:2024-01-01,` | last year, output RFC3339Nano |
+| `datetime` | `min,max` (YYYY-MM-DD) | `datetime:2024-01-01,2024-12-31` | last year, output YYYY-MM-DD HH:MM:SS |
+| `timestamp` | `min,max` (YYYY-MM-DD) | `timestamp:2024-01-01,2024-12-31` | last year, output RFC3339Nano |
 | `phone_number` | digit count | `phone_number:10` | 8 digits |
 
 ### Composing Generators with `distinct`
@@ -134,7 +135,7 @@ Custom generators and their option formats:
 fakedata order_id:distinct:50000:uuidv4
 
 # the inner generator can take its own options
-fakedata distinct:10000:date:2025-01-01,2026-08-01
+fakedata distinct:500:date:2025-01-01,2026-08-01
 ```
 
 The pool is built once up front; the same value can (and will) repeat across rows. The inner generator must be able to produce at least N distinct values — `distinct:100:boolean` is an error. Note that a pool whose inner generator isn't seedable (e.g. `uuidv4`, which uses crypto/rand) won't reproduce identical values across runs even with `--seed`.
@@ -262,7 +263,7 @@ fakedata --seed 42 -n 3 email country
 fakedata --stream email
 
 # Combine with template
-echo '{{.Email}}' | fakedata --stream
+echo '{{Email}}' | fakedata --stream
 ```
 
 ### Output Formats

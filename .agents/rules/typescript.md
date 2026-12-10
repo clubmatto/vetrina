@@ -54,16 +54,16 @@ npm run dev
 npm run build
 
 # Type checking (MUST PASS)
-npm run type-check
+npm run typecheck
 # or tsc --noEmit
 
 # Linting (MUST PASS)
 npm run lint
 
 # Testing
-npm test                    # Run all tests
-npm run test:watch         # Watch mode
-npm run test:coverage      # Coverage report
+npm test                   # Run all tests
+npm run test:watch         # Watch mode, where defined
+npm run test:coverage      # Coverage report, where defined
 ```
 
 ### Common Scripts in package.json
@@ -74,7 +74,7 @@ npm run test:coverage      # Coverage report
     "dev": "vite dev",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "type-check": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "test": "vitest",
     "test:coverage": "vitest --coverage"
@@ -266,7 +266,7 @@ it("fetches user", async () => {
 - ❌ **Never use `any`** unless in a `.d.ts` file for external JavaScript libraries. Use `unknown` instead.
 - ❌ **Never use non-null assertions (`!`)** without explicit justification and safety checks.
 - ❌ **Never ignore TypeScript errors** with `@ts-ignore` or `@ts-expect-error` without explanation.
-- ❌ **Never commit code that fails type checking** (`npm run type-check` must pass).
+- ❌ **Never commit code that fails type checking** (`npm run typecheck` must pass).
 - ❌ **Never commit code that fails linting** (`npm run lint` must pass).
 - ❌ **Never use `eval` or `Function` constructor** (security risk).
 - ❌ **Never use `var`** – always use `const` or `let`.

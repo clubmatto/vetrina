@@ -10,6 +10,8 @@ A static website built with [Eleventy](https://www.11ty.dev/) using Liquid templ
 npm install
 ```
 
+Node.js 22 is pinned in `.nvmrc`.
+
 ### Build Static Site
 
 ```bash
@@ -36,7 +38,7 @@ website/
 │   ├── _shortcodes/       # Custom shortcodes (Lucide icons, SVG)
 │   ├── assets/            # Static assets (CSS, JS, images, SVGs)
 │   └── *.liquid           # Page templates (index, writing, products, contact)
-├── scripts/               # Build scripts (CSS, JS, manifest processing)
+├── scripts/               # Build pipeline (CSS, JS, manifest)
 ├── _site/                 # Built site (generated, ignored in git)
 ├── eleventy.config.ts     # Eleventy configuration (TypeScript)
 ├── package.json           # Dependencies and npm scripts
@@ -53,11 +55,9 @@ website/
 | `src/products.liquid`      | Products page                                      |
 | `src/contact.liquid`       | Contact page                                       |
 | `src/assets/css/main.css`  | Global styles (processed with PostCSS + imports)   |
-| `src/assets/js/main.js`    | JavaScript entry point (bundled with ESBuild)      |
+| `src/assets/js/main.ts`    | TypeScript entry point (bundled to `js/main.js`)   |
 | `eleventy.config.ts`       | Build configuration with custom filters/shortcodes |
-| `scripts/css.ts`           | CSS processing with PostCSS                        |
-| `scripts/js.ts`            | JavaScript bundling with ESBuild                   |
-| `scripts/manifest.ts`      | Manifest file generation                           |
+| `scripts/build.ts`         | CSS, JavaScript, and manifest build pipeline       |
 
 ### Conventions
 
@@ -99,7 +99,7 @@ website/
 - **Scripts**: `build`, `dev`, `clean`, `lint`, `typecheck`, `prettier:*`.
 - **Dependencies**: Eleventy v3, `@11ty/eleventy-img`, `@11ty/eleventy-plugin-syntaxhighlight`, `lucide-static`, `esbuild`, `postcss`, `postcss-import`, `tsx`.
 - **Type**: `module` (ES modules).
-- **Main**: `src/assets/js/main.js` (JavaScript entry point).
+- **Main**: `src/assets/js/main.ts` (the source entry point; the build emits `js/main.js`).
 
 ### Build Pipeline
 
@@ -114,7 +114,8 @@ The build process involves multiple steps:
 ## 📝 Notes
 
 - The built site is output to `_site/` (ignored by git).
-- No CI/CD configuration is present in this subdirectory; see monorepo root for CircleCI and Spacelift configs.
+- CI is configured at the repository root in `.github/workflows`. The website
+  does not have a workflow yet.
 - This is a static site – no database, API, or server-side logic.
 - Development uses incremental builds for faster iteration.
 - Code formatting enforced with Prettier and `@shopify/prettier-plugin-liquid`.
@@ -150,4 +151,4 @@ image_height: 650
 
 This is a manual step after regenerating the recordings.
 
-_Last updated: 2026-06-22_
+_Last updated: 2026-12-10_

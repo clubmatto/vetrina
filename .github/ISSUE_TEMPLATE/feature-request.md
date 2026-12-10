@@ -8,7 +8,8 @@ Thanks for suggesting a new feature!
 
 **Project**
 
-Which project does this relate to? (ai-kit, fakedata, website, or other)
+Which project does this relate to? ai-kit, fakedata, db-diff,
+db-slice, whatsmylocalai, website, mercato, or other
 
 **Problem**
 

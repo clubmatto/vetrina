@@ -11,6 +11,7 @@
 [![fakedata CI](https://github.com/clubmatto/vetrina/actions/workflows/fakedata-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/fakedata-ci.yml)
 [![db-diff CI](https://github.com/clubmatto/vetrina/actions/workflows/db-diff-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/db-diff-ci.yml)
 [![db-slice CI](https://github.com/clubmatto/vetrina/actions/workflows/db-slice-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/db-slice-ci.yml)
+[![whatsmylocalai CI](https://github.com/clubmatto/vetrina/actions/workflows/whatsmylocalai-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/whatsmylocalai-ci.yml)
 [![License: MIT](https://img.shields.io/github/license/clubmatto/vetrina)](LICENSE)
 
 The Club Matto monorepo — open source CLI tools and projects for developers.
@@ -25,10 +26,9 @@ The Club Matto monorepo — open source CLI tools and projects for developers.
 | [db-slice](./db-slice) | Cut a filtered, consistent slice out of a database and load it elsewhere | Go | `go install matto.club/vetrina/db-slice@latest` / `brew tap clubmatto/vetrina https://github.com/clubmatto/vetrina && brew install clubmatto/vetrina/db-slice` |
 | [mercato](./mercato)   | Public social media posts by the team                | Markdown              | —                                                                                       |
 | [website](./website)   | Club Matto website                                   | TypeScript / Eleventy | —                                                                                       |
-| [whatsmylocalai](./whatsmylocalai) | Which local AI can your machine run?     | Eleventy / JS         | —                                                                                       |
+| [whatsmylocalai](./whatsmylocalai) | Which local AI can your machine run?     | TypeScript / Eleventy | —                                                                                       |
 
-See individual project READMEs for detailed usage, development guides, release
-processes, or content conventions.
+See individual project READMEs for detailed usage and development guides.
 
 ## Development
 
@@ -55,12 +55,15 @@ cd db-slice && make test
 cd website && npm install && npm run build
 
 # whatsmylocalai (TypeScript / Eleventy)
-cd whatsmylocalai && npm install && npm run lint && npm run build
+cd whatsmylocalai && npm install && npm run lint && npm test && npm run build
 ```
+
+db-diff and db-slice start containers with Docker for their integration tests.
+Keep Docker running when you run `make test` in either project.
 
 ### CI/CD
 
-Every push and pull request runs automated checks:
+Each workflow below runs on every push and pull request that touches its project:
 
 | Workflow                                               | Status                                                                                                 | Projects                                      |
 |--------------------------------------------------------|--------------------------------------------------------------------------------------------------------|-----------------------------------------------|
@@ -68,9 +71,15 @@ Every push and pull request runs automated checks:
 | [fakedata CI](.github/workflows/fakedata-ci.yml)       | ![fakedata CI](https://github.com/clubmatto/vetrina/actions/workflows/fakedata-ci.yml/badge.svg)       | Go lint + test                                |
 | [db-diff CI](.github/workflows/db-diff-ci.yml)         | ![db-diff CI](https://github.com/clubmatto/vetrina/actions/workflows/db-diff-ci.yml/badge.svg)         | Go lint + unit + integration                  |
 | [db-slice CI](.github/workflows/db-slice-ci.yml)       | ![db-slice CI](https://github.com/clubmatto/vetrina/actions/workflows/db-slice-ci.yml/badge.svg)       | Go lint + unit + integration                  |
+| [whatsmylocalai CI](.github/workflows/whatsmylocalai-ci.yml) | ![whatsmylocalai CI](https://github.com/clubmatto/vetrina/actions/workflows/whatsmylocalai-ci.yml/badge.svg) | TypeScript lint, test, build, e2e |
+
+The [whatsmylocalai catalog workflow](.github/workflows/whatsmylocalai-catalog.yml)
+refreshes the model data every Monday. The website and mercato have no
+automated checks yet.
 
 Releases are triggered by version tags (`ai-kit/v*.*.*`, `fakedata/v*.*.*`, `db-diff/v*.*.*`,
-`db-slice/v*.*.*`) and publish to npm, GitHub Releases, and Homebrew automatically.
+`db-slice/v*.*.*`). ai-kit publishes to npm; the Go tools publish GitHub Releases
+and update their Homebrew formulas.
 
 ## Contributing
 

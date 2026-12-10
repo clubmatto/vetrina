@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- TypeScript and Go rules document the commands the projects actually use
+- README: correct Node version, detection behavior, command list, and example
+  output
+
 ## [0.1.1] - 2026-11-27
 
 ### Changed

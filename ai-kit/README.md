@@ -31,7 +31,8 @@ power up your AI coding workflow.
 npm install -g @clubmatto/ai-kit
 ```
 
-Requires Node.js 18+.
+Requires Node.js 20 or newer. Development and CI use Node 22, pinned in
+`.nvmrc`.
 
 ## Quick Start
 
@@ -44,23 +45,22 @@ That's it. AI Kit detects your project's languages and installs the right
 rules, skills, and commands automatically.
 
 ```bash
-# See what changed
+# Run from your project root
 ai-kit sync
 
 # Example output:
-#   ai-kit v0.0.9  The AI configuration CLI
+#   ai-kit v<version>  The AI configuration CLI
 #   from Club Matto
 #
 #     Syncing AI rules, skills, and commands to your project...
 #
-#     → Installing TypeScript rules
-#       ✓ .agents/rules/typescript.md
-#       ✓ .agents/rules/react.md
-#     → Installing Go rules
-#       ✓ .agents/rules/go.md
+#       ✓ + opencode.json
+#       ✓ + AGENTS.md
+#       ✓ + .agents/rules/typescript.md
+#       ✓ + .agents/rules/writing.md
 #
 #     ✓ Done!
-#     +5 added
+#     +17 added
 ```
 
 ## Usage
@@ -81,16 +81,16 @@ ai-kit sync --single-repo            # Force single-repo AGENTS.md template
 
 ### Detected Languages
 
-| Language                | Detection File                                             |
-| ----------------------- | ---------------------------------------------------------- |
-| TypeScript / JavaScript | `package.json`, `.ts` / `.js` files                        |
-| Go                      | `go.mod`, `.go` files                                      |
-| Kotlin                  | `build.gradle`, `build.gradle.kts`, `pom.xml`, `.kt` files |
-| Spring Boot             | `application.properties` / `.yml` + Kotlin / Java files    |
-| Generic                 | Fallback when nothing matches                              |
+| Language                | Detection File                                                                |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| TypeScript / JavaScript | `package.json`, `.ts` / `.tsx` / `.js` / `.jsx` / `.mjs` / `.cjs` files       |
+| Go                      | `go.mod`, `.go` files                                                         |
+| Kotlin                  | `build.gradle`, `build.gradle.kts`, `pom.xml`, `.kt` / `.kts` / `.java` files |
+| Generic                 | Fallback when nothing matches                                                 |
 
-Multiple languages trigger monorepo mode (all rules + monorepo AGENTS.md).
-Single language triggers single-repo mode (language-specific AGENTS.md).
+Multiple languages trigger monorepo mode: a monorepo AGENTS.md plus the rule
+file for each detected language. Single language triggers single-repo mode.
+`--all-rules` installs every language rule regardless of detection.
 
 ## Options Reference
 
@@ -106,15 +106,14 @@ Single language triggers single-repo mode (language-specific AGENTS.md).
 
 AI Kit scans your project directory for language signatures:
 
-- **TypeScript / JavaScript**: Looks for `package.json` or `.ts` / `.js` files
+- **TypeScript / JavaScript**: Looks for `package.json`, `tsconfig.json`, or
+  `.ts` / `.tsx` / `.js` / `.jsx` / `.mjs` / `.cjs` files
 - **Go**: Looks for `go.mod` or `.go` files
-- **Kotlin**: Looks for `build.gradle`, `build.gradle.kts`, `pom.xml` or `.kt`
-  files
-- **Spring Boot**: Looks for `application.properties` / `.yml` plus Kotlin /
-  Java files
+- **Kotlin**: Looks for `build.gradle`, `build.gradle.kts`, `pom.xml` or
+  `.kt` / `.kts` / `.java` files
 
-If no languages are detected, AI Kit installs all available rules (monorepo
-mode).
+If no languages are detected, AI Kit installs the general rules only (writing,
+plan mode, and so on) and uses monorepo mode.
 
 ### Rule Files
 
@@ -126,9 +125,9 @@ project and routes to the profile that matches the task.
 
 ### Ordered Setup
 
-When multiple languages are detected, the setup follows a deterministic order:
-rules for each language are installed in the order they were detected. The
-AGENTS.md template adapts to monorepo or single-repo mode automatically.
+When multiple languages are detected, each language's rule file is installed
+once. The AGENTS.md template adapts to monorepo or single-repo mode
+automatically.
 
 ## What's Installed
 
@@ -175,11 +174,11 @@ everything available.
 
 **Commands** (configured in `opencode.json`):
 
-| Command     | Description                           |
-| ----------- | ------------------------------------- |
-| `commit`    | Generate conventional commit messages |
-| `pr-review` | Review pull requests                  |
-| `synth`     | Synthesize technical decisions        |
+| Command     | Description                                          |
+| ----------- | ---------------------------------------------------- |
+| `commit`    | Generate conventional commit messages                |
+| `interview` | Turn a feature interview into an implementation plan |
+| `synth`     | Synthesize technical decisions                       |
 
 ## Commands Reference
 

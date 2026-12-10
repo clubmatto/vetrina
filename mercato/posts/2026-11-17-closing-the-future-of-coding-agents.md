@@ -8,7 +8,6 @@ topics:
   - agents
   - meta
 image: https://github.com/clubmatto/vetrina/blob/main/website/src/assets/writing/the-future-of-coding-agents.png
-publish_date: 2026-11-17
 ---
 
 ## Twitter

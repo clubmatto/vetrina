@@ -3,7 +3,6 @@ title: "The importer now reads the formats your old app exports"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-04
 topics:
   - bookmarks
   - release
