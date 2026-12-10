@@ -7,7 +7,6 @@ topics:
   - ai
   - inference
 image: https://github.com/clubmatto/vetrina/blob/main/website/src/assets/writing/scaling-ai-pipeline.png
-publish_date: 2026-12-10
 ---
 
 ## Twitter
@@ -48,8 +47,6 @@ with no idea how they connect.
 Something still has to load this file, run it, and answer HTTP. That is the rest
 of the series.
 
-### 7
-
 We wrote about what a model actually is:
 https://matto.club/writing/scaling-ai/
 
@@ -72,7 +69,6 @@ Next to the weights there is a config: layers, hidden size, attention heads,
 context length. It is the wiring diagram. A checkpoint without it is a bag of
 matrices with no idea how they connect.
 
-A model on disk is data, not a program. Something still has to load it and
-answer HTTP.
+A model on disk is data, not a program.
 
 Read it here: https://matto.club/writing/scaling-ai/
