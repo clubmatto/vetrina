@@ -71,6 +71,10 @@ assets/vhs/
 │   ├── requirements.sh          # Setup/cleanup lifecycle hooks
 │   ├── schema-pro.sql           # DB schema for pro demos
 │   └── *.tmpl                   # Template files used in demos
+├── db-slice/                    # DB Slice demos
+│   ├── basic.tape
+│   ├── requirements.sh          # Starts Postgres with src and dst, seeds src
+│   └── seed.sql
 ├── db-diff/                     # DB Diff demos, one per engine
 │   ├── basic-postgres.tape      # Demo commands (theme-agnostic)
 │   ├── basic-mysql.tape
@@ -176,6 +180,23 @@ The build goes to `/tmp/db-diff-demo/bin`, and the DSNs plus a client per engine
 The `pro-cross-engine` clip comes from a Pro build against local PostgreSQL and ClickHouse. Its
 tape is not in this project because `generate.sh db-diff` builds the OSS binary and would record
 the refusal instead.
+
+### DB Slice
+
+| Demo | Description |
+|------|-------------|
+| `basic` | Cut one tenant out of two, inspect the bundle, load it into an empty database |
+
+`requirements.sh` starts one Postgres container holding both databases: `src` is seeded with two tenants
+(20 accounts and 50,000 events for the big one, 2 accounts and 500 events for the small one), and `dst` stays empty so
+the tape can load into it. The build goes to `/tmp/db-slice-demo/bin`, and the DSNs plus a client per database go to
+`/tmp/db-slice-demo/env.sh`, which the tape sources.
+
+The tape pins `PS1` to `> ` itself. The generator's `Env PS1` line is overridden by this shell, and without the export
+the recording shows `bash-5.3$`.
+
+Record the two themes one at a time (`-t light`, then `-t dark`): the tape writes `./slice` and loads it into `dst`,
+so two concurrent recordings share a bundle directory and the second export refuses to overwrite it.
 
 ### AI Kit
 

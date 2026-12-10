@@ -145,6 +145,13 @@ export default function (eleventyConfig: EleventyConfig) {
   eleventyConfig.addPassthroughCopy({
     "../assets/vhs/db-diff/*.png": "assets/vhs/db-diff",
   });
+
+  eleventyConfig.addPassthroughCopy({
+    "../assets/vhs/db-slice/*.mp4": "assets/vhs/db-slice",
+  });
+  eleventyConfig.addPassthroughCopy({
+    "../assets/vhs/db-slice/*.png": "assets/vhs/db-slice",
+  });
   eleventyConfig.addPassthroughCopy({
     "../assets/vhs/ai-kit/*.mp4": "assets/vhs/ai-kit",
   });

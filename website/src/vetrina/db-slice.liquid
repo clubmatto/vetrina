@@ -1,0 +1,212 @@
+---
+layout: page.liquid
+title: DB Slice
+permalink: /vetrina/db-slice/
+go_import: true
+description: Cut a filtered, referentially consistent slice out of PostgreSQL and load it into another database.
+image: /assets/vhs/db-slice/basic-light.png
+image_width: 1300
+image_height: 650
+---
+<a
+  href="https://github.com/clubmatto/vetrina/blob/main/db-slice/README.md"
+  class="ds-corner-badge"
+  aria-label="View on GitHub"
+>
+  {% svg 'icons/github.svg' %}
+</a>
+
+<div class="showcase-header">
+  <div class="showcase-page-icon">{{ 'scissors' | lucide }}</div>
+  <h1 class="showcase-page-title">DB Slice</h1>
+  <p class="showcase-page-tagline">Take a slice, keep the relationships</p>
+</div>
+
+<div class="ds-terminal">
+  <div class="ds-terminal__header">
+    <span class="ds-terminal__dot ds-terminal__dot--red"></span>
+    <span class="ds-terminal__dot ds-terminal__dot--green"></span>
+    <span class="ds-terminal__title">demo</span>
+  </div>
+  <div class="ds-terminal__body ds-terminal__gif">
+    <video
+      autoplay
+      loop
+      muted
+      playsinline
+      class="theme-light"
+      poster="/assets/vhs/db-slice/basic-light.png"
+      aria-label="DB Slice cutting one tenant out of a database (light theme)"
+    >
+      <source src="/assets/vhs/db-slice/basic-light.mp4" type="video/mp4">
+    </video>
+    <video
+      autoplay
+      loop
+      muted
+      playsinline
+      class="theme-dark"
+      poster="/assets/vhs/db-slice/basic-dark.png"
+      aria-label="DB Slice cutting one tenant out of a database (dark theme)"
+    >
+      <source src="/assets/vhs/db-slice/basic-dark.mp4" type="video/mp4">
+    </video>
+  </div>
+</div>
+
+<h2 class="ds-section-title">Two commands</h2>
+
+<div class="ds-grid-2">
+  <div class="ds-grid-content">
+    <p class="ds-intro-text">
+      The export names a table and a predicate that cuts it. Foreign keys are followed from there: every parent, and
+      children to the depth <code>--children</code> sets.
+    </p>
+    <p class="ds-intro-text">
+      The load creates the schemas, tables, constraints, and sequence values, then inserts the rows in dependency order.
+      It refuses a target that already holds one of the bundle's tables.
+    </p>
+  </div>
+  <div class="ds-grid-terminal">
+    <div class="ds-install-card">
+      <h3>Cut and load</h3>
+      <div class="ds-terminal__command">
+        <span class="ds-terminal__prompt">$</span> db-slice export --source="$PROD" --table 'orders:tenant_id = 42'
+        --out ./slice
+      </div>
+      <div class="ds-terminal__command">
+        <span class="ds-terminal__prompt">$</span> db-slice load --target="$LOCAL" --from ./slice
+      </div>
+      <p class="ds-install-note">The bundle is a directory: a manifest and one NDJSON file per table.</p>
+    </div>
+    <a href="https://github.com/clubmatto/vetrina/blob/main/db-slice/README.md" class="ds-btn-outline">Read the docs</a>
+  </div>
+</div>
+
+<h2 class="ds-section-title">Flags</h2>
+
+<div class="ds-callout">
+  <div class="ds-limits">
+    <p class="ds-intro-text">
+      <strong>Roots:</strong> <code>--table name</code> or <code>--table 'name:predicate'</code>, repeatable. The
+      predicate is SQL that cuts the table, appended to its <code>WHERE</code>.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Closure:</strong> <code>--children</code> sets how many levels of dependent rows to follow down,
+      <code>--no-parents</code> stops the climb up, and <code>--reference</code> copies a table whole.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Shape:</strong> <code>--columns</code> and <code>--exclude-columns</code> take
+      <code>table:col1,col2</code>. <code>--exclude-table</code> keeps traversal out of a table.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Sampling:</strong> <code>--sample</code> takes a percentage of the root rows, from 1 to 100. The seed is
+      recorded in the manifest.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Dry run:</strong> <code>--dry-run</code> resolves the plan against the source and prints every table it
+      would read, with its role and load order, without reading a row.
+    </p>
+  </div>
+</div>
+
+<h2 class="ds-section-title">The bundle</h2>
+
+<div class="ds-algo-notes">
+  <p class="ds-algo-lede">
+    The artifact is a directory you can copy, keep, or inspect. There is no SQL-only mode and no config file.
+  </p>
+
+  <div class="ds-algo-code">
+    <pre><code>slice/
+  manifest.json
+  data/
+    000-public.plans.ndjson
+    001-public.orders.ndjson
+    ...
+
+manifest.json: slice id, engine, seed, spec, and per table
+               type, role, row count, bytes and SHA-256</code></pre>
+  </div>
+
+  <div class="ds-algo-foot">
+    <p class="ds-algo-note">
+      Each NDJSON line is one row: column name to the engine's text rendering, or null. A same-engine load parses the
+      text back into the column type. The manifest is written before any row, so a bundle that did not finish stays
+      marked <code>incomplete</code> and a load refuses it.
+    </p>
+  </div>
+</div>
+
+<h2 class="ds-section-title">Install</h2>
+
+<div class="ds-grid-2">
+  <div class="ds-grid-content">
+    <div class="ds-features-grid">
+      <div class="ds-feature-card">
+        <h3>PostgreSQL in and out</h3>
+        <p>Reads and writes PostgreSQL 14 or newer. MySQL and ClickHouse are next.</p>
+      </div>
+      <div class="ds-feature-card">
+        <h3>Bounded memory</h3>
+        <p>Rows are paged by primary key and streamed to disk, so memory stays at one page.</p>
+      </div>
+      <div class="ds-feature-card">
+        <h3>One transaction</h3>
+        <p>Schemas, tables, rows, constraints and sequences arrive together, or not at all.</p>
+      </div>
+      <div class="ds-feature-card">
+        <h3>CI ready</h3>
+        <p>Exit 0 when the slice was written, 1 when the tool refused, 2 when it failed.</p>
+      </div>
+    </div>
+  </div>
+  <div class="ds-grid-terminal">
+    <div class="ds-install-card">
+      <h3>Install in one line</h3>
+      <div class="ds-terminal__command">
+        <span class="ds-terminal__prompt">$</span> go install matto.club/vetrina/db-slice@latest
+      </div>
+      <div class="ds-terminal__command">
+        <span class="ds-terminal__prompt">$</span> brew tap clubmatto/vetrina https://github.com/clubmatto/vetrina &&
+        brew install clubmatto/vetrina/db-slice
+      </div>
+      <p class="ds-install-note">Requires Go 1.26+ or Homebrew.</p>
+    </div>
+  </div>
+</div>
+
+<h2 class="ds-section-title">Requirements and limits</h2>
+
+<div class="ds-callout">
+  <div class="ds-limits">
+    <p class="ds-intro-text">
+      <strong>Engines:</strong> PostgreSQL 14 or newer on both sides. Both databases must run the same engine; crossing
+      engines is DB Slice Pro.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Target:</strong> a database without the slice's tables. The load creates the schemas and tables, and
+      refuses a target that already holds one of them.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Recreated:</strong> columns and types, <code>NOT NULL</code>, defaults, identity columns, primary, unique,
+      check and foreign key constraints, and sequence values.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Not recreated:</strong> indexes, triggers, views, standalone sequences, extensions, custom types, and
+      partitions. Partitioned tables are refused at export.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Consistency:</strong> each table is read in its own repeatable read transaction. Two tables can be torn
+      against each other on a busy database; children are always selected from the parents already read.
+    </p>
+    <p class="ds-intro-text">
+      <strong>License:</strong> MIT. The <a href="https://github.com/clubmatto/vetrina/releases">releases page</a> has
+      the current version and checksums.
+    </p>
+  </div>
+</div>
+
+<div class="product-tos-link">
+  <a href="/products/db-slice/">Product page</a>
+</div>

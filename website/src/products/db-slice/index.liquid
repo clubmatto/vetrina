@@ -1,0 +1,296 @@
+---
+layout: page.liquid
+title: DB Slice
+description: "Cut a filtered, referentially consistent slice out of a database and load it into another one. Parents and children come along, so the slice arrives whole."
+image: /assets/vhs/db-slice/basic-light.png
+image_width: 1300
+image_height: 650
+---
+<div class="showcase-header">
+  <div class="showcase-page-icon">{{ 'scissors' | lucide }}</div>
+  <h1 class="showcase-page-title">DB Slice</h1>
+  <p class="showcase-page-tagline">Take a slice, keep the relationships</p>
+  <p class="showcase-page-lede">
+    Name a table and a predicate, and DB Slice pulls that shape out of a database: the rows you asked for, every parent
+    they point at, and their children to the depth you choose. Load the bundle into an empty database and the foreign
+    keys still hold.
+  </p>
+
+  <div class="showcase-db-badges">
+    <span class="showcase-db-icon" title="Postgres">{% svg 'icons/postgresql.svg' %}</span>
+  </div>
+</div>
+
+<div class="ds-terminal">
+  <div class="ds-terminal__header">
+    <span class="ds-terminal__dot ds-terminal__dot--red"></span>
+    <span class="ds-terminal__dot ds-terminal__dot--yellow"></span>
+    <span class="ds-terminal__dot ds-terminal__dot--green"></span>
+    <span class="ds-terminal__title">demo</span>
+  </div>
+  <div class="ds-terminal__body ds-terminal__gif">
+    <video
+      autoplay
+      loop
+      muted
+      playsinline
+      class="theme-light"
+      poster="/assets/vhs/db-slice/basic-light.png"
+      aria-label="DB Slice cutting one tenant out of a database (light theme)"
+    >
+      <source src="/assets/vhs/db-slice/basic-light.mp4" type="video/mp4">
+    </video>
+    <video
+      autoplay
+      loop
+      muted
+      playsinline
+      class="theme-dark"
+      poster="/assets/vhs/db-slice/basic-dark.png"
+      aria-label="DB Slice cutting one tenant out of a database (dark theme)"
+    >
+      <source src="/assets/vhs/db-slice/basic-dark.mp4" type="video/mp4">
+    </video>
+  </div>
+</div>
+
+<div class="ds-pro-adds">
+  <div class="ds-pro-add">
+    <span class="ds-pro-add-label">Consistent by construction</span>
+    <p>Every parent comes along, and children are selected from the parents already read. No broken references.</p>
+  </div>
+  <div class="ds-pro-add">
+    <span class="ds-pro-add-label">One transaction, or nothing</span>
+    <p>
+      The load creates the schema, inserts the rows, adds the constraints, and advances the sequences. A failure leaves
+      nothing behind.
+    </p>
+  </div>
+  <div class="ds-pro-add">
+    <span class="ds-pro-add-label">A bundle, not a dump</span>
+    <p>
+      A manifest and NDJSON, checksummed per table. Copy it with scp, keep it as a fixture, load it into two databases.
+    </p>
+  </div>
+</div>
+
+<h2 class="ds-section-title">Use cases</h2>
+
+<div class="ds-tabs" x-data="{ tab: 'staging' }">
+  <div class="ds-tab-nav" role="tablist">
+    <button
+      role="tab"
+      :class="{ active: tab === 'staging' }"
+      @click="tab = 'staging'"
+      :aria-selected="tab === 'staging'"
+    >
+      Staging
+    </button>
+    <button
+      role="tab"
+      :class="{ active: tab === 'support' }"
+      @click="tab = 'support'"
+      :aria-selected="tab === 'support'"
+    >
+      Support
+    </button>
+    <button
+      role="tab"
+      :class="{ active: tab === 'fixtures' }"
+      @click="tab = 'fixtures'"
+      :aria-selected="tab === 'fixtures'"
+    >
+      Fixtures
+    </button>
+  </div>
+
+  <div class="ds-tab-body" x-show="tab === 'staging'">
+    <div class="ds-tab-body-text">
+      <p>
+        Reproduce one tenant, with everything hanging off it, on a laptop or in a staging database. The other tenants
+        stay where they are, and the row counts stay believable because the relationships are intact.
+      </p>
+    </div>
+    <p class="ds-try-text">Cut the tenant:</p>
+    <div class="ds-terminal__command">
+      <span class="ds-terminal__prompt">$</span> db-slice export --source="$PROD" --table 'orders:tenant_id = 42'
+      --children 1 --out ./slice
+    </div>
+  </div>
+
+  <div class="ds-tab-body" x-show="tab === 'support'">
+    <div class="ds-tab-body-text">
+      <p>
+        Reproduce what a customer sees without copying the database. Start at the user, follow their rows down two
+        levels, and bring the reference tables that never change.
+      </p>
+    </div>
+    <p class="ds-try-text">Cut the customer:</p>
+    <div class="ds-terminal__command">
+      <span class="ds-terminal__prompt">$</span> db-slice export --source="$PROD" --table 'users:id = 9821' --children 2
+      --reference plans --out ./slice
+    </div>
+  </div>
+
+  <div class="ds-tab-body" x-show="tab === 'fixtures'">
+    <div class="ds-tab-body-text">
+      <p>
+        Give a test run real rows instead of invented ones. Take a window of events and a sample of them, and the
+        accounts they belong to come along because the foreign keys say they must.
+      </p>
+    </div>
+    <p class="ds-try-text">Cut the sample:</p>
+    <div class="ds-terminal__command">
+      <span class="ds-terminal__prompt">$</span> db-slice export --source="$STAGING" --table "events:occurred_at >=
+      now() - interval '30 days'" --sample 5 --out ./fixture
+    </div>
+  </div>
+</div>
+
+<h2 class="ds-section-title">How it works</h2>
+
+<div class="ds-algo-notes">
+  <p class="ds-algo-lede">
+    The invocation is the recipe. There is no config file, no YAML, and no SQL script to keep in sync with the schema.
+  </p>
+
+  <ol class="ds-algo-steps">
+    <li class="ds-algo-step">
+      <span class="ds-algo-step-number">01</span>
+      <h3 class="ds-algo-step-title">Resolve the plan</h3>
+      <p class="ds-algo-step-text">
+        DB Slice reads the catalog, follows foreign keys up to every parent and down <code>--children</code> levels, and
+        orders the tables so parents load first. <code>--dry-run</code> prints the plan without reading a row.
+      </p>
+    </li>
+    <li class="ds-algo-step">
+      <span class="ds-algo-step-number">02</span>
+      <h3 class="ds-algo-step-title">Read in pages</h3>
+      <p class="ds-algo-step-text">
+        Each table is read in a repeatable read transaction, paged by primary key, or by <code>ctid</code> when the
+        table has none. Rows stream to disk as they are read, so a million rows cost memory equal to one page.
+      </p>
+    </li>
+    <li class="ds-algo-step">
+      <span class="ds-algo-step-number">03</span>
+      <h3 class="ds-algo-step-title">Load in one transaction</h3>
+      <p class="ds-algo-step-text">
+        The target schemas, tables, constraints, and sequence values are created around the rows. The target must not
+        already hold any of the slice's tables, so a load can never merge into data that is already there.
+      </p>
+    </li>
+  </ol>
+
+  <div class="ds-algo-code">
+    <span class="ds-algo-code-label">A plan, before a row is read</span>
+    <pre><code>roots:
+  tenants (id = 1)
+parents: yes
+children: 2
+sample: 100%
+reference: (none)
+excluded: (none)
+
+tables (in load order):
+  public.tenants   root
+  public.accounts  child depth 1
+  public.events    child depth 2</code></pre>
+  </div>
+
+  <div class="ds-algo-foot">
+    <p class="ds-algo-note">
+      Against a local Postgres on a laptop, one million rows left the source in 3.8 seconds as a 228 MiB bundle, and the
+      load took 19.6 seconds with the constraints. The benchmark script and the full numbers live in the
+      <a href="https://github.com/clubmatto/vetrina/blob/main/db-slice/bench/README.md">repository</a>.
+    </p>
+    <a
+      href="https://github.com/clubmatto/vetrina/blob/main/db-slice/README.md"
+      class="ds-btn ds-btn--primary"
+      >Read the docs</a
+    >
+  </div>
+</div>
+
+<h2 class="ds-section-title">Get started</h2>
+
+<div class="fakedata-pricing-grid">
+  <div class="fakedata-pricing-card">
+    <h3 class="fakedata-pricing-name">Free</h3>
+    <div class="fakedata-pricing-amount">€0 <span class="fakedata-pricing-period">for ever</span></div>
+    <p class="fakedata-pricing-desc">One binary, every flag, MIT licensed. Slices run from PostgreSQL to PostgreSQL.</p>
+    <ul class="fakedata-pricing-features">
+      <li>Filtered roots with SQL predicates</li>
+      <li>Parents, and children to any depth</li>
+      <li>Reference and excluded tables</li>
+      <li>Column subsets and sampling</li>
+      <li>Dry run and CI exit codes</li>
+    </ul>
+    <a href="/vetrina/db-slice/" class="ds-btn ds-btn--secondary">Install it</a>
+  </div>
+  <div class="fakedata-pricing-card fakedata-pricing-featured">
+    <div class="fakedata-pricing-badge">Pro</div>
+    <h3 class="fakedata-pricing-name">Pro</h3>
+    <p class="fakedata-pricing-desc">
+      <strong>In design.</strong> Everything in Free, plus taking a slice across engines. Moving between engines means
+      mapping every type, and refusing the ones that would lose data.
+    </p>
+    <ul class="fakedata-pricing-features">
+      <li>PostgreSQL, MySQL and ClickHouse</li>
+      <li>A type mapping between any two of them</li>
+      <li>An honest refusal for a type it cannot carry</li>
+    </ul>
+    <p class="fakedata-pricing-desc"><strong>Not available yet.</strong> Free covers the whole same-engine slice.</p>
+  </div>
+</div>
+
+<h2 class="ds-section-title">Requirements</h2>
+
+<div class="ds-callout">
+  <div class="ds-limits">
+    <p class="ds-intro-text">
+      <strong>Engines:</strong> PostgreSQL 14 or newer, in and out. MySQL and ClickHouse are next, and crossing engines
+      is DB Slice Pro.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Target:</strong> a database without the slice's tables. The load creates the schemas and tables, and
+      refuses a target that already holds one of them.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Recreated:</strong> columns and types, <code>NOT NULL</code>, defaults, identity columns, primary, unique,
+      check and foreign key constraints, and sequence values.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Not recreated:</strong> indexes, triggers, views, standalone sequences, extensions, custom types, and
+      partitions. The target needs those to exist already.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Consistency:</strong> each table is read in its own repeatable read transaction, so on a busy database two
+      tables can be torn against each other. Children are always selected from the parents that were read.
+    </p>
+    <p class="ds-intro-text">
+      <strong>Interruptions:</strong> an export that does not finish leaves the bundle marked incomplete, and a load
+      refuses it. Export never overwrites a bundle.
+    </p>
+  </div>
+</div>
+
+<div class="product-tos-link">
+  <a href="/products/db-slice/terms/">Terms of service</a>
+</div>
+
+<script>
+  document.querySelectorAll('.ds-terminal__command').forEach((el) => {
+    el.addEventListener('click', async () => {
+      const text = [...el.childNodes]
+        .filter((n) => n.nodeType === 3)
+        .map((n) => n.textContent)
+        .join('')
+        .trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        el.classList.add('copied');
+        setTimeout(() => el.classList.remove('copied'), 1500);
+      } catch {}
+    });
+  });
+</script>

@@ -19,6 +19,12 @@
       "description": "Compare tables across two databases by checksumming. Fast when the tables match, and exact about which primary keys drifted when they don't."
     },
     {
+      "href": "/vetrina/db-slice/",
+      "icon": "scissors",
+      "title": "DB Slice",
+      "description": "Cut a filtered, referentially consistent slice out of PostgreSQL and load it into another database. No dump and restore."
+    },
+    {
       "href": "/vetrina/ai-kit/",
       "icon": "zap",
       "title": "AI Kit",

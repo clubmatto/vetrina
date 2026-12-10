@@ -25,6 +25,12 @@
       "description": "Know when your data drifts. Compare tables across two databases by checksumming: only digests cross the wire when the tables match, and a mismatch comes back as the primary keys that changed."
     },
     {
+      "href": "/products/db-slice/",
+      "icon": "scissors",
+      "title": "DB Slice",
+      "description": "Take a filtered, consistent copy of a database and load it somewhere else. Foreign keys are followed, so the slice arrives whole."
+    },
+    {
       "href": "/products/bookmarks/",
       "icon": "bookmark",
       "title": "Bookmarks",
