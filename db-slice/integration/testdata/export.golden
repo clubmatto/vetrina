@@ -1,0 +1,7 @@
+✓ public.notes                   1,200 rows  23.5 KB
+✓ public.orders                  3 rows  125 B
+✓ public.order_items             3 rows  129 B
+✓ public.plans                   2 rows  50 B
+✓ public.users                   2 rows  70 B
+
+wrote 5 tables, 1,210 rows, 23.9 KB in tmp-slice

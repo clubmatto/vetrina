@@ -33,6 +33,9 @@ type ColumnSet struct {
 	Exclude []string
 }
 
+// FullSample keeps every root row. A smaller Sample is a percentage.
+const FullSample = 100
+
 // Spec is everything one slice needs to know before it touches a database.
 type Spec struct {
 	// Roots are the tables the slice starts from, each cut by its predicate.

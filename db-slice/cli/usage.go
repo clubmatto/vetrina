@@ -10,7 +10,7 @@ Commands:
   export  write a slice bundle from a source database
   load    put a slice bundle into a target database
 
-Run "db-slice export --help" for the export options.
+Run "db-slice export --help" or "db-slice load --help" for the options.
 `
 
 const exportUsage = `db-slice export writes a slice bundle from a source database.
@@ -35,4 +35,25 @@ Exit codes:
 Examples:
   db-slice export --source "$PROD" --table 'orders:tenant_id = 42' --out ./slice
   db-slice export --source "$PROD" --table orders --children 0 --dry-run
+`
+
+const loadUsage = `db-slice load creates the target schema and loads a slice bundle into it.
+
+Usage:
+  db-slice load --target <dsn> --from <dir>
+
+The load runs in one transaction. It refuses a target that already holds one of
+the bundle's tables, and adds the bundle's constraints after the rows.
+
+Options:
+`
+
+const loadUsageFooter = `
+Exit codes:
+  0  the slice was loaded
+  1  the tool refused to load the slice
+  2  the slice could not be loaded
+
+Examples:
+  db-slice load --target "$LOCAL" --from ./slice
 `

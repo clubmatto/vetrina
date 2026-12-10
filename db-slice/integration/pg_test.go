@@ -85,17 +85,17 @@ func TestPostgresCatalogResolvesTheClosure(t *testing.T) {
 	assert.Len(t, cat.Tables(), 10)
 	assert.Equal(t, "public.orders", mustLookup(t, cat, "orders").Name)
 
-	assert.Equal(t, []catalog.Column{
-		{Name: "id"},
-		{Name: "user_id"},
-		{Name: "total"},
-	}, mustLookup(t, cat, "orders").Columns)
+	assert.Equal(t, []string{"id", "user_id", "total"}, columnNames(mustLookup(t, cat, "orders")))
 
-	assert.Equal(t, []catalog.Column{
-		{Name: "id"},
-		{Name: "order_id", Nullable: true},
-		{Name: "payload"},
-	}, mustLookup(t, cat, "events").Columns)
+	orders := mustLookup(t, cat, "orders")
+	assert.Equal(t, "numeric(10,2)", columnType(orders, "total"))
+	assert.False(t, columnNullable(orders, "total"))
+
+	events := mustLookup(t, cat, "events")
+	assert.Equal(t, []string{"id", "order_id", "payload"}, columnNames(events))
+	assert.True(t, columnNullable(events, "order_id"))
+	assert.False(t, columnNullable(events, "payload"))
+	assert.Equal(t, "jsonb", columnType(events, "payload"))
 
 	parents := cat.Parents("public.order_items")
 	require.Len(t, parents, 2)
@@ -182,6 +182,35 @@ func startPostgres(t *testing.T, ctx context.Context) string {
 	require.NoError(t, err)
 
 	return dsn
+}
+
+func columnNames(table *catalog.Table) []string {
+	names := make([]string, len(table.Columns))
+	for i, column := range table.Columns {
+		names[i] = column.Name
+	}
+
+	return names
+}
+
+func columnType(table *catalog.Table, name string) string {
+	for _, column := range table.Columns {
+		if column.Name == name {
+			return column.Type
+		}
+	}
+
+	return ""
+}
+
+func columnNullable(table *catalog.Table, name string) bool {
+	for _, column := range table.Columns {
+		if column.Name == name {
+			return column.Nullable
+		}
+	}
+
+	return false
 }
 
 func mustLookup(t *testing.T, cat *catalog.Catalog, name string) *catalog.Table {

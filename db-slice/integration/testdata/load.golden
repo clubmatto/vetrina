@@ -1,0 +1,7 @@
+✓ public.notes                   1,200 rows
+✓ public.plans                   2 rows
+✓ public.users                   2 rows
+✓ public.orders                  3 rows
+✓ public.order_items             3 rows
+
+loaded 5 tables, 1,210 rows from tmp-slice

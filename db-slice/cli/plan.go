@@ -2,26 +2,26 @@ package cli
 
 import (
 	"fmt"
-	"io"
 	"sort"
 	"strings"
 
 	"matto.club/vetrina/db-slice/closure"
+	"matto.club/vetrina/db-slice/output"
 	"matto.club/vetrina/db-slice/slice"
 )
 
 // printPlan writes the slice plan. It is what --dry-run prints: the selection
 // the flags describe, and the tables the closure resolved it to.
-func printPlan(w io.Writer, spec slice.Spec, plan *closure.Plan) {
-	fmt.Fprintln(w, "roots:")
+func printPlan(out *output.Writer, spec slice.Spec, plan *closure.Plan) {
+	out.Printf("roots:\n")
 	for _, root := range spec.Roots {
 		if root.Predicate == "" {
-			fmt.Fprintf(w, "  %s\n", root.Table)
+			out.Printf("  %s\n", root.Table)
 
 			continue
 		}
 
-		fmt.Fprintf(w, "  %s (%s)\n", root.Table, root.Predicate)
+		out.Printf("  %s (%s)\n", root.Table, root.Predicate)
 	}
 
 	parents := "yes"
@@ -29,37 +29,37 @@ func printPlan(w io.Writer, spec slice.Spec, plan *closure.Plan) {
 		parents = "no"
 	}
 
-	fmt.Fprintf(w, "parents: %s\n", parents)
-	fmt.Fprintf(w, "children: %d\n", spec.Children)
-	fmt.Fprintf(w, "sample: %d%%\n", spec.Sample)
-	fmt.Fprintf(w, "reference: %s\n", listOrNone(spec.ReferenceTables))
-	fmt.Fprintf(w, "excluded: %s\n", listOrNone(spec.ExcludeTables))
+	out.Printf("parents: %s\n", parents)
+	out.Printf("children: %d\n", spec.Children)
+	out.Printf("sample: %d%%\n", spec.Sample)
+	out.Printf("reference: %s\n", listOrNone(spec.ReferenceTables))
+	out.Printf("excluded: %s\n", listOrNone(spec.ExcludeTables))
 
 	if len(spec.Columns) > 0 {
-		fmt.Fprintln(w, "columns:")
+		out.Printf("columns:\n")
 		for _, table := range sortedKeys(spec.Columns) {
 			set := spec.Columns[table]
 			if len(set.Include) > 0 {
-				fmt.Fprintf(w, "  %s: %s\n", table, strings.Join(set.Include, ", "))
+				out.Printf("  %s: %s\n", table, strings.Join(set.Include, ", "))
 
 				continue
 			}
 
-			fmt.Fprintf(w, "  %s: all except %s\n", table, strings.Join(set.Exclude, ", "))
+			out.Printf("  %s: all except %s\n", table, strings.Join(set.Exclude, ", "))
 		}
 	}
 
-	printTables(w, plan)
+	printTables(out, plan)
 }
 
 // printTables writes the resolved tables in load order, and the cycles whose
 // constraints the loader will have to defer.
-func printTables(w io.Writer, plan *closure.Plan) {
+func printTables(out *output.Writer, plan *closure.Plan) {
 	if len(plan.Tables) == 0 && len(plan.Cycles) == 0 {
 		return
 	}
 
-	fmt.Fprintln(w, "\ntables (in load order):")
+	out.Printf("\ntables (in load order):\n")
 
 	width := 0
 	for _, table := range plan.Tables {
@@ -67,12 +67,12 @@ func printTables(w io.Writer, plan *closure.Plan) {
 	}
 
 	for _, table := range plan.Tables {
-		fmt.Fprintf(w, "  %-*s  %s\n", width, table.Name, roleText(table))
+		out.Printf("  %-*s  %s\n", width, table.Name, roleText(table))
 	}
 
 	for _, cycle := range plan.Cycles {
-		fmt.Fprintf(w, "\ncycle: %s\n", strings.Join(cycle, ", "))
-		fmt.Fprintln(w, "  defer the foreign keys on these tables until the rows are loaded")
+		out.Printf("\ncycle: %s\n", strings.Join(cycle, ", "))
+		out.Printf("  defer the foreign keys on these tables until the rows are loaded\n")
 	}
 }
 

@@ -1,0 +1,13 @@
+roots:
+  orders (total > 0)
+parents: yes
+children: 1
+sample: 100%
+reference: plans
+excluded: events
+
+tables (in load order):
+  public.plans        reference
+  public.users        parent
+  public.orders       root
+  public.order_items  child depth 1

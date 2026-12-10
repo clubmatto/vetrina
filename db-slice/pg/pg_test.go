@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/lib/pq"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -71,10 +72,10 @@ func assign(dest, value any) error {
 
 func TestReadTablesGroupsColumns(t *testing.T) {
 	rows := &fakeRows{rows: [][]any{
-		{"public", "users", "id", false},
-		{"public", "users", "email", false},
-		{"public", "orders", "id", false},
-		{"public", "orders", "user_id", true},
+		{"public", "users", false, "id", "bigint", false, "", "", "", ""},
+		{"public", "users", false, "email", "text", false, "", "", "", ""},
+		{"public", "orders", false, "id", "bigint", false, "nextval('orders_id_seq')", "", "", "orders_id_seq"},
+		{"public", "orders", false, "user_id", "bigint", true, "", "", "", ""},
 	}}
 
 	tables, err := readTables(rows)
@@ -82,19 +83,35 @@ func TestReadTablesGroupsColumns(t *testing.T) {
 
 	assert.Equal(t, []catalog.Table{
 		{Name: "public.users", Columns: []catalog.Column{
-			{Name: "id", Nullable: false},
-			{Name: "email", Nullable: false},
+			{Name: "id", Type: "bigint"},
+			{Name: "email", Type: "text"},
 		}},
 		{Name: "public.orders", Columns: []catalog.Column{
-			{Name: "id", Nullable: false},
-			{Name: "user_id", Nullable: true},
+			{Name: "id", Type: "bigint", Default: "nextval('orders_id_seq')", Serial: true},
+			{Name: "user_id", Type: "bigint", Nullable: true},
 		}},
 	}, tables)
 }
 
+func TestReadTablesKeepsIdentityAndGeneratedColumns(t *testing.T) {
+	rows := &fakeRows{rows: [][]any{
+		{"public", "orders", false, "id", "bigint", false, "", "d", "", "orders_id_seq"},
+		{"public", "orders", false, "total", "numeric(10,2)", false, "", "", "", ""},
+		{"public", "orders", false, "with_tax", "numeric", false, "", "", "s", ""},
+	}}
+
+	tables, err := readTables(rows)
+	require.NoError(t, err)
+	require.Len(t, tables, 1)
+
+	assert.Equal(t, "d", tables[0].Columns[0].Identity)
+	assert.Equal(t, "", tables[0].Columns[1].Generated)
+	assert.Equal(t, "s", tables[0].Columns[2].Generated)
+}
+
 func TestReadTablesReportsAScanError(t *testing.T) {
 	rows := &fakeRows{
-		rows:    [][]any{{"public", "users", "id", false}},
+		rows:    [][]any{{"public", "users", false, "id", "bigint", false, "", "", "", ""}},
 		scanErr: 1,
 	}
 
@@ -156,6 +173,42 @@ func TestReadForeignKeysSeparatesKeysWithTheSameName(t *testing.T) {
 	require.Len(t, keys, 2)
 	assert.Equal(t, "public.orders", keys[0].ChildTable)
 	assert.Equal(t, "public.order_items", keys[1].ChildTable)
+}
+
+func TestReadConstraintsResolvesColumns(t *testing.T) {
+	rows := &fakeRows{rows: [][]any{
+		{
+			"public", "orders", "orders_pkey", "p",
+			"PRIMARY KEY (id)",
+			pq.StringArray{"id"}, "", "", pq.StringArray{},
+		},
+		{
+			"public", "orders", "orders_user_id_fkey", "f",
+			"FOREIGN KEY (user_id) REFERENCES users(id)",
+			pq.StringArray{"user_id"}, "public", "users", pq.StringArray{"id"},
+		},
+	}}
+
+	constraints, err := readConstraints(rows)
+	require.NoError(t, err)
+	require.Len(t, constraints, 2)
+
+	assert.Equal(t, "public.orders", constraints[0].Table)
+	assert.Equal(t, "p", constraints[0].Constraint.Type)
+	assert.Equal(t, []string{"id"}, []string(constraints[0].Constraint.Columns))
+	assert.Equal(t, "public.users", constraints[1].Constraint.ParentTable)
+	assert.Equal(t, []string{"id"}, []string(constraints[1].Constraint.ParentColumns))
+}
+
+func TestReadConstraintsReportsAScanError(t *testing.T) {
+	rows := &fakeRows{
+		rows:    [][]any{{"public", "a", "a_pkey", "p", "PRIMARY KEY (id)", pq.StringArray{"id"}, "", "", pq.StringArray{}}},
+		scanErr: 1,
+	}
+
+	_, err := readConstraints(rows)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "read constraints: scan failed")
 }
 
 func TestReadForeignKeysReportsAScanError(t *testing.T) {

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"matto.club/vetrina/db-slice/cli"
+	"matto.club/vetrina/db-slice/output"
 )
 
 // devVersion is what a build reports when nothing told it otherwise.
@@ -16,7 +17,20 @@ const devVersion = "dev"
 var version = devVersion
 
 func main() {
-	os.Exit(cli.RunFromArgs(currentVersion()))
+	out := output.Init(isTTY(os.Stdout))
+
+	os.Exit(cli.RunFromArgs(currentVersion(), out))
+}
+
+// isTTY reports whether the process writes to a terminal, so progress lines
+// keep their colour only where someone can see it.
+func isTTY(f *os.File) bool {
+	stat, err := f.Stat()
+	if err != nil {
+		return false
+	}
+
+	return (stat.Mode() & os.ModeCharDevice) != 0
 }
 
 // currentVersion reports the version this build was stamped with, falling back

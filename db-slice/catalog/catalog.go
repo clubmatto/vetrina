@@ -13,15 +13,42 @@ import (
 )
 
 // Column is one column of a table.
+//
+// Type is the engine's own rendering of the column type, which a same-engine
+// load can replay verbatim. Default and Generated hold SQL expressions, empty
+// when the column has neither.
 type Column struct {
-	Name     string
-	Nullable bool
+	Name      string
+	Type      string
+	Nullable  bool
+	Default   string
+	Identity  string
+	Serial    bool
+	Generated string
 }
 
-// Table is one table of the source.
+// Constraint is one constraint of a table, kept as the engine rendered it so a
+// same-engine load can replay it.
+//
+// Columns are the table's own columns in key order; for a foreign key,
+// ParentTable and ParentColumns name the other side.
+type Constraint struct {
+	Name          string
+	Type          string
+	Definition    string
+	Columns       []string
+	ParentTable   string
+	ParentColumns []string
+}
+
+// Table is one table of the source. Partitioned marks the parent of a
+// partitioned table: it is one logical table, and the partitions are not
+// listed separately.
 type Table struct {
-	Name    string
-	Columns []Column
+	Name        string
+	Columns     []Column
+	Constraints []Constraint
+	Partitioned bool
 }
 
 // ForeignKey is one foreign key, from the child's columns to the parent's.
@@ -124,6 +151,23 @@ func (c *Catalog) Lookup(name string) (*Table, error) {
 	default:
 		return nil, fmt.Errorf("table %q is ambiguous: %s", name, strings.Join(matches, ", "))
 	}
+}
+
+// PrimaryKey returns the columns of a table's primary key, in key order. A
+// table without one returns nil.
+func (c *Catalog) PrimaryKey(table string) []string {
+	entry, ok := c.byName[table]
+	if !ok {
+		return nil
+	}
+
+	for _, constraint := range entry.Constraints {
+		if constraint.Type == "p" {
+			return constraint.Columns
+		}
+	}
+
+	return nil
 }
 
 // Parents returns the foreign keys that leave table, so its parent rows must

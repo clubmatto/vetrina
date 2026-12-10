@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"errors"
 	"testing"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"matto.club/vetrina/db-slice/catalog"
+	"matto.club/vetrina/db-slice/output"
 )
 
 func runCommand(t *testing.T, args ...string) (stdout, stderr string, code int) {
@@ -24,8 +26,7 @@ func runWithSource(t *testing.T, src source, args ...string) (stdout, stderr str
 	var out, errOut bytes.Buffer
 
 	r := &runner{
-		stdout: &out,
-		stderr: &errOut,
+		out: output.New(&out, &errOut, false),
 		open: func(context.Context, string) (source, error) {
 			return src, nil
 		},
@@ -44,6 +45,10 @@ type fakeSource struct {
 
 func (f fakeSource) Catalog(context.Context) (*catalog.Catalog, error) {
 	return f.cat, f.err
+}
+
+func (f fakeSource) DB() *sql.DB {
+	return nil
 }
 
 func (f fakeSource) Close() error {
@@ -369,12 +374,16 @@ func TestExportReportsASourceItCannotRead(t *testing.T) {
 	assert.Contains(t, stderr, "connection refused")
 }
 
-func TestExportWithoutDryRunStillRefuses(t *testing.T) {
-	stdout, stderr, code := runCommand(t,
-		"export", "--source", "postgres://localhost/db", "--table", "orders",
-	)
+func TestLoadRequiresTargetAndBundle(t *testing.T) {
+	stdout, stderr, code := runCommand(t, "load")
 
 	require.Equal(t, ExitFailure, code)
 	assert.Empty(t, stdout)
-	assert.Contains(t, stderr, "exporting is not implemented yet")
+	assert.Contains(t, stderr, "--target is required")
+
+	stdout, stderr, code = runCommand(t, "load", "--target", "postgres://localhost/db")
+
+	require.Equal(t, ExitFailure, code)
+	assert.Empty(t, stdout)
+	assert.Contains(t, stderr, "--from is required")
 }
