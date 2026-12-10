@@ -1,0 +1,36 @@
+name: website CI
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "website/**"
+      - "assets/**"
+      - ".github/workflows/website-*.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "website/**"
+      - "assets/**"
+      - ".github/workflows/website-*.yml"
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: website/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run build

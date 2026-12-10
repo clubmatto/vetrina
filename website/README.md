@@ -114,8 +114,9 @@ The build process involves multiple steps:
 ## 📝 Notes
 
 - The built site is output to `_site/` (ignored by git).
-- CI is configured at the repository root in `.github/workflows`. The website
-  does not have a workflow yet.
+- CI runs in `.github/workflows/website-ci.yml`: `npm run lint` and
+  `npm run build` on every push or pull request that touches the site or the
+  shared `assets/` directory.
 - This is a static site – no database, API, or server-side logic.
 - Development uses incremental builds for faster iteration.
 - Code formatting enforced with Prettier and `@shopify/prettier-plugin-liquid`.

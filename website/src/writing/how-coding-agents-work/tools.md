@@ -143,7 +143,7 @@ looks.
 The second task is a reference lookup: work out which functions call
 `getUserById`, in a repository where that name exists in two modules and also
 shows up in comments and documentation. The trap punishes text search's false
-positives. `rg` returns every mention whether it's real call site or not so 
+positives. `rg` returns every mention whether it's real call site or not so
 something has to disambiguate them.
 
 The two tasks point in opposite directions on purpose. On the rename, using the
@@ -153,8 +153,8 @@ a time. On the reference lookup, the shell approach has to disambiguate the hits
 for itself, while a language server answers directly.
 
 We are not claiming the shell cannot do either task. It solved both in our runs,
-without falling for our tricks, and so did every other configuration. The 
-point of the experiment is check cost. What neither task can tell us is 
+without falling for our tricks, and so did every other configuration. The
+point of the experiment is check cost. What neither task can tell us is
 whether a harder challenge would significantly change the answers as well as the bill.
 
 ## How we measured it
@@ -177,7 +177,7 @@ That harness can be configured into the three surfaces we care about:
 The second and third configurations are the same catalogue with different
 visibility, which is what makes the pair worth running: same tools, same
 capability, different bill. For the reference lookup we also ran a fourth
-configuration with the harness's language server support switched on to see 
+configuration with the harness's language server support switched on to see
 what the model does when a precise tool is available.
 
 For every run we recorded the turns spent on the problem, the tool calls, the

@@ -69,7 +69,7 @@ variety in the implementation so let's dig deeper.
 When to trigger is the most uniform decision across agents:
 
 | Agent            | When it compacts                                                                      |
-|------------------|---------------------------------------------------------------------------------------|
+| ---------------- | ------------------------------------------------------------------------------------- |
 | Aider            | In a background thread when history exceeds a small budget (1/16 of the window)       |
 | Codex            | Before sampling, when the pending tokens would overflow the budget                    |
 | Crush            | When 20k tokens remain on >200k windows, or 20% on smaller ones                       |

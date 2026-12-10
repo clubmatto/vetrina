@@ -30,28 +30,30 @@
   <h2 class="product-section-title">Get started</h2>
   <div
     class="product-sim-tabs"
-    x-data="{
-      tabs: [{% for sim in guidoSims.sims %}'{{ sim.id }}'{% unless forloop.last %}, {% endunless %}{% endfor %}],
-      tab: '{{ guidoSims.sims.first.id }}',
-      select(id) {
-        this.tab = id;
-      },
-      move(step) {
-        const next = this.tabs[(this.tabs.indexOf(this.tab) + step + this.tabs.length) % this.tabs.length];
-        this.select(next);
-        this.$nextTick(() => this.$refs[next]?.focus());
-      },
-      init() {
-        const sync = () => {
-          const hash = (location.hash || '').slice(1);
-          if (!hash.startsWith('sim-')) return;
-          const id = hash.slice(4);
-          if (this.tabs.includes(id)) this.select(id);
-        };
-        sync();
-        window.addEventListener('hashchange', sync);
+    x-data="
+      {
+        tabs: [{% for sim in guidoSims.sims %}'{{ sim.id }}'{% unless forloop.last %}, {% endunless %}{% endfor %}],
+        tab: '{{ guidoSims.sims.first.id }}',
+        select(id) {
+          this.tab = id;
+        },
+        move(step) {
+          const next = this.tabs[(this.tabs.indexOf(this.tab) + step + this.tabs.length) % this.tabs.length];
+          this.select(next);
+          this.$nextTick(() => this.$refs[next]?.focus());
+        },
+        init() {
+          const sync = () => {
+            const hash = (location.hash || '').slice(1);
+            if (!hash.startsWith('sim-')) return;
+            const id = hash.slice(4);
+            if (this.tabs.includes(id)) this.select(id);
+          };
+          sync();
+          window.addEventListener('hashchange', sync);
+        }
       }
-    }"
+    "
   >
     <div class="product-sim-tabs__list" role="tablist" aria-label="Choose your sim">
       {%- for sim in guidoSims.sims %}
@@ -101,8 +103,8 @@
           {%- endcomment %}
           {%- if sim.relay %}
             <li>
-              Install and launch <a href="#desktop">Guido</a> on the PC that runs {{ sim.name }}, and allow it
-              through Windows Firewall when it asks.
+              Install and launch <a href="#desktop">Guido</a> on the PC that runs {{ sim.name }}, and allow it through
+              Windows Firewall when it asks.
             </li>
             <li>Start driving in {{ sim.name }}.</li>
           {%- else %}
@@ -116,9 +118,7 @@
     {%- comment -%}
       The one requirement that is the same whichever sim you picked, so it is said
       once here rather than once per sim inside the tabs.
-    {%- endcomment %}
-    <p class="product-sim-tabs__note">
-      Guido runs on Android 7.0 or newer and on iOS 18.2 or newer.
-    </p>
+    {%- endcomment -%}
+    <p class="product-sim-tabs__note">Guido runs on Android 7.0 or newer and on iOS 18.2 or newer.</p>
   </div>
 </section>

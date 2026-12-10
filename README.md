@@ -11,6 +11,7 @@
 [![fakedata CI](https://github.com/clubmatto/vetrina/actions/workflows/fakedata-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/fakedata-ci.yml)
 [![db-diff CI](https://github.com/clubmatto/vetrina/actions/workflows/db-diff-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/db-diff-ci.yml)
 [![db-slice CI](https://github.com/clubmatto/vetrina/actions/workflows/db-slice-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/db-slice-ci.yml)
+[![website CI](https://github.com/clubmatto/vetrina/actions/workflows/website-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/website-ci.yml)
 [![whatsmylocalai CI](https://github.com/clubmatto/vetrina/actions/workflows/whatsmylocalai-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/whatsmylocalai-ci.yml)
 [![License: MIT](https://img.shields.io/github/license/clubmatto/vetrina)](LICENSE)
 
@@ -52,7 +53,7 @@ cd db-slice && make test
 # No build step — posts are plain markdown
 
 # website (TypeScript / Eleventy)
-cd website && npm install && npm run build
+cd website && npm install && npm run lint && npm run build
 
 # whatsmylocalai (TypeScript / Eleventy)
 cd whatsmylocalai && npm install && npm run lint && npm test && npm run build
@@ -71,11 +72,11 @@ Each workflow below runs on every push and pull request that touches its project
 | [fakedata CI](.github/workflows/fakedata-ci.yml)       | ![fakedata CI](https://github.com/clubmatto/vetrina/actions/workflows/fakedata-ci.yml/badge.svg)       | Go lint + test                                |
 | [db-diff CI](.github/workflows/db-diff-ci.yml)         | ![db-diff CI](https://github.com/clubmatto/vetrina/actions/workflows/db-diff-ci.yml/badge.svg)         | Go lint + unit + integration                  |
 | [db-slice CI](.github/workflows/db-slice-ci.yml)       | ![db-slice CI](https://github.com/clubmatto/vetrina/actions/workflows/db-slice-ci.yml/badge.svg)       | Go lint + unit + integration                  |
+| [website CI](.github/workflows/website-ci.yml)         | ![website CI](https://github.com/clubmatto/vetrina/actions/workflows/website-ci.yml/badge.svg)         | TypeScript lint + build                       |
 | [whatsmylocalai CI](.github/workflows/whatsmylocalai-ci.yml) | ![whatsmylocalai CI](https://github.com/clubmatto/vetrina/actions/workflows/whatsmylocalai-ci.yml/badge.svg) | TypeScript lint, test, build, e2e |
 
 The [whatsmylocalai catalog workflow](.github/workflows/whatsmylocalai-catalog.yml)
-refreshes the model data every Monday. The website and mercato have no
-automated checks yet.
+refreshes the model data every Monday. Mercato has no automated checks yet.
 
 Releases are triggered by version tags (`ai-kit/v*.*.*`, `fakedata/v*.*.*`, `db-diff/v*.*.*`,
 `db-slice/v*.*.*`). ai-kit publishes to npm; the Go tools publish GitHub Releases
