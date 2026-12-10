@@ -15,6 +15,9 @@ integration: build-with-cover ## Run the tests that need Docker
 
 test: unit integration ## Run every test
 
+bench: ## Measure one million rows through export and load
+	@./bench/run.sh
+
 lint: ## Run the linter
 	@golangci-lint run
 	@go vet ./...
@@ -30,5 +33,5 @@ build-with-cover: ## Build a cover version for the integration tests
 # The aggregate check a change has to pass before merge.
 ci: lint test build
 
-.PHONY: unit integration test lint build build-with-cover ci
+.PHONY: unit integration test bench lint build build-with-cover ci
 .DEFAULT_GOAL := build

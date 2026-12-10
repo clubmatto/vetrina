@@ -75,6 +75,20 @@ Tables are not read against one snapshot, so a long export can see one table at
 an earlier moment than another; the foreign keys still hold because children are
 selected from the parents already read.
 
+## Performance
+
+One million rows, through both halves, against a local PostgreSQL 17 container:
+
+| Step   | Wall clock | Rows      | Bundle    |
+| ------ | ---------: | --------: | --------: |
+| Export |     3.81 s | 1,000,991 | 227.7 MiB |
+| Load   |    19.60 s | 1,000,991 |           |
+
+`bench/run.sh` seeds the data, slices one tenant, loads it into an empty
+database, and checks that the other tenant stayed behind. The method, the
+machine, and what the numbers do not say are in
+[bench/README.md](bench/README.md).
+
 ## Status
 
 Postgres to Postgres works end to end. MySQL and ClickHouse are next, and the
@@ -86,6 +100,7 @@ Pro build crosses engines.
 make unit          # fast, no Docker
 make integration   # a real Postgres in a container, plus the built binary
 make test          # both
+make bench         # one million rows through export and load (needs Docker)
 make lint
 make build
 make ci
