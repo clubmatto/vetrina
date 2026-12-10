@@ -421,6 +421,7 @@ func doRequest(req *http.Request) *http.Response {
 var formulaDescriptions = map[string]string{
 	"fakedata": "CLI tool to generate fake data rows for testing and development",
 	"db-diff":  "Compare tables across two databases by checksumming",
+	"db-slice": "Cut a filtered, referentially consistent slice out of a database",
 }
 
 // formulaClassName turns a project directory into a Homebrew formula class.

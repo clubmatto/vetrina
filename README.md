@@ -10,6 +10,7 @@
 [![ai-kit CI](https://github.com/clubmatto/vetrina/actions/workflows/ai-kit-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/ai-kit-ci.yml)
 [![fakedata CI](https://github.com/clubmatto/vetrina/actions/workflows/fakedata-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/fakedata-ci.yml)
 [![db-diff CI](https://github.com/clubmatto/vetrina/actions/workflows/db-diff-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/db-diff-ci.yml)
+[![db-slice CI](https://github.com/clubmatto/vetrina/actions/workflows/db-slice-ci.yml/badge.svg)](https://github.com/clubmatto/vetrina/actions/workflows/db-slice-ci.yml)
 [![License: MIT](https://img.shields.io/github/license/clubmatto/vetrina)](LICENSE)
 
 The Club Matto monorepo — open source CLI tools and projects for developers.
@@ -21,6 +22,7 @@ The Club Matto monorepo — open source CLI tools and projects for developers.
 | [ai-kit](./ai-kit)     | Sync AI rules, skills, and commands into any project | TypeScript            | `npm install -g @clubmatto/ai-kit`                                                      |
 | [fakedata](./fakedata) | Generate fake data rows for testing and development  | Go                    | `go install matto.club/vetrina/fakedata@latest` / `brew tap clubmatto/vetrina https://github.com/clubmatto/vetrina && brew install clubmatto/vetrina/fakedata` |
 | [db-diff](./db-diff)   | Compare tables across two databases by checksumming | Go                  | `go install matto.club/vetrina/db-diff@latest` / `brew tap clubmatto/vetrina https://github.com/clubmatto/vetrina && brew install clubmatto/vetrina/db-diff` |
+| [db-slice](./db-slice) | Cut a filtered, consistent slice out of a database and load it elsewhere | Go | `go install matto.club/vetrina/db-slice@latest` / `brew tap clubmatto/vetrina https://github.com/clubmatto/vetrina && brew install clubmatto/vetrina/db-slice` |
 | [mercato](./mercato)   | Public social media posts by the team                | Markdown              | —                                                                                       |
 | [website](./website)   | Club Matto website                                   | TypeScript / Eleventy | —                                                                                       |
 | [whatsmylocalai](./whatsmylocalai) | Which local AI can your machine run?     | Eleventy / JS         | —                                                                                       |
@@ -43,6 +45,9 @@ cd fakedata && make test
 # db-diff (Go)
 cd db-diff && make test
 
+# db-slice (Go)
+cd db-slice && make test
+
 # mercato (content)
 # No build step — posts are plain markdown
 
@@ -62,9 +67,10 @@ Every push and pull request runs automated checks:
 | [ai-kit CI](.github/workflows/ai-kit-ci.yml)           | ![ai-kit CI](https://github.com/clubmatto/vetrina/actions/workflows/ai-kit-ci.yml/badge.svg)           | TypeScript lint, typecheck, test, integration |
 | [fakedata CI](.github/workflows/fakedata-ci.yml)       | ![fakedata CI](https://github.com/clubmatto/vetrina/actions/workflows/fakedata-ci.yml/badge.svg)       | Go lint + test                                |
 | [db-diff CI](.github/workflows/db-diff-ci.yml)         | ![db-diff CI](https://github.com/clubmatto/vetrina/actions/workflows/db-diff-ci.yml/badge.svg)         | Go lint + unit + integration                  |
+| [db-slice CI](.github/workflows/db-slice-ci.yml)       | ![db-slice CI](https://github.com/clubmatto/vetrina/actions/workflows/db-slice-ci.yml/badge.svg)       | Go lint + unit + integration                  |
 
-Releases are triggered by version tags (`ai-kit/v*.*.*`, `fakedata/v*.*.*`, `db-diff/v*.*.*`) and
-publish to npm, GitHub Releases, and Homebrew automatically.
+Releases are triggered by version tags (`ai-kit/v*.*.*`, `fakedata/v*.*.*`, `db-diff/v*.*.*`,
+`db-slice/v*.*.*`) and publish to npm, GitHub Releases, and Homebrew automatically.
 
 ## Contributing
 
