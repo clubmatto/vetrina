@@ -11,8 +11,11 @@ v1 works within one engine. The Pro build crosses engines.
 
 ## Status
 
-The slice spec and the `--dry-run` plan are in. `export` requires `--dry-run`
-for now; the read and write paths are next.
+`export --dry-run` reads the source schema and prints the plan: the tables the
+flags named, the tables the foreign keys pull in, and the order a loader can use.
+Introspection speaks Postgres today; MySQL and ClickHouse are next.
+
+`export` without `--dry-run`, and `load`, are not implemented yet.
 
 ## Usage
 
@@ -30,7 +33,9 @@ Run `db-slice export --help` for the flags.
 ## Development
 
 ```bash
-make test
+make unit          # fast, no Docker
+make integration   # a real Postgres in a container
+make test          # both
 make lint
 make build
 make ci

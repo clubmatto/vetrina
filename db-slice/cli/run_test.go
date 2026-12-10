@@ -2,20 +2,100 @@ package cli
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"matto.club/vetrina/db-slice/catalog"
 )
 
 func runCommand(t *testing.T, args ...string) (stdout, stderr string, code int) {
 	t.Helper()
 
+	return runWithSource(t, fakeSource{cat: testCatalog(t)}, args...)
+}
+
+func runWithSource(t *testing.T, src source, args ...string) (stdout, stderr string, code int) {
+	t.Helper()
+
 	var out, errOut bytes.Buffer
 
-	code = run("test", args, &out, &errOut)
+	r := &runner{
+		stdout: &out,
+		stderr: &errOut,
+		open: func(context.Context, string) (source, error) {
+			return src, nil
+		},
+	}
+
+	code = r.dispatch("test", args)
 
 	return out.String(), errOut.String(), code
+}
+
+// fakeSource stands in for a database the tests do not have.
+type fakeSource struct {
+	cat *catalog.Catalog
+	err error
+}
+
+func (f fakeSource) Catalog(context.Context) (*catalog.Catalog, error) {
+	return f.cat, f.err
+}
+
+func (f fakeSource) Close() error {
+	return nil
+}
+
+// testCatalog is the schema the dry-run tests resolve against: an order has a
+// customer, line items, and an audit trail, and plans are copied whole.
+func testCatalog(t *testing.T) *catalog.Catalog {
+	t.Helper()
+
+	cat, err := catalog.New(
+		[]catalog.Table{
+			{Name: "public.events", Columns: []catalog.Column{
+				{Name: "id"}, {Name: "order_id", Nullable: true},
+			}},
+			{Name: "public.order_items", Columns: []catalog.Column{
+				{Name: "id"}, {Name: "order_id"},
+			}},
+			{Name: "public.orders", Columns: []catalog.Column{
+				{Name: "id"}, {Name: "user_id"}, {Name: "total"},
+			}},
+			{Name: "public.plans", Columns: []catalog.Column{{Name: "id"}, {Name: "name"}}},
+			{Name: "public.users", Columns: []catalog.Column{{Name: "id"}, {Name: "email"}}},
+		},
+		[]catalog.ForeignKey{
+			{
+				Name:          "events_order_id_fkey",
+				ChildTable:    "public.events",
+				ChildColumns:  []string{"order_id"},
+				ParentTable:   "public.orders",
+				ParentColumns: []string{"id"},
+			},
+			{
+				Name:          "order_items_order_id_fkey",
+				ChildTable:    "public.order_items",
+				ChildColumns:  []string{"order_id"},
+				ParentTable:   "public.orders",
+				ParentColumns: []string{"id"},
+			},
+			{
+				Name:          "orders_user_id_fkey",
+				ChildTable:    "public.orders",
+				ChildColumns:  []string{"user_id"},
+				ParentTable:   "public.users",
+				ParentColumns: []string{"id"},
+			},
+		},
+	)
+	require.NoError(t, err)
+
+	return cat
 }
 
 func TestExportDryRunPlansTheSlice(t *testing.T) {
@@ -47,6 +127,12 @@ excluded: events
 columns:
   orders: id, status, total
   users: all except email
+
+tables (in load order):
+  public.plans        reference
+  public.users        root
+  public.orders       root
+  public.order_items  child depth 1
 `, stdout)
 }
 
@@ -67,6 +153,12 @@ children: 1
 sample: 100%
 reference: (none)
 excluded: (none)
+
+tables (in load order):
+  public.users        parent
+  public.orders       root
+  public.events       child depth 1
+  public.order_items  child depth 1
 `, stdout)
 }
 
@@ -206,4 +298,83 @@ func TestUnknownCommand(t *testing.T) {
 	require.Equal(t, ExitFailure, code)
 	assert.Empty(t, stdout)
 	assert.Contains(t, stderr, `unknown command "nope"`)
+}
+
+func TestExportDryRunNamesTheCycle(t *testing.T) {
+	cat, err := catalog.New(
+		[]catalog.Table{
+			{Name: "public.a", Columns: []catalog.Column{{Name: "id"}, {Name: "b_id", Nullable: true}}},
+			{Name: "public.b", Columns: []catalog.Column{{Name: "id"}, {Name: "a_id", Nullable: true}}},
+		},
+		[]catalog.ForeignKey{
+			{
+				Name:          "a_b_id_fkey",
+				ChildTable:    "public.a",
+				ChildColumns:  []string{"b_id"},
+				ParentTable:   "public.b",
+				ParentColumns: []string{"id"},
+			},
+			{
+				Name:          "b_a_id_fkey",
+				ChildTable:    "public.b",
+				ChildColumns:  []string{"a_id"},
+				ParentTable:   "public.a",
+				ParentColumns: []string{"id"},
+			},
+		},
+	)
+	require.NoError(t, err)
+
+	stdout, stderr, code := runWithSource(t, fakeSource{cat: cat},
+		"export", "--source", "postgres://localhost/db", "--table", "a", "--children", "0", "--dry-run",
+	)
+
+	require.Equal(t, ExitClean, code, stderr)
+	assert.Empty(t, stderr)
+	assert.Equal(t, `roots:
+  a
+parents: yes
+children: 0
+sample: 100%
+reference: (none)
+excluded: (none)
+
+tables (in load order):
+  public.a  root
+  public.b  parent
+
+cycle: public.a, public.b
+  defer the foreign keys on these tables until the rows are loaded
+`, stdout)
+}
+
+func TestExportDryRunRejectsATableTheSourceDoesNotHave(t *testing.T) {
+	stdout, stderr, code := runCommand(t,
+		"export", "--source", "postgres://localhost/db", "--table", "nope", "--dry-run",
+	)
+
+	require.Equal(t, ExitFailure, code)
+	assert.Empty(t, stdout)
+	assert.Contains(t, stderr, `table "nope" is not in the source`)
+}
+
+func TestExportReportsASourceItCannotRead(t *testing.T) {
+	stdout, stderr, code := runWithSource(t,
+		fakeSource{err: errors.New("dial tcp 127.0.0.1:5432: connection refused")},
+		"export", "--source", "postgres://localhost/db", "--table", "orders", "--dry-run",
+	)
+
+	require.Equal(t, ExitFailure, code)
+	assert.Empty(t, stdout)
+	assert.Contains(t, stderr, "connection refused")
+}
+
+func TestExportWithoutDryRunStillRefuses(t *testing.T) {
+	stdout, stderr, code := runCommand(t,
+		"export", "--source", "postgres://localhost/db", "--table", "orders",
+	)
+
+	require.Equal(t, ExitFailure, code)
+	assert.Empty(t, stdout)
+	assert.Contains(t, stderr, "exporting is not implemented yet")
 }
