@@ -23,6 +23,7 @@ jobs:
         with:
           go-version: "1.26"
           cache: true
+          cache-dependency-path: db-slice/go.sum
 
       - name: Release
         run: |

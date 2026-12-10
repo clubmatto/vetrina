@@ -24,6 +24,13 @@ IMAGE="${IMAGE:-postgres:17-alpine}"
 SRC="postgres://postgres:secret@127.0.0.1:${PORT}/src?sslmode=disable"
 DST="postgres://postgres:secret@127.0.0.1:${PORT}/dst?sslmode=disable"
 
+case "$WORK_DIR" in
+  "" | "/" | "/tmp" | "$HOME")
+    echo "refusing to use $WORK_DIR as the work directory" >&2
+    exit 1
+    ;;
+esac
+
 BIN="$WORK_DIR/bin/db-slice"
 BUNDLE="$WORK_DIR/slice"
 
