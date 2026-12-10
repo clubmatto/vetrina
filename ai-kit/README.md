@@ -258,6 +258,8 @@ git tag -a ai-kit/v<version> -m "v<version>"
 git push origin main --follow-tags
 ```
 
+See [docs/releasing.md](../docs/releasing.md) for verification and recovery.
+
 ## License
 
 MIT — see [LICENSE](/LICENSE) for details.

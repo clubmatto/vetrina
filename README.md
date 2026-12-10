@@ -79,7 +79,8 @@ automated checks yet.
 
 Releases are triggered by version tags (`ai-kit/v*.*.*`, `fakedata/v*.*.*`, `db-diff/v*.*.*`,
 `db-slice/v*.*.*`). ai-kit publishes to npm; the Go tools publish GitHub Releases
-and update their Homebrew formulas.
+and update their Homebrew formulas. See [docs/releasing.md](docs/releasing.md) for
+the checklist, verification steps, and recovery.
 
 ## Contributing
 
