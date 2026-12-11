@@ -8,7 +8,11 @@ const GITHUB_API = "https://api.github.com";
 const REPO = "microsoft/playwright-cli";
 
 const args = process.argv.slice(2);
-const VERSION = args[0] || "v0.1.1";
+const VERSION = args[0];
+if (!VERSION) {
+  console.error("usage: tsx scripts/fetch-playwright-skills.ts <version>");
+  process.exit(1);
+}
 
 interface GitHubFile {
   name: string;

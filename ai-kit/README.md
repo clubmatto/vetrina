@@ -131,23 +131,23 @@ automatically.
 
 ## What's Installed
 
-| Location          | Description                                 |
-| ----------------- | ------------------------------------------- |
-| `.agents/rules/`  | Language, framework, and writing rules      |
-| `.agents/skills/` | Reusable AI capabilities                    |
-| `opencode.json`   | Opencode configuration (optional)           |
-| `AGENTS.md`       | Agent instructions (monorepo / single-repo) |
+| Location          | Description                                           |
+| ----------------- | ----------------------------------------------------- |
+| `.agents/rules/`  | Language, framework, and writing rules                |
+| `.agents/skills/` | Reusable AI capabilities                              |
+| `opencode.json`   | Opencode configuration (optional)                     |
+| `AGENTS.md`       | Agent instructions (monorepo / single-repo)           |
+| `.agents/.ai-kit` | Install manifest: the hash of every file ai-kit wrote |
 
 ### File Details
 
 **Language Rules** (`.agents/rules/`):
 
-| Rule File        | Description                                |
-| ---------------- | ------------------------------------------ |
-| `typescript.md`  | TypeScript conventions, project structure  |
-| `go.md`          | Go conventions, project structure          |
-| `kotlin.md`      | Kotlin conventions, project structure      |
-| `spring-boot.md` | Spring Boot conventions, project structure |
+| Rule File       | Description                               |
+| --------------- | ----------------------------------------- |
+| `typescript.md` | TypeScript conventions, project structure |
+| `go.md`         | Go conventions, project structure         |
+| `kotlin.md`     | Kotlin conventions, project structure     |
 
 **General And Writing Rules** (always installed):
 
@@ -172,6 +172,27 @@ everything available.
 | ---------------- | ------------------------------------------------- |
 | `playwright-cli` | Playwright CLI integration for browser automation |
 
+Refresh the vendored skills with `npm run fetch-playwright-skills`. The upstream
+version is pinned in `package.json`; bump it there and run the script again.
+
+### Updates and local edits
+
+The first sync writes the files and records each one in `.agents/.ai-kit` with
+the hash of the shipped content. Later syncs use that record and the file on
+disk:
+
+| Situation                                    | What happens                                                                 |
+| -------------------------------------------- | ---------------------------------------------------------------------------- |
+| The shipped file and the file on disk match  | Skipped                                                                      |
+| AI Kit ships a changed file                  | The file is overwritten, including local edits                               |
+| AI Kit ships a changed `AGENTS.md`           | The old file is copied to `.agents/AGENTS.md.bak.<timestamp>`, then replaced |
+| You edited a file that AI Kit did not change | A warning, and your file is left alone                                       |
+| `opencode.json`                              | Merged, not overwritten                                                      |
+| A file is no longer shipped                  | Removed                                                                      |
+
+`--skip-opencode` leaves `opencode.json` untouched. Run `ai-kit sync` again
+after upgrading to pick up the new rules.
+
 **Commands** (configured in `opencode.json`):
 
 | Command     | Description                                          |
@@ -189,14 +210,17 @@ everything available.
 ## Local Development
 
 ```bash
-# Build the CLI
+npm install
+
+# Format check, typecheck, lint, unit and integration tests
+npm run ci
+
+# Unit tests only
+npm run test:watch
+
+# Build and link for local testing
 npm run build
-
-# Link for local testing
 npm link
-
-# Test in any directory
-ai-kit sync
 ```
 
 ### Project Structure

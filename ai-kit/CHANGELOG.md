@@ -9,6 +9,12 @@ All notable changes to this project will be documented in this file.
 - TypeScript and Go rules document the commands the projects actually use
 - README: correct Node version, detection behavior, command list, and example
   output
+- README: document the update model, backups, and local edits
+
+### Changed
+
+- Remove the duplicate `format` script
+- `fetch-playwright-skills` requires an explicit version
 
 ## [0.1.1] - 2026-11-27
 
