@@ -181,6 +181,24 @@ throwaway.
 
 See `assets/vhs/README.md` for the full VHS workflow.
 
+## Validation
+
+`docs/invariants.py` checks the Marketing board against this directory. It compares
+published cards with post files, drafts with their cards, slot dates, local image
+assets, and tweet length.
+
+```bash
+python3 mercato/docs/invariants.py
+```
+
+It needs `lasagna_api_token` in the environment, or the Infisical CLI to fetch it,
+and network access to `lasagna.matto.club`. Run it before publishing a batch and
+after moving files between `drafts/` and `posts/`. It lists every violation and
+exits non-zero if any exist.
+
+Mercato has no CI workflow. These checks are manual, and the copy rules above are
+enforced by review.
+
 ## LLM Usage
 
 When asking an LLM to edit a specific post, provide that single file. When asking for help
