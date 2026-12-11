@@ -42,6 +42,9 @@ npm run dev     # http://localhost:8080
 npm run build   # production build in _site/
 ```
 
+Before a change, run `npm run lint && npm test`. The e2e suite is in
+[docs/development.md](docs/development.md#commands).
+
 ## How it works
 
 GPU name via WebGL, RAM via `navigator.deviceMemory` (Chromium caps it at 8 GB),

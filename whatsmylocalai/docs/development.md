@@ -111,5 +111,7 @@ node scripts/og-image.mjs  # src/assets/og.png
 
 The demo script also needs ffmpeg to turn the recording into a GIF. It records a
 simulated M1 with 16 GB, because headless Chromium has no GPU and the speed
-terminal would stay hidden otherwise. It scrolls to the best pick and stops the
-loop on the final frame so the GIF ends on the full simulation.
+terminal would stay hidden otherwise. The viewport is tall enough to show the
+machine panel, the best pick, and the terminal in one frame, so the recording
+never scrolls. It ends by clicking replay and capturing the full simulation, so
+the GIF does not finish on an empty terminal.
