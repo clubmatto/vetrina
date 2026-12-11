@@ -128,7 +128,7 @@ The build process involves multiple steps:
 Terminal demo videos are generated with [VHS](https://github.com/charmbracelet/vhs) and stored in `../assets/vhs/<project>/` as MP4 files. They're passthrough-copied during build and rendered as `<video autoplay loop muted playsinline>` in Liquid pages.
 
 Each project directory holds its own tapes, a `gifs.txt` for demos that also need a GIF, and a
-`requirements.sh` for setup and cleanup. See `../assets/vhs/README.md` for the generator, the
+`requirements.sh` for setup and cleanup. See [docs/demos.md](../docs/demos.md) for the generator, the
 lifecycle hooks, and the per-project demo list.
 
 ### OG Image / Link Previews

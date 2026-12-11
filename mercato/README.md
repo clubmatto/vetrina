@@ -174,12 +174,13 @@ or generate MP4s. Project demos serve the website and READMEs, while social clip
 throwaway.
 
 1. Create a self-contained tape at `assets/vhs/<clip>.tape` with all settings embedded. See
-   One-Off Recordings in `assets/vhs/README.md`.
+   One-Off Recordings in [docs/demos.md](../docs/demos.md).
 2. Keep it short, roughly half of a project demo, so about 10 seconds.
-3. Generate it with an absolute path: `./generate.sh --tape /Users/.../assets/vhs/<clip>.tape`
+3. Generate it with an absolute path:
+   `assets/vhs/generate.sh --tape /Users/.../assets/vhs/<clip>.tape`
 4. Reference the resulting GIF in the post.
 
-See `assets/vhs/README.md` for the full VHS workflow.
+See [docs/demos.md](../docs/demos.md) for the full VHS workflow.
 
 ## Validation
 
