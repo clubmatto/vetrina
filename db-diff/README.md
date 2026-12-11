@@ -82,9 +82,9 @@ data drifted" apart from "the tool could not run".
 
 | Engine | Status | DSN |
 |---|---|---|
-| PostgreSQL | supported | `postgres://user:pass@host:5432/db` |
-| MySQL | supported | `user:pass@tcp(host:3306)/db` |
-| ClickHouse | supported | `clickhouse://user:pass@host:9000/db` |
+| PostgreSQL | supported | `postgres://user:pass@host:5432/db` or `postgresql://...` |
+| MySQL | supported | `user:pass@tcp(host:3306)/db` or `user:pass@unix(/path/to/socket)/db` |
+| ClickHouse | supported | `clickhouse://user:pass@host:9000/db` or `tcp://...` |
 
 Cross engine comparisons, such as PostgreSQL against MySQL, are not supported by this tool. The
 checksum has to be computed the same way on both sides, and engines disagree on how they render
@@ -214,8 +214,10 @@ for the contracts and the decisions a canonical codec has to make.
 make unit          # fast tests, no containers
 make integration   # conformance and CLI tests, needs Docker
 make test          # both
+make race          # every test with the race detector
 make lint          # golangci-lint
 make ci            # lint, unit, integration
+make bench         # benchmark numbers, needs Docker and python3
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the checksum contract, and

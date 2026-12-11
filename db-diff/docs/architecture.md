@@ -247,7 +247,7 @@ Where the seams are, for anyone reasoning about adding capability.
 | If the change is about… | It belongs in… |
 |---|---|
 | Adding an engine | a new package with a `Dialect` implementation + a case in `defaultDialectFor` |
-| The checksum definition | the three `rowHashExpr` implementations, kept identical in *value* |
+| The checksum definition | the three `RowHashExpr` implementations, kept identical in *value* |
 | The comparison algorithm | `differ` |
 | Column selection / validation | `diff/diff.go` |
 | Flags, exit codes, output | `cli` |

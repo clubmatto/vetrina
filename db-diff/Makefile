@@ -21,11 +21,14 @@ lint: ## Run the linter
 	@golangci-lint run
 	@go vet ./...
 
+bench: ## Reproduce the benchmark numbers (Docker, python3, db-diff on PATH)
+	@./docs/benchmark.sh
+
 build: ## Build db-diff
 	@go build -ldflags "-s -w -X main.version=$(VERSION)" -o db-diff
 
 # The aggregate check a change has to pass before merge.
 ci: lint test
 
-.PHONY: unit integration test race lint build ci
+.PHONY: unit integration test race lint bench build ci
 .DEFAULT_GOAL := build

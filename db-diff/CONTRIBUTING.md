@@ -42,6 +42,11 @@ a diff. Budget a minute or two for a full run.
 make lint
 ```
 
+## Before a pull request
+
+`make ci` runs lint, unit, and integration tests. `make race` repeats the suite
+with the race detector and is slower.
+
 ## Submitting Changes
 
 1. Fork the repo
@@ -53,7 +58,7 @@ make lint
 ## Changing the checksum
 
 The row and chunk checksums are defined once per engine, in SQL, and they have to agree. If you
-touch `rowHashExpr` or the fold in `pg/`, `mysql/` or `clickhouse/`, you are changing the format
+touch `RowHashExpr` or the fold in `pg/`, `mysql/` or `clickhouse/`, you are changing the format
 that all three must share, and you will need to change all three.
 
 `integration/conformance_test.go` has a golden test that computes the expected checksum in Go

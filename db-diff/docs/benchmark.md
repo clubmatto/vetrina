@@ -1,8 +1,8 @@
 # What db-diff costs
 
 Measured numbers for the claims this tool makes, so the next person does not have to guess. Run
-[benchmark.sh](benchmark.sh) to reproduce them; it starts its own engine container and needs
-Docker, `python3`, and a `db-diff` binary on your PATH.
+`make bench`, or [benchmark.sh](benchmark.sh) directly, to reproduce them. The script starts its
+own engine container and needs Docker, `python3`, and a `db-diff` binary on your PATH.
 
 ## The setup
 
