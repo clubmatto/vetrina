@@ -2,7 +2,7 @@
 
 Cross-project documentation. Each project keeps its own README for install,
 usage, and development, and some have a `docs/` directory for deeper material
-(db-diff, website, whatsmylocalai). This directory holds what more than one
+(db-diff, db-slice, website, whatsmylocalai). This directory holds what more than one
 project needs.
 
 | Doc                           | What it covers                                           |

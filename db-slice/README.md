@@ -9,6 +9,20 @@ the tool follows foreign keys so the slice does not arrive broken.
 The artifact is a bundle directory: a manifest describing the schema and the
 rows, and one NDJSON file per table.
 
+## Install
+
+```bash
+# Go
+go install matto.club/vetrina/db-slice@latest
+
+# Homebrew
+brew tap clubmatto/vetrina https://github.com/clubmatto/vetrina
+brew install clubmatto/vetrina/db-slice
+```
+
+Releases are tagged `db-slice/v*.*.*`. `db-slice version` prints the installed
+version.
+
 ## Usage
 
 ```bash
@@ -30,9 +44,9 @@ parent, and children to `--children` levels. `--dry-run` resolves the plan
 against the source and prints every table it would read, with its role and load
 order, without reading a row.
 
-`--columns`, `--exclude-columns`, `--sample`, `--reference`, and
-`--exclude-table` narrow the slice. Run `db-slice export --help` for the full
-set.
+`--columns`, `--exclude-columns`, `--sample`, `--reference`, `--exclude-table`,
+and `--no-parents` narrow the slice. `--children` defaults to 1, `--sample` to
+100, and `--out` to `slice`. Run `db-slice export --help` for the full set.
 
 ## The bundle
 
@@ -66,6 +80,17 @@ columns, and their primary, unique, check and foreign key constraints. It does
 not recreate indexes, triggers, views, standalone sequences, extensions, or
 custom types; the target needs those to exist already. Partitioned tables are
 refused at export.
+
+## Exit codes
+
+| Code | Meaning |
+| ---- | ------- |
+| 0 | The command did what was asked |
+| 1 | The tool refused, for example because the target already holds a table |
+| 2 | The command could not complete |
+
+A refusal is separate from a failure, so a script can tell "this was declined"
+from "this broke".
 
 ## Consistency
 
@@ -105,6 +130,9 @@ make lint
 make build
 make ci
 ```
+
+See [docs/architecture.md](docs/architecture.md) for the package map and the
+export and load internals.
 
 ## License
 
