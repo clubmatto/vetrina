@@ -30,8 +30,8 @@ The Club Matto monorepo — open source CLI tools and projects for developers.
 | [whatsmylocalai](./whatsmylocalai) | Which local AI can your machine run?     | TypeScript / Eleventy | —                                                                                       |
 
 See individual project READMEs for detailed usage and development guides.
-Cross-project docs live in [docs/](docs): the development workflow, terminal
-demos, and the release runbook.
+Cross-project docs live in [docs/](docs): development, demos, writing and brand
+conventions, and the release runbook.
 
 ## Development
 

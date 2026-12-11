@@ -5,7 +5,7 @@ import math
 import re
 from pathlib import Path
 
-ROOT = Path("/Users/lucapette/src/vetrina")
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / ".og-drafts"
 LOGO_SVG = (ROOT / "website/src/assets/header-logo.svg").read_text()
 

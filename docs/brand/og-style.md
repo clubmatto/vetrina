@@ -2,7 +2,7 @@
 
 This is the prompt to give an agent (or designer) to produce a social media
 image for a new blog post in this series. It encodes every convention we have
-settled on across the images already in this directory.
+settled on across the cards we have shipped.
 
 ## The prompt
 
@@ -48,17 +48,18 @@ FINISH
 - Verify at full resolution: no clipped text, no overlaps, real
   punctuation (the word "verbatim" is NOT clipped just because a
   downscaled preview says so).
-- Deliver: <slug>.png (1200x630) is the og:image wired via frontmatter
-  (image, image_width: 2400, image_height: 1260); <slug>@2x.png alongside.
+- Deliver: <slug>.png (1200x630) is the og:image, wired on the website page
+  via frontmatter (image, image_width: 2400, image_height: 1260);
+  <slug>@2x.png alongside.
 ```
 
 ## The base script
 
-`og_template.py` (this directory) bakes the frame in as code, so the prompt
-above only has to carry the *idea*. Copy it, edit four things — `SLUG`,
-`TITLE`, `SUBTITLE`, and the `BODY` drawing code — then run:
+`tools/og/og_template.py` bakes the frame in as code, so the prompt above
+only has to carry the *idea*. Copy it, edit four things (`SLUG`, `TITLE`,
+`SUBTITLE`, and the `BODY` drawing code), then run:
 
-    python3 og_template.py
+    python3 tools/og/og_template.py
 
 It writes `<slug>.svg` plus rendered `<slug>.png` (1200x630) and
 `<slug>@2x.png` (2400x1260) into `.og-drafts/`. Requires `rsvg-convert`
@@ -72,7 +73,10 @@ fonts, background wash, headline positions, footer lockup (the logo is read
 from `website/src/assets/header-logo.svg` automatically). Do not retune those
 per post — that is what this template exists to prevent.
 
-## Examples already in this directory
+## Examples
+
+The article cards live in `website/src/assets/writing/`; social cards live in
+`assets/posts/`.
 
 | File | For | The idea |
 |---|---|---|
@@ -82,10 +86,10 @@ per post — that is what this template exists to prevent.
 | `the-system-prompt.png` | System prompt | Iceberg: tip = what you type, mass below = the prompt |
 | `how-compaction-works.png` | Compaction | Three cards: free the cheap stuff, keep the tail, summarize the rest |
 | `pinocchio-v4-compaction.png` | Harvest post | Terminal: the real `compact()` Go code |
-| `the-system-prompt-rank.png`, `-cache.png` | (archived variants) | Chain-of-command frames; the cache bill |
-| `tools.png`, `tools-spread.png`, `tools-bill.png` | Tools deep dive | Anatomy of a tool call; the 0→30 staircase; the 15,000-vs-600 token bars |
+| `the-system-prompt-rank.png`, `the-system-prompt-cache.png` | (archived variants) | Chain-of-command frames; the cache bill |
+| `tools-tokens.png`, `tools-calls.png`, `tools-clock.png`, `tools-bill.png` | Tools deep dive | Token cost, call counts, wall clock, and the bill |
+| `scaling-ai.png`, `scaling-ai-pipeline.png`, `scaling-ai-block.png`, `scaling-ai-phases.png` | Scaling AI | Series cover and three diagrams |
 | `meet-guido.png` | (to be replaced) | current placeholder |
 
-The per-post build scripts that generated these live in `.og-drafts/`
-(untracked): `build-<post>.py`, same shape as the base template above but
-with that post's body.
+The per-post scripts were one-offs and are not kept. Start from
+`tools/og/og_template.py` and edit the body.

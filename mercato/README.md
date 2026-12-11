@@ -19,10 +19,10 @@ mercato/
 ├── README.md
 ├── drafts/         # In-progress drafts (legitimately empty sometimes)
 ├── posts/          # Published record: one file per post
-└── docs/           # Voice guide, OG style, and helpers
+└── scripts/        # Board validation
 ```
 
-Both directories hold flat markdown files, one file per post, with no subdirectories
+The two post directories hold flat markdown files, one file per post, with no subdirectories
 per year, month, or platform. At our volume a flat list is more scannable. The
 platforms a post ran on live in its frontmatter and its `## <Platform>` sections, not
 in the directory tree — drafts and published posts have the exact same shape.
@@ -102,7 +102,7 @@ attach when posting, so the copy does not link to it.
 
 Articles ship with an OG image. The full style — layout, palette, fonts, the prompt
 that produces one, and every example shipped so far — lives in
-[`docs/STYLE.md`](docs/STYLE.md).
+[`docs/brand/og-style.md`](../docs/brand/og-style.md).
 
 Which slot a post filled, and the article it was harvested from, are tracked on the
 Marketing board rather than here. The scheduled date is the one exception, and only
@@ -144,7 +144,7 @@ to separate thread parts.
 
 Voice, tone, punctuation, and structure come from `.agents/rules/writing.md` and
 `.agents/rules/writing-marketing.md`. Club Matto specifics live in
-[`docs/VOICE.md`](docs/VOICE.md). Follow them; do not restate them here.
+[`docs/brand/voice.md`](../docs/brand/voice.md). Follow them; do not restate them here.
 
 Mercato adds these mechanics:
 
@@ -184,12 +184,12 @@ See [docs/demos.md](../docs/demos.md) for the full VHS workflow.
 
 ## Validation
 
-`docs/invariants.py` checks the Marketing board against this directory. It compares
+`scripts/invariants.py` checks the Marketing board against this directory. It compares
 published cards with post files, drafts with their cards, slot dates, local image
 assets, and tweet length.
 
 ```bash
-python3 mercato/docs/invariants.py
+python3 mercato/scripts/invariants.py
 ```
 
 It needs `lasagna_api_token` in the environment, or the Infisical CLI to fetch it,
@@ -204,7 +204,8 @@ enforced by review.
 
 When asking an LLM to edit a specific post, provide that single file. When asking for help
 with style or tone, pass all files filtered by platform or topic, plus
-`.agents/rules/writing.md`, `.agents/rules/writing-marketing.md`, and `docs/VOICE.md`.
+`.agents/rules/writing.md`, `.agents/rules/writing-marketing.md`, and
+`../docs/brand/voice.md`.
 
 Always pass at least one example post from the target platform alongside the request. The
 style is learned by example, not description. State the target length explicitly.

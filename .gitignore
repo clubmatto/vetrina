@@ -33,3 +33,7 @@ coverage/
 # Local scratch
 .og-drafts/
 .zcodeignore
+
+# Python
+__pycache__/
+*.pyc

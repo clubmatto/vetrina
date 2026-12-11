@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the Marketing board (Lasagna) against mercato/ and report drift.
 
-Run it as `python3 mercato/docs/invariants.py` (or make it executable). It
+Run it as `python3 mercato/scripts/invariants.py` (or make it executable). It
 fetches the board with the lasagna_api_token secret as a Bearer token
 (evaluated from Infisical if not already in the environment — curl is
 mandatory, urllib's TLS fingerprint gets blocked), then checks:

@@ -1,23 +1,32 @@
-# OG image generator
+# Image tools
 
-Python scripts that produce the 2400x1260 banners in
-`website/src/assets/writing/`. Run a script and copy the output where the article's
-frontmatter `image:` expects it.
+Python scripts that produce the OG cards and charts for the website and the
+posts. SVGs land in `.og-drafts/` at the repo root (gitignored); rendered PNGs
+go to `website/src/assets/writing/` unless a post needs them elsewhere.
 
-- `build-comparative-v2.py` — the comparative analysis of coding agents banner
-- `build-tools-charts.py` — the tools deep dive charts, read from the experiment's
-  own `results/summary.tsv`
-- `key-bg.py` — shared keyboard-background helper
+| Script                       | What it does                                                                  |
+| ---------------------------- | ----------------------------------------------------------------------------- |
+| `og_template.py`             | Reusable card template. Copy it, edit the constants, run it.                   |
+| `build-comparative-v2.py`    | One-off: the comparative analysis cards.                                       |
+| `build-tools-charts.py`      | One-off: the three tools deep dive charts, from `website/src/writing/how-coding-agents-work/tools/results/summary.tsv`. |
+| `build-scaling-charts.py`    | One-off: the three Scaling AI diagrams.                                        |
+| `logos/`                     | Simple Icons marks (CC0) used inside cards.                                    |
 
-The scripts are self-contained except for Pillow:
+Start new cards from `og_template.py`. The build scripts are kept so the
+shipped charts can be regenerated, not as a foundation for new work.
+
+## Requirements
+
+Python 3 and `rsvg-convert` for PNG output:
 
 ```bash
-pip install pillow
-python3 tools/og/build-comparative-v2.py
+brew install librsvg
 ```
 
-`build-tools-charts.py` writes SVGs to `.og-drafts/`, which `rsvg-convert` turns
-into the PNGs the site serves:
+## Rendering
+
+`og_template.py` writes both the SVG and the PNGs. The chart scripts write SVGs
+only; render them at 2x:
 
 ```bash
 python3 tools/og/build-tools-charts.py
@@ -25,3 +34,5 @@ for f in tools-tokens tools-calls tools-clock; do
   rsvg-convert -w 2400 -h 1260 ".og-drafts/$f.svg" -o "website/src/assets/writing/$f.png"
 done
 ```
+
+`build-scaling-charts.py` lists its three output names in its docstring.

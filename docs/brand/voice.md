@@ -75,22 +75,23 @@ Do not invent short forms.
 ## Channel notes
 
 Mercato's file format, platform sections, board workflow, and asset rules stay
-in [`mercato/README.md`](../README.md). The shared channel limits live in
+in [`mercato/README.md`](../../mercato/README.md). The shared channel limits live in
 `.agents/rules/writing-marketing.md`.
 
 ## Examples
 
 Good:
 
-- [The October launch post](../posts/2026-10-12-muretto-launch.md): concrete problem,
+- [The October launch post](../../mercato/posts/2026-10-12-muretto-launch.md): concrete problem,
   product proof, honest beta caveat, two clear links.
-- [The tool tradeoff](../posts/2026-10-13-the-tool-tradeoff.md): one idea, one
+- [The tool tradeoff](../../mercato/posts/2026-10-13-the-tool-tradeoff.md): one idea, one
   number, one link.
 - [Meet Guido](../../website/src/writing/meet-guido.md): scene, tension,
   product, caveat, CTA.
 - [The consulting page](../../website/src/consulting.liquid): the problem in
   three failures, the offer in the order a team needs it, then the numbers and
-  the caveat. The message lives in `CONSULTING.md`.
+  the caveat. The message lives in
+  [`website/docs/consulting.md`](../../website/docs/consulting.md).
 
 Avoid:
 

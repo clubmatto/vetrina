@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 """Club Matto OG image base template.
 
-Copy this file (keep it next to STYLE.md), then edit exactly three things:
+Copy this file to a scratch name, then edit exactly four things:
 
     SLUG     output filename (also the og:image name on the site)
     TITLE    the post title, becomes the headline
     SUBTITLE one hook line from the post
     BODY     the post-specific middle: chips, bars, terminal, code...
 
-and run it:
-
-    python3 og_template.py
+and run it with `python3`.
 
 It writes <slug>.svg plus rendered <slug>.png (1200x630) and <slug>@2x.png
-(2400x1260) into ../../.og-drafts/ using rsvg-convert (brew install librsvg).
+(2400x1260) into .og-drafts/ at the repo root, using rsvg-convert
+(brew install librsvg).
 
 Ship the @2x: copy it to website/src/assets/writing/<slug>.png and wire the
-post frontmatter:
+website page frontmatter:
 
     image: /assets/writing/<slug>.png
     image_width: 2400
@@ -24,16 +23,16 @@ post frontmatter:
 
 Everything below the constants is the brand: do not retune it per post.
 Helpers included: chip() for product/tag tiles and terminal() for a
-macOS-style terminal window. More ideas live in STYLE.md's example table.
+macOS-style terminal window. More ideas live in docs/brand/og-style.md.
 """
 import re
 import subprocess
 from pathlib import Path
 
-# ---- the three things you edit -------------------------------------------
-SLUG = "search-latency"
-TITLE = "Search latency over N bookmarks"
-SUBTITLE = "Same schema, one warm Postgres 17 connection, median of 10s of queries."
+# ---- the things you edit --------------------------------------------------
+SLUG = "example"
+TITLE = "The post title"
+SUBTITLE = "The one hook line, straight from the post."
 # ---------------------------------------------------------------------------
 
 HERE = Path(__file__).resolve().parent
@@ -110,21 +109,18 @@ def terminal(x: float, y: float, w: float, h: float, title: str) -> str:
         f'\n    <text x="{x + 88}" y="{y + 21}" font-family="{MONO}" font-size="14" fill="{MUTED}">{title}</text>'
     )
 
-# ---- content: the three sizes, then the worst case ------------------------
-
-def stat(x: int, label: str, value: str, note: str, accent: str) -> str:
-    return f"""
-  <rect x="{x}" y="200" width="336" height="212" rx="14" fill="#3a404d" stroke="#eceff4" stroke-opacity="0.12"/>
-  <text x="{x+28}" y="248" font-family="{MONO}" font-size="18" fill="{MUTED}">{label}</text>
-  <text x="{x+28}" y="330" font-family="{MONO}" font-weight="700" font-size="72" fill="{accent}">{value}</text>
-  <text x="{x+28}" y="378" font-family="{MONO}" font-size="16" fill="{BODY_COL}">{note}</text>"""
+# ---- content: replace with the post-specific middle ------------------------
 
 BODY = f"""
-  {stat(64, "1,000 bookmarks", "1.4ms", "match: 1.4ms  /  none: 1.9ms", ACCENTS[2])}
-  {stat(432, "10,000 bookmarks", "3.2ms", "match: 3.2ms  /  none: 11ms", ACCENTS[1])}
-  {stat(800, "100,000 bookmarks", "23ms", "match: 23ms  /  none: 105ms", ACCENTS[0])}
-  <text x="64" y="478" font-family="{SANS}" font-size="26" fill="{INK}">The term you type most often is the one that matches nothing: 1.9, 11, 105ms.</text>
-  <text x="64" y="516" font-family="{MONO}" font-size="17" fill="{DIM}">generated library, single client, warm cache. read the curve, not the digits.</text>
+  {terminal(64, 192, 1072, 364, "example: replace this body")}
+  <text x="104" y="300" font-family="{MONO}" font-size="20" fill="{INK}">the five components, the findings, the code &#8212; whatever the post shows</text>
+  <g>
+    {chip(104, 340, 0)}
+    {chip(170, 340, 1)}
+    {chip(236, 340, 2)}
+    {chip(302, 340, 3)}
+    {chip(368, 340, 4)}
+  </g>
 """
 
 card = svg(

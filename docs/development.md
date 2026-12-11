@@ -22,7 +22,7 @@ directory.
 | db-slice       | Go modules    | `make ci` (Docker)                                         |
 | website        | `npm install` | `npm run lint && npm run build`                            |
 | whatsmylocalai | `npm install` | `npm run lint && npm test && npm run build`                |
-| mercato        | none          | `python3 mercato/docs/invariants.py` (manual, needs token) |
+| mercato        | none          | `python3 mercato/scripts/invariants.py` (manual, needs token) |
 
 `npm run ci` in ai-kit runs the Prettier check, typecheck, ESLint and knip, unit
 tests, and integration tests.

@@ -69,7 +69,7 @@ website/
 - **Icons**: Lucide icons via custom shortcode using `lucide-static`.
 - **Module system**: ES modules (`"type": "module"` in package.json).
 - **Copy and voice**: marketing and blog copy follows the writing profiles in
-  `.agents/rules/` and the Club Matto voice guide in `../mercato/docs/VOICE.md`.
+  `.agents/rules/` and the Club Matto voice guide in `../docs/brand/voice.md`.
 
 ### Useful Commands
 
@@ -120,6 +120,7 @@ The build process involves multiple steps:
 - This is a static site – no database, API, or server-side logic.
 - Development uses incremental builds for faster iteration.
 - Code formatting enforced with Prettier and `@shopify/prettier-plugin-liquid`.
+- Consulting page copy lives in [docs/consulting.md](docs/consulting.md).
 
 ---
 
