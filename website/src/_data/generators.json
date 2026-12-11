@@ -222,33 +222,33 @@
     ]
   },
   "date": {
-    "desc": "date in the format YYYY-MM-DD. By default, it generates dates in the last year",
+    "desc": "[YYYY-MM-DD,YYYY-MM-DD] date in the format YYYY-MM-DD. By default, it generates dates in the last year",
     "samples": [
-      "2026-03-19",
-      "2025-11-02",
-      "2026-01-08",
-      "2025-11-16",
-      "2025-09-15",
-      "2025-06-29",
-      "2025-06-28",
-      "2025-11-13",
-      "2026-05-16",
-      "2025-10-26"
+      "2026-10-20",
+      "2026-11-27",
+      "2026-01-30",
+      "2026-01-12",
+      "2026-02-17",
+      "2026-11-29",
+      "2026-11-15",
+      "2026-04-23",
+      "2026-08-04",
+      "2026-11-27"
     ]
   },
   "datetime": {
-    "desc": "datetime in the format YYYY-MM-DD HH:MM:SS (without timezone)",
+    "desc": "[YYYY-MM-DD,YYYY-MM-DD] datetime in the format YYYY-MM-DD HH:MM:SS (without timezone)",
     "samples": [
-      "2025-07-23 07:04:13",
-      "2026-02-19 00:28:29",
-      "2026-05-23 05:34:36",
-      "2025-12-07 08:54:11",
-      "2026-05-15 22:39:08",
-      "2025-12-20 14:16:13",
-      "2026-02-17 03:36:51",
-      "2025-08-01 12:40:36",
-      "2025-10-31 14:38:51",
-      "2025-10-01 22:01:10"
+      "2026-10-20 12:32:05",
+      "2026-11-27 03:18:00",
+      "2026-01-30 05:22:06",
+      "2026-01-12 18:46:19",
+      "2026-02-17 03:46:15",
+      "2026-11-29 05:03:53",
+      "2026-11-15 11:22:09",
+      "2026-04-23 06:11:18",
+      "2026-08-04 20:22:02",
+      "2026-11-27 06:40:06"
     ]
   },
   "dinosaur": {
@@ -265,6 +265,10 @@
       "Dicraeosaurus",
       "Macrophalangia"
     ]
+  },
+  "distinct": {
+    "desc": "[count,generator[:options]] value sampled from a pool of N distinct values produced by an inner generator. Accepts count:generator[:options], e.g. distinct:50000:uuidv4",
+    "samples": []
   },
   "dog": {
     "desc": "dog breed",
@@ -316,18 +320,18 @@
     "samples": ["🔼", "🐓", "🎾", "☑", "🚓", "🎋", "⛲", "🕔", "🚯", "🎦"]
   },
   "enum": {
-    "desc": "value from an enum. By default, the enum is foo,bar,baz. It accepts a list of comma-separated values",
+    "desc": "[val1,val2,val3,...] value from an enum. By default, the enum is foo,bar,baz. It accepts a list of comma-separated values",
     "samples": [
       "baz",
       "baz",
       "foo",
-      "baz",
-      "baz",
-      "baz",
-      "baz",
       "foo",
+      "foo",
+      "baz",
+      "baz",
       "bar",
-      "bar"
+      "bar",
+      "baz"
     ]
   },
   "epoch": {
@@ -361,7 +365,7 @@
     ]
   },
   "file": {
-    "desc": "value from a file (relative or absolute path). File must contain one value per line",
+    "desc": "[path] value from a file (relative or absolute path). File must contain one value per line",
     "samples": []
   },
   "first_name": {
@@ -395,18 +399,18 @@
     ]
   },
   "float": {
-    "desc": "decimal number",
+    "desc": "[precision,scale] decimal number",
     "samples": [
-      "308.4589",
-      "160.4695",
-      "1469.4360",
-      "-877.3379",
-      "477.6350",
-      "-620.9801",
-      "-783.3641",
-      "-1756.0354",
-      "-588.7918",
-      "-687.6247"
+      "-700.6294",
+      "1184.0344",
+      "-630.5519",
+      "-66.0298",
+      "624.7591",
+      "1031.8465",
+      "599.2691",
+      "-1312.1300",
+      "-184.8300",
+      "-759.7945"
     ]
   },
   "flower": {
@@ -545,18 +549,18 @@
     ]
   },
   "int": {
-    "desc": "positive integer between 1 and 1000",
+    "desc": "[min,max] positive integer between 1 and 1000",
     "samples": [
-      "79",
-      "424",
-      "280",
-      "393",
-      "629",
-      "299",
-      "567",
-      "79",
-      "5",
-      "274"
+      "858",
+      "961",
+      "136",
+      "88",
+      "185",
+      "967",
+      "929",
+      "364",
+      "648",
+      "962"
     ]
   },
   "ipv4": {
@@ -804,18 +808,18 @@
     "samples": ["1", "36", "1", "1", "686", "853", "502", "211", "966", "1"]
   },
   "phone_number": {
-    "desc": "phone number without calling country code. It accepts an integer N number of digits. Min: 8, Max: 12",
+    "desc": "[digits] phone number without calling country code. It accepts an integer N number of digits. Min: 8, Max: 12",
     "samples": [
-      "37912724",
-      "73505984",
-      "28089265",
-      "45080587",
-      "95704196",
-      "31193729",
-      "90757803",
-      "69432861",
-      "25674556",
-      "87813901"
+      "87179102",
+      "96464361",
+      "22266434",
+      "17965785",
+      "26688378",
+      "96975643",
+      "93588359",
+      "42730336",
+      "68273272",
+      "96498968"
     ]
   },
   "planet": {
@@ -1063,18 +1067,18 @@
     ]
   },
   "timestamp": {
-    "desc": "timestamp in the format YYYY-MM-DDTHH:MM:SS.000Z (with timezone)",
+    "desc": "[YYYY-MM-DD,YYYY-MM-DD] timestamp in the format YYYY-MM-DDTHH:MM:SS.000Z (with timezone)",
     "samples": [
-      "2025-08-30T07:46:54.989508596+02:00",
-      "2026-02-04T18:24:37.22833137+01:00",
-      "2025-06-20T02:55:51.469651667+02:00",
-      "2026-01-30T07:53:03.818585587+01:00",
-      "2026-01-03T11:08:27.059741939+01:00",
-      "2026-01-21T11:03:54.220418951+01:00",
-      "2026-06-03T11:26:09.26542872+02:00",
-      "2026-05-04T00:39:17.644832572+02:00",
-      "2026-01-02T09:24:50.021335949+01:00",
-      "2026-01-23T18:36:53.176758347+01:00"
+      "2026-10-20T12:32:05.740113329+02:00",
+      "2026-11-27T03:18:00.488395333+01:00",
+      "2026-01-30T05:22:06.778777725+01:00",
+      "2026-01-12T18:46:19.463814667+01:00",
+      "2026-02-17T03:46:15.936940438+01:00",
+      "2026-11-29T05:03:53.823050561+01:00",
+      "2026-11-15T11:22:09.380253496+01:00",
+      "2026-04-23T06:11:18.364668631+02:00",
+      "2026-08-04T20:22:02.903318228+02:00",
+      "2026-11-27T06:40:06.818826698+01:00"
     ]
   },
   "timezone": {

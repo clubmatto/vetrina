@@ -75,6 +75,19 @@ image transform plugin emits avif, webp, jpeg, and gif versions at build time.
 
 For social cards, follow [the OG image style](../../docs/brand/og-style.md).
 
+## Generator data
+
+`src/_data/generators.json` powers the fakedata generator browser. Regenerate it
+after fakedata adds or renames a generator:
+
+```bash
+npm run catalog:generators
+```
+
+The script builds fakedata if `../fakedata/bin/fakedata` is missing, and keeps
+the existing samples when a generator's description has not changed. Commit the
+JSON with the fakedata change that caused it.
+
 ## Redirects
 
 Add a line to `src/_redirects`:
