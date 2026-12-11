@@ -14,6 +14,7 @@ CLI tool to generate fake data rows for testing and development.
 - [Install](#install)
 - [Quick Start](#quick-start)
 - [Exploring Generators](#exploring-generators)
+- [Options](#options)
 - [Column Spec](#column-spec)
 - [Templates](#templates)
 - [Advanced Features](#advanced-features)
@@ -96,6 +97,31 @@ fakedata phone_it city_de phone_jp
 ```
 
 Run `fakedata --explore` to browse the generators interactively.
+
+## Options
+
+| Option             | Default  | What it does                                        |
+| ------------------ | -------- | --------------------------------------------------- |
+| `-n, --rows`       | `10`     | Number of rows                                      |
+| `-f, --format`     | `column` | Output format: `column` or `ndjson`                 |
+| `-H, --header`     | off      | Print a header row with the column names            |
+| `-s, --separator`  | tab      | Field separator for column output                   |
+| `--seed`           | `0`      | Seed for deterministic output; `0` leaves it random |
+| `-S, --stream`     | off      | Stream rows until interrupted                       |
+| `-T, --template`   | none     | Template file to execute                            |
+| `-e, --explore`    | off      | Interactive generator browser                       |
+| `-g, --generator`  | none     | Details and examples for one generator              |
+| `-G, --generators` | off      | List all generators                                 |
+| `-C, --completion` | none     | Print a shell completion function                   |
+| `-v, --version`    |          | Print the version                                   |
+| `-h, --help`       |          | Show help, or `--help <topic>` for a guide          |
+
+The help topics are `columns`, `formats`, `seeding`, `streaming`, and
+`templates`:
+
+```bash
+fakedata --help columns
+```
 
 ## Column Spec
 
@@ -332,12 +358,17 @@ The import tool (`tools/import/`) pulls from three sources:
 - [dr5hn/world](https://github.com/dr5hn/countries-states-cities-database) — countries, states, cities, timezones
 - [sigpwned/names](https://github.com/sigpwned/names) — first/last name frequencies per country
 
-Data is pre-processed into Go source files under `data/`. Run `make import` to refresh.
+Data is pre-processed into Go source files under `data/`. Run `make import` to refresh;
+it reads from the network, so it needs connectivity. `data/colors.go` is
+hand-written and the import does not touch it.
+
+To add a corpus, extend `tools/import/corpora.go` (or `world.go` / `names.go`),
+run `make import`, and commit the regenerated files under `data/`.
 
 ### Adding a Generator
 
 1. Add a function in the appropriate `core/<category>.go`
-2. Call `r.Register(Generator{Name, Desc, Func})` in the category's `register*` function
+2. Call `r.Register(Generator{Name: "...", Desc: "...", Func: ...})` in the category's `register*` function
 3. The generator becomes available in column specs, templates (as CamelCase), and `--generators`
 4. To accept options, set `CustomFunc` instead of `Func`
 

@@ -40,7 +40,7 @@ build-with-cover: ## Build a cover version of fakedata
 	@mkdir -p .coverdata bin
 	@go build -cover -ldflags="-X main.version=main" -o bin/fakedata-with-cover
 
-import: ## Import all data (corpora + world)
+import: ## Import all data (corpora, world, and names)
 	@go build -o /tmp/fakedata-import ./tools/import/ && /tmp/fakedata-import
 
 .DEFAULT_GOAL := build
