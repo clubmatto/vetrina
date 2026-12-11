@@ -8,6 +8,9 @@ to abide to the Club Matto [code of conduct](CODE_OF_CONDUCT.md).
 Each project in this monorepo has its own setup instructions. Please refer to
 the individual project's README.md for specific guidance.
 
+For the toolchains, per-project commands, and CI setup, see
+[docs/development.md](docs/development.md).
+
 ## Pull Requests
 
 1. Fork the repository
