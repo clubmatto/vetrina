@@ -1,8 +1,8 @@
 # whatsmylocal.ai v2 plan
 
-Status: active. Workstreams 0 to 7 and the site structure workstream are
-shipped. The final accessibility pass is the remaining product work, ahead of
-the Product Hunt launch on 2026-11-23. Last updated: 2026-11-17.
+Status: archived. Workstreams 0 to 7 and the site structure workstream
+shipped with the Product Hunt launch on 2026-11-24. This file records the plan
+that produced it, not active work. Last updated: 2026-11-17.
 
 The Product board is the source of truth. This file mirrors the plan on the
 `whatsmylocal.ai v2 roadmap` card (`97ebf5bb-5778-435c-9a24-faeeb20ac03b`).

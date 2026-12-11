@@ -60,7 +60,7 @@ in [how-it-works.md](docs/how-it-works.md).
 | [Catalog](docs/catalog.md)           | Model sources, the weekly refresh, GPU and Apple bandwidth |
 | [Development](docs/development.md)   | Commands, tests, CI, demo GIF and social card              |
 | [Deploy](docs/deploy.md)             | Cloudflare Pages and the API URL                           |
-| [Plan](docs/plan.md)                 | v2 work; the Product board wins if the two disagree        |
+| [Plan (archived)](docs/plan.md)      | The v2 plan that shipped; the board wins if they disagree  |
 
 ## License
 
