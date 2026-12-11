@@ -43,7 +43,7 @@ project READMEs explain the flags and design.
   `npx playwright install chromium`, then `npm run build && npm run e2e`.
 
 Benchmarks are manual and need Docker. Run `make bench` in db-slice, or
-`docs/benchmark.sh` in db-diff; the latter also needs `python3` and the `db-diff`
+`bench/run.sh` in db-diff; the latter also needs `python3` and the `db-diff`
 binary on your PATH.
 
 ## Continuous integration

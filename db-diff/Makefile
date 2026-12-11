@@ -22,7 +22,7 @@ lint: ## Run the linter
 	@go vet ./...
 
 bench: ## Reproduce the benchmark numbers (Docker, python3, db-diff on PATH)
-	@./docs/benchmark.sh
+	@./bench/run.sh
 
 build: ## Build db-diff
 	@go build -ldflags "-s -w -X main.version=$(VERSION)" -o db-diff

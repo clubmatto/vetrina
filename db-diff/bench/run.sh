@@ -4,13 +4,14 @@
 # matter: the tables match, the differences are clustered, and the differences
 # are scattered.
 #
-# It starts its own engine container, so it needs Docker and nothing else.
-# Results as measured on 14 October 2026 are in benchmark.md.
+# It starts its own engine container, so it needs Docker, python3, and a
+# db-diff binary on the PATH. Results as measured on 14 October 2026 are in
+# ../docs/benchmark.md.
 #
-#   ./benchmark.sh                        # PostgreSQL, 1M rows
-#   ENGINE=mysql ./benchmark.sh           # MySQL, 1M rows
-#   ENGINE=clickhouse ./benchmark.sh      # ClickHouse, 1M rows
-#   ROWS=100000 ./benchmark.sh            # a quick run
+#   ./bench/run.sh                        # PostgreSQL, 1M rows
+#   ENGINE=mysql ./bench/run.sh           # MySQL, 1M rows
+#   ENGINE=clickhouse ./bench/run.sh      # ClickHouse, 1M rows
+#   ROWS=100000 ./bench/run.sh            # a quick run
 #
 set -euo pipefail
 
