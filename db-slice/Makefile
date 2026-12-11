@@ -4,7 +4,7 @@ UNIT_PACKAGES?=$(shell go list ./... | grep -v /integration)
 INTEGRATION_PACKAGES?=$(shell go list ./integration/...)
 TEST_OPTIONS?=
 TEST_PATTERN?=.
-VERSION?=$(shell git describe --tags --always --dirty 2>/dev/null || echo "v0.0.0")
+VERSION?=$(shell git describe --tags --match 'db-slice/v*' --always --dirty 2>/dev/null | sed 's|^db-slice/v||')
 
 unit: ## Run the tests that do not need Docker
 	@go test $(TEST_OPTIONS) $(UNIT_PACKAGES) -run $(TEST_PATTERN) -timeout=2m

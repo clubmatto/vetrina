@@ -29,7 +29,7 @@ bench: ## Run benchmarks
 lint: ## Run linters
 	@golangci-lint run
 
-VERSION?=$$(git describe --tags --always --dirty 2>/dev/null || echo "v0.0.0")
+VERSION?=$$(git describe --tags --match 'fakedata/v*' --always --dirty 2>/dev/null | sed 's|^fakedata/v||')
 
 build: ## Build a dev version of fakedata
 	@mkdir -p bin
