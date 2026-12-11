@@ -60,12 +60,12 @@ that two strangers can make theirs work, and a low-risk way to find out.
 Three engagements, in the order most teams need them, plus the leadership work
 that both founders have done for a living.
 
-| Engagement | What the client gets | Proof we have done it |
-|---|---|---|
-| **Audit** | Where the agent loses time and tokens, the five changes worth making in order, with the evidence | Our sub-agent measurement: four children, 11 seconds faster, 73% more input tokens |
-| **Setup** | Rules, context, skills, tool and permission boundaries, a verification loop, on a branch you can review | ai-kit, the open-source CLI that installs the same configuration |
-| **Build** | The CLI, agent, or tool server the stack is missing | Pinocchio in five versions; fakedata and db-diff shipped from our pipeline |
-| **Leadership** | Fractional CTO or interim head of engineering for the part where the tooling is not the problem | Luca: CTO at Marley Spoon, Head of Engineering at Airy, fractional CTO since 2022. Stefano: Head of Engineering at Acto and trana, engineering manager at solarisBank |
+| Engagement     | What the client gets                                                                                    | Proof we have done it                                                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Audit**      | Where the agent loses time and tokens, the five changes worth making in order, with the evidence        | Our sub-agent measurement: four children, 11 seconds faster, 73% more input tokens                                                                                    |
+| **Setup**      | Rules, context, skills, tool and permission boundaries, a verification loop, on a branch you can review | ai-kit, the open-source CLI that installs the same configuration                                                                                                      |
+| **Build**      | The CLI, agent, or tool server the stack is missing                                                     | Pinocchio in five versions; fakedata and db-diff shipped from our pipeline                                                                                            |
+| **Leadership** | Fractional CTO or interim head of engineering for the part where the tooling is not the problem         | Luca: CTO at Marley Spoon, Head of Engineering at Airy, fractional CTO since 2022. Stefano: Head of Engineering at Acto and trana, engineering manager at solarisBank |
 
 The base is not a fourth engagement. It is the answer to "can you also work on
 the rest of our stack?", and it lives in one section so it never competes with the
@@ -81,19 +81,19 @@ Two rules for this table:
 
 Everything we are allowed to say, and where it is checkable:
 
-| Claim | Source |
-|---|---|
-| Ten open-source coding agents read through the same five components | `/writing/how-coding-agents-work/a-comparative-analysis/` |
-| A coding agent built in five versions: loop, tools, permissions, compaction, sessions | `/writing/how-coding-agents-work/building-pinocchio/` |
-| Four sub-agents: 82.2s to 71.2s wall time, 477,782 to 826,825 input tokens | `/writing/how-coding-agents-work/sub-agents/` |
-| ai-kit installs rules, skills and commands in any repo | `/vetrina/ai-kit/` |
-| Six products, two shipped, one in beta, three on the way | `/products/` |
-| A month of coding-agent work on DeepSeek: $41.58, against $878 to $7,486 at published frontier rates | Our own bill, posted on LinkedIn and X |
-| Go production code in six first-party projects | `fakedata`, `db-diff`, `kube-shield`, `bookmarks`, `lasagna`, `hub` |
-| Kotlin Multiplatform shipping Android, iOS and Windows from one codebase | `/products/guido/` |
-| TypeScript in a published npm CLI and in this site | `/vetrina/ai-kit/` |
-| OpenTofu, k3s and Nix running our own machines | our infrastructure repo, not public: say it, do not link it |
-| A query tuned from 444MB read to 28MB | `/writing/tuning-slow-postgres-queries-with-fakedata-pro/` |
+| Claim                                                                                                | Source                                                              |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Ten open-source coding agents read through the same five components                                  | `/writing/how-coding-agents-work/a-comparative-analysis/`           |
+| A coding agent built in five versions: loop, tools, permissions, compaction, sessions                | `/writing/how-coding-agents-work/building-pinocchio/`               |
+| Four sub-agents: 82.2s to 71.2s wall time, 477,782 to 826,825 input tokens                           | `/writing/how-coding-agents-work/sub-agents/`                       |
+| ai-kit installs rules, skills and commands in any repo                                               | `/vetrina/ai-kit/`                                                  |
+| Six products, two shipped, one in beta, three on the way                                             | `/products/`                                                        |
+| A month of coding-agent work on DeepSeek: $41.58, against $878 to $7,486 at published frontier rates | Our own bill, posted on LinkedIn and X                              |
+| Go production code in six first-party projects                                                       | `fakedata`, `db-diff`, `kube-shield`, `bookmarks`, `lasagna`, `hub` |
+| Kotlin Multiplatform shipping Android, iOS and Windows from one codebase                             | `/products/guido/`                                                  |
+| TypeScript in a published npm CLI and in this site                                                   | `/vetrina/ai-kit/`                                                  |
+| OpenTofu, k3s and Nix running our own machines                                                       | our infrastructure repo, not public: say it, do not link it         |
+| A query tuned from 444MB read to 28MB                                                                | `/writing/tuning-slow-postgres-queries-with-fakedata-pro/`          |
 
 A number without one of these behind it does not go on the page. If the proof
 is in a social post, the page says "our own bill" and does not link, because

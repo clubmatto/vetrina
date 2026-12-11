@@ -26,6 +26,14 @@ npm run dev
 
 The development server will be available at http://localhost:8080/
 
+## Docs
+
+| Doc                              | What it covers                                    |
+| -------------------------------- | ------------------------------------------------- |
+| [Authoring](docs/authoring.md)   | Posts, frontmatter, shortcodes, images, redirects |
+| [Deployment](docs/deployment.md) | Cloudflare Pages build and environment            |
+| [Consulting](docs/consulting.md) | Copy for the consulting page                      |
+
 ## 📁 Project Structure
 
 ```
@@ -120,7 +128,6 @@ The build process involves multiple steps:
 - This is a static site – no database, API, or server-side logic.
 - Development uses incremental builds for faster iteration.
 - Code formatting enforced with Prettier and `@shopify/prettier-plugin-liquid`.
-- Consulting page copy lives in [docs/consulting.md](docs/consulting.md).
 
 ---
 
