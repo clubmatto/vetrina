@@ -8,7 +8,6 @@ topics:
   - gradle
   - how-we-work
 image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/up-to-date-is-a-promise.png
-publish_date: 2026-12-12
 ---
 
 ## Twitter
@@ -67,4 +66,4 @@ the suite and failed.
 
 Caching is a contract the task declares. A wrong contract does not fail loudly,
 it fails silently, and a green build is the most expensive lie a pipeline can
-tell.
+tell!
