@@ -7,7 +7,6 @@ topics:
   - ci
   - gradle
   - we-measured
-publish_date: 2026-12-11
 ---
 
 ## Twitter
@@ -15,8 +14,8 @@ publish_date: 2026-12-11
 ### 1
 
 Our private monorepo republished every project on every commit. Fix a typo in
-a README, wait three minutes of publishing, and every artifact had changed
-though none of them had.
+a README, wait at least three minutes of publishing, and every artifact had
+changed though none of them had.
 
 ### 2
 
@@ -43,13 +42,13 @@ never decides whether that artifact gets built again.
 ### 6
 
 On a commit that touches nothing a project builds: 11 seconds of publishing,
-zero pushes. Before: three minutes and a republish for every project.
+zero pushes. Before: at least three minutes and a republish for every project.
 
 ## LinkedIn
 
 Our private monorepo republished every project on every commit. Fix a typo in a
-README and you waited three minutes of publishing, and every artifact had
-changed though none of them had.
+README and you waited at least three minutes of publishing, and every artifact
+had changed though none of them had.
 
 The cause was one word in the build: HEAD. The Go binary, the UI bundle, the
 build stamp and the image tag all embedded the commit SHA. HEAD moves on every
