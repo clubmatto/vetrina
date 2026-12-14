@@ -74,6 +74,8 @@ export SRC="postgres://postgres:secret@127.0.0.1:$PORT/src?sslmode=disable"
 export DST="postgres://postgres:secret@127.0.0.1:$PORT/dst?sslmode=disable"
 export PSQL="psql -X \$SRC"
 export DPSQL="psql -X \$DST"
+export Q="psql -X \$SRC -c"
+export D="psql -X \$DST -c"
 EOF
 }
 

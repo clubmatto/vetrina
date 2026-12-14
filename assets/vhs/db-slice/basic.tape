@@ -9,19 +9,19 @@ Show
 Sleep 500ms
 
 Set TypingSpeed 50ms
-Type "# Two tenants in one database"
+Type "# One database, two tenants"
 Enter
 
 Sleep 500ms
 
 Set TypingSpeed 5ms
-Type "$PSQL -c 'SELECT tenant_id, count(*) FROM accounts GROUP BY 1'"
+Type "$Q 'SELECT tenant_id,count(*) FROM events,accounts a WHERE a.id=account_id GROUP BY 1'"
 Enter
 
 Sleep 1500ms
 
 Set TypingSpeed 50ms
-Type "# Cut one tenant out, parents and children included"
+Type "# Here is how to slice one out"
 Enter
 
 Sleep 500ms
@@ -39,7 +39,7 @@ Enter
 Sleep 500ms
 
 Set TypingSpeed 5ms
-Type "ls -lh slice slice/data"
+Type "ls -1 slice slice/data"
 Enter
 
 Sleep 2500ms
@@ -57,13 +57,13 @@ Enter
 Sleep 6s
 
 Set TypingSpeed 50ms
-Type "# The tenant arrived, the other one stayed behind"
+Type "# Only tenant 1 arrived"
 Enter
 
 Sleep 500ms
 
 Set TypingSpeed 5ms
-Type "$DPSQL -c 'SELECT tenant_id, count(*) FROM accounts GROUP BY 1'"
+Type "$D 'SELECT tenant_id,count(*) FROM events,accounts a WHERE a.id=account_id GROUP BY 1'"
 Enter
 
 Sleep 3s

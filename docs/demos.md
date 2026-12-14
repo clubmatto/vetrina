@@ -186,11 +186,12 @@ builds the OSS binary and would record the refusal instead.
 
 | Demo | Description |
 |------|-------------|
-| `basic` | Cut one tenant out of two, inspect the bundle, load it into an empty database |
+| `basic` | Show two tenants sharing one database, cut one out, inspect the bundle, load it into an empty database |
 
 `requirements.sh` starts one Postgres container holding both databases: `src` is seeded with two tenants
 (20 accounts and 50,000 events for the big one, 2 accounts and 500 events for the small one), and `dst` stays empty so
-the tape can load into it. The build goes to `/tmp/db-slice-demo/bin`, and the DSNs plus a client per database go to
+the tape can load into it. The tape opens with a join that counts events per tenant, so the problem is visible before
+the export. The build goes to `/tmp/db-slice-demo/bin`, and the DSNs plus a client per database go to
 `/tmp/db-slice-demo/env.sh`, which the tape sources.
 
 The tape pins `PS1` to `> ` itself. The generator's `Env PS1` line is overridden by this shell, and without the export
