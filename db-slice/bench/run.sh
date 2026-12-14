@@ -4,8 +4,8 @@
 #
 # A throwaway Postgres holds two tenants. The big one has 1,000,000 events, the
 # small one 10,000, so the slice can be checked for leaving rows behind. Numbers
-# are wall clock around the CLI, and bytes are the bundle on disk (uncompressed
-# NDJSON).
+# are wall clock around the CLI, and bytes are the bundle on disk (Parquet
+# compressed with zstd).
 #
 # Usage: ./bench/run.sh
 #

@@ -254,7 +254,7 @@ func (r *runner) load(args []string) int {
 	}
 	defer func() { _ = src.Close() }()
 
-	manifest, err := pg.Load(ctx, src.DB(), opts.from, pg.LoadOptions{
+	result, err := pg.Load(ctx, src.DB(), opts.from, pg.LoadOptions{
 		Report: func(progress pg.LoadProgress) {
 			r.out.Printf("%s %-30s %s\n",
 				output.Check.Render("✓"), progress.Table, humanPlural(progress.Rows, "row"))
@@ -273,9 +273,13 @@ func (r *runner) load(args []string) int {
 		return ExitFailure
 	}
 
-	rows, _ := totals(manifest.Tables)
+	var rows int64
+	for _, table := range result.Tables {
+		rows += table.Rows
+	}
+
 	r.out.Printf("\n%s %s, %s from %s\n",
-		output.Success.Render("loaded"), humanPlural(int64(len(manifest.Tables)), "table"),
+		output.Success.Render("loaded"), humanPlural(int64(len(result.Tables)), "table"),
 		humanPlural(rows, "row"), opts.from)
 
 	return ExitClean

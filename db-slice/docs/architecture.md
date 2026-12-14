@@ -8,13 +8,14 @@ Postgres and writes a bundle. Load replays the bundle into another Postgres.
 | Package   | Responsibility                                                    |
 | --------- | ----------------------------------------------------------------- |
 | `cli`     | Flags, dispatch, exit codes, and plan printing                    |
-| `catalog` | Tables, columns, constraints, and foreign keys from introspection |
+| `schema`  | The shared catalog: tables, columns, constraints, and keys        |
 | `slice`   | The selection spec and its validation                             |
 | `closure` | Resolves the spec into a plan and a load order                    |
 | `pg`      | The Postgres source and target                                    |
-| `bundle`  | The on-disk format: manifest, NDJSON files, checksums             |
+| `bundle`  | Format 2: manifest, Parquet files, logical digests                |
+| `bundle/v1` | Format 1: the legacy NDJSON bundle, read-only for new exports   |
 
-`catalog`, `slice`, and `closure` do not import `pg`. The engine-specific code
+`schema`, `slice`, and `closure` do not import `pg`. The engine-specific code
 sits behind the source and target interfaces, which is what keeps the closure
 algorithm engine independent.
 
@@ -50,20 +51,28 @@ row is inserted, so a cycle does not block the load.
 - Tables are not read against one snapshot. A long export can see one table at
   an earlier moment than another. Foreign keys still hold because children are
   selected from parents already read.
-- The manifest is written first with `status: incomplete`. Each table file is
-  checksummed with SHA-256 as it is written. The manifest is marked `complete`
-  only after the last table.
+- The manifest is written first with `status: incomplete`. Each Parquet table
+  is written and its row count, compressed size, and logical digest are
+  checkpointed into the manifest. The manifest is marked `complete` only after
+  the last table.
 - Export refuses a directory that already has a manifest, so a bundle is never
   overwritten.
 
 ## Bundle
 
 `manifest.json` carries the format version, slice id, creation time, status,
-engine, sampling seed, the spec, and for each table its role, depth, file,
-columns, constraints, row count, byte count, and SHA-256.
+source engine, sampling seed, the spec, and for each table its schema and name,
+role, depth, file, columns, constraints, row count, compressed byte count, and
+logical digest. The manifest is authoritative for schema, table order, and
+column order.
 
-`data/NNN-schema.table.ndjson` holds one JSON object per row. Values are the
-engine's own text rendering, or `null`.
+`data/NNN-schema.table.parquet` holds one table's typed rows, compressed with
+zstd. A column has a portable canonical type, and its source type and source
+extras are kept for a same-engine replay. The full specification is in
+[Bundle format 2](bundle-format.md).
+
+Format 1, the NDJSON bundle, is still readable through `bundle/v1`. This build
+writes format 2 only.
 
 ## Load
 
@@ -71,9 +80,12 @@ engine's own text rendering, or `null`.
   constraints, add foreign keys, advance identity sequences.
 - It refuses a target that already holds any of the bundle's tables. That is a
   refusal, not a failure.
-- It recreates columns, types, `NOT NULL`, defaults, identity, and primary,
-  unique, check, and foreign key constraints. It does not recreate indexes,
-  triggers, views, standalone sequences, extensions, or custom types.
+- It recreates columns with their source types, `NOT NULL`, defaults, identity,
+  and generated expressions, and primary, unique, check, and foreign key
+  constraints. It does not recreate indexes, triggers, views, standalone
+  sequences, extensions, or custom types.
+- A format 2 load verifies each Parquet file against the manifest: schema, row
+  count, size, page CRCs, and the logical digest.
 - Rows go in batches that stay under the protocol's 30,000 parameter limit.
 
 Exit codes are in the [README](../README.md#exit-codes).

@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"sort"
 	"strings"
@@ -101,20 +100,23 @@ func Export(ctx context.Context, db *sql.DB, cat *schema.Catalog, opts ExportOpt
 
 // tablePlan is one table prepared for reading.
 type tablePlan struct {
-	name     string
-	role     closure.Role
-	depth    int
-	columns  []schema.Column
-	kept     map[string]bool
-	data     []string
-	read     []string
-	pk       []string
-	cursor   []string
-	entry    []int
-	incoming []int
-	populate []int
-	rows     int64
-	bytes    int64
+	name       string
+	schemaName string
+	tableName  string
+	role       closure.Role
+	depth      int
+	columns    []schema.Column
+	portable   []bundle.Column
+	kept       map[string]bool
+	data       []string
+	read       []string
+	pk         []string
+	cursor     []string
+	entry      []int
+	incoming   []int
+	populate   []int
+	rows       int64
+	bytes      int64
 }
 
 // edge is one foreign key between two included tables. Its key table holds the
@@ -183,11 +185,14 @@ func (ex *exporter) buildTables() error {
 		}
 
 		plan := &tablePlan{
-			name:    table.Name,
-			role:    table.Role,
-			depth:   table.Depth,
-			columns: entry.Columns,
-			kept:    kept,
+			name:       table.Name,
+			schemaName: entry.Schema,
+			tableName:  entry.Name,
+			role:       table.Role,
+			depth:      table.Depth,
+			columns:    entry.Columns,
+			portable:   portableColumns(entry.Columns, kept),
+			kept:       kept,
 		}
 
 		plan.pk = ex.cat.PrimaryKey(table.Name)
@@ -433,9 +438,7 @@ func (ex *exporter) keptReadColumns(plan *tablePlan) map[string]bool {
 		}
 
 		needed[column.Name] = true
-		if column.Generation == schema.GenerationNone {
-			plan.data = append(plan.data, column.Name)
-		}
+		plan.data = append(plan.data, column.Name)
 	}
 
 	for _, name := range plan.cursor {
@@ -472,6 +475,18 @@ func (ex *exporter) addJoinColumns(plan *tablePlan, needed map[string]bool) {
 // prepare starts the session state the read relies on: the key tables and the
 // sampling seed.
 func (ex *exporter) prepare(ctx context.Context) error {
+	settings := []string{
+		"SET DateStyle = 'ISO, MDY'",
+		"SET TimeZone = 'UTC'",
+		"SET extra_float_digits = 3",
+		"SET bytea_output = 'hex'",
+	}
+	for _, setting := range settings {
+		if _, err := ex.conn.ExecContext(ctx, setting); err != nil {
+			return fmt.Errorf("set session: %w", err)
+		}
+	}
+
 	for _, e := range ex.edges {
 		if err := ex.createKeyTable(ctx, e); err != nil {
 			return err
@@ -801,12 +816,17 @@ func scanValues(names []string, destinations []sql.NullString) map[string]*strin
 }
 
 func (ex *exporter) writeRow(plan *tablePlan, table *bundle.TableWriter, values map[string]*string) error {
-	line, err := json.Marshal(rowValues(plan, values))
-	if err != nil {
-		return fmt.Errorf("encode %q: %w", plan.name, err)
+	row := make([]any, len(plan.portable))
+	for i, column := range plan.portable {
+		value, err := portableValue(column, values[column.Name])
+		if err != nil {
+			return fmt.Errorf("encode %q column %q: %w", plan.name, column.Name, err)
+		}
+
+		row[i] = value
 	}
 
-	if err := table.WriteLine(line); err != nil {
+	if err := table.WriteRow(row); err != nil {
 		return err
 	}
 
@@ -815,15 +835,6 @@ func (ex *exporter) writeRow(plan *tablePlan, table *bundle.TableWriter, values 
 	}
 
 	return nil
-}
-
-func rowValues(plan *tablePlan, values map[string]*string) map[string]*string {
-	row := make(map[string]*string, len(plan.data))
-	for _, name := range plan.data {
-		row[name] = values[name]
-	}
-
-	return row
 }
 
 // keyColumns is the side of an edge the key table is filled from.
@@ -920,50 +931,23 @@ func (ex *exporter) manifest() bundle.Manifest {
 	tables := make([]bundle.Table, len(ex.tables))
 	for i, plan := range ex.tables {
 		tables[i] = bundle.Table{
-			Name:        plan.name,
+			Schema:      plan.schemaName,
+			Name:        plan.tableName,
 			Role:        plan.role.String(),
 			Depth:       plan.depth,
-			File:        bundle.FileName(i, plan.name),
-			Columns:     ex.manifestColumns(plan),
+			File:        bundle.FileName(i, plan.schemaName, plan.tableName),
+			Columns:     plan.portable,
 			Constraints: ex.manifestConstraints(plan),
 		}
 	}
 
 	return bundle.Manifest{
-		SliceID: sliceID(),
-		Engine:  "postgres",
-		Seed:    ex.seed,
-		Spec:    ex.manifestSpec(),
-		Tables:  tables,
+		SliceID:      sliceID(),
+		SourceEngine: "postgres",
+		Seed:         ex.seed,
+		Spec:         ex.manifestSpec(),
+		Tables:       tables,
 	}
-}
-
-func (ex *exporter) manifestColumns(plan *tablePlan) []bundle.Column {
-	columns := make([]bundle.Column, 0, len(plan.kept))
-	for _, column := range plan.columns {
-		if !plan.kept[column.Name] {
-			continue
-		}
-
-		entry := bundle.Column{
-			Name:      column.Name,
-			Type:      column.Type,
-			Nullable:  column.Nullable,
-			Identity:  identityCode(column.Identity),
-			Serial:    column.Sequence != "",
-			Generated: generationCode(column.Generation),
-		}
-		if entry.Identity == "" && !entry.Serial {
-			entry.Default = column.Default
-			if column.Generation != schema.GenerationNone {
-				entry.Default = column.Generated
-			}
-		}
-
-		columns = append(columns, entry)
-	}
-
-	return columns
 }
 
 // manifestConstraints keeps only the constraints whose columns all survive the
@@ -988,11 +972,14 @@ func (ex *exporter) manifestConstraints(plan *tablePlan) []bundle.Constraint {
 
 		constraints = append(constraints, bundle.Constraint{
 			Name:          constraint.Name,
-			Type:          constraintType(constraint.Kind),
+			Kind:          string(constraint.Kind),
 			Definition:    constraint.Definition,
 			Columns:       constraint.Columns,
-			ParentTable:   constraint.ParentKey(),
+			ParentSchema:  constraint.ParentSchema,
+			ParentTable:   constraint.ParentTable,
 			ParentColumns: constraint.ParentColumns,
+			OnDelete:      constraint.OnDelete,
+			OnUpdate:      constraint.OnUpdate,
 		})
 	}
 
@@ -1005,45 +992,6 @@ func (ex *exporter) systemTableOrEmpty(name string) *schema.Table {
 	}
 
 	return &schema.Table{Name: name}
-}
-
-func identityCode(identity schema.Identity) string {
-	switch identity {
-	case schema.IdentityAlways:
-		return "a"
-	case schema.IdentityByDefault:
-		return "d"
-	default:
-		return ""
-	}
-}
-
-func generationCode(generation schema.Generation) string {
-	switch generation {
-	case schema.GenerationStored:
-		return "s"
-	case schema.GenerationVirtual:
-		return "v"
-	default:
-		return ""
-	}
-}
-
-func constraintType(kind schema.ConstraintKind) string {
-	switch kind {
-	case schema.ConstraintPrimary:
-		return "p"
-	case schema.ConstraintUnique:
-		return "u"
-	case schema.ConstraintCheck:
-		return "c"
-	case schema.ConstraintForeign:
-		return "f"
-	case schema.ConstraintExclude:
-		return "x"
-	default:
-		return string(kind)
-	}
 }
 
 func (ex *exporter) manifestSpec() bundle.Spec {

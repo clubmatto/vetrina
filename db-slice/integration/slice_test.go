@@ -72,7 +72,7 @@ func TestLoadRefusesAMissingBundle(t *testing.T) {
 
 func tableRows(tables []bundle.Table, name string) int64 {
 	for _, table := range tables {
-		if table.Name == name {
+		if table.Key() == name {
 			return table.Rows
 		}
 	}

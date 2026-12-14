@@ -6,8 +6,8 @@ Move part of a database somewhere else.
 loads it into another one. You name the tables and the predicates that cut them;
 the tool follows foreign keys so the slice does not arrive broken.
 
-The artifact is a bundle directory: a manifest describing the schema and the
-rows, and one NDJSON file per table.
+The artifact is a bundle directory: a portable manifest describing the schema
+and the rows, and one Parquet file per table, compressed with zstd.
 
 ## Install
 
@@ -54,20 +54,30 @@ and `--no-parents` narrow the slice. `--children` defaults to 1, `--sample` to
 slice/
   manifest.json
   data/
-    000-public.plans.ndjson
-    001-public.orders.ndjson
+    000-public.plans.parquet
+    001-public.orders.parquet
     ...
 ```
 
 The manifest records the slice id, the source engine, the seed used for
 sampling, the selection it was cut with, and for every table its role, depth,
-columns, constraints, row count, byte count and SHA-256 checksum. Each NDJSON
-line is one row: column name to string, or `null`. Values are the engine's own
-text rendering, so a same-engine load can parse them back into the column type.
+columns, constraints, row count, compressed size and logical digest. Each
+column records a portable canonical type plus the source type and source extras
+needed for a same-engine replay.
+
+Parquet files hold one row group or more of typed values. The manifest, not the
+Parquet field order, is authoritative for table and column order. The digest is
+SHA-256 over the portable values, so it does not depend on the Parquet library,
+compression, or encoding. Parquet page CRCs check the physical bytes as well.
+The format, the canonical type contract, and the encoding policy are in
+[docs/bundle-format.md](docs/bundle-format.md).
 
 The manifest is written before any row. A bundle that did not finish stays
 marked `incomplete`, and `load` refuses it. Export never overwrites a bundle:
 delete an incomplete directory before running the export again.
+
+Format 1, the earlier NDJSON bundle, is still readable. New exports are always
+format 2.
 
 ## What a load does
 
@@ -75,11 +85,14 @@ delete an incomplete directory before running the export again.
 rows, adds the constraints, and advances identity sequences past the loaded
 values. It refuses a target that already holds any of the bundle's tables.
 
-It recreates tables with their columns, types, `NOT NULL`, defaults, identity
-columns, and their primary, unique, check and foreign key constraints. It does
-not recreate indexes, triggers, views, standalone sequences, extensions, or
-custom types; the target needs those to exist already. Partitioned tables are
-refused at export.
+It recreates tables with their columns, source types, `NOT NULL`, defaults,
+identity and generated columns, and their primary, unique, check and foreign
+key constraints. It does not recreate indexes, triggers, views, standalone
+sequences, extensions, or custom types; the target needs those to exist
+already. Partitioned tables are refused at export.
+
+On load, each Parquet file is checked against the manifest: schema, row count,
+size, page CRCs, and the logical digest. A bundle cannot load partially.
 
 ## Exit codes
 
@@ -106,8 +119,8 @@ One million rows, through both halves, against a local PostgreSQL 17 container:
 
 | Step   | Wall clock | Rows      | Bundle    |
 | ------ | ---------: | --------: | --------: |
-| Export |     3.81 s | 1,000,991 | 227.7 MiB |
-| Load   |    19.60 s | 1,000,991 |           |
+| Export |     5.69 s | 1,000,991 | 27.2 MiB |
+| Load   |    20.41 s | 1,000,991 |           |
 
 `bench/run.sh` seeds the data, slices one tenant, loads it into an empty
 database, and checks that the other tenant stayed behind. The method, the
