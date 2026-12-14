@@ -10,7 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"matto.club/vetrina/db-slice/bundle"
 	"matto.club/vetrina/db-slice/output"
+	"matto.club/vetrina/db-slice/transfer"
 	"matto.club/vetrina/schema"
 )
 
@@ -53,6 +55,18 @@ func (f fakeSource) DB() *sql.DB {
 
 func (f fakeSource) Close() error {
 	return nil
+}
+
+func (f fakeSource) Export(context.Context, *schema.Catalog,
+	transfer.ExportOptions,
+) (*bundle.Manifest, error) {
+	return nil, errors.New("not implemented in tests")
+}
+
+func (f fakeSource) Load(context.Context, string,
+	transfer.LoadOptions,
+) (*transfer.LoadResult, error) {
+	return nil, errors.New("not implemented in tests")
 }
 
 // testCatalog is the schema the dry-run tests resolve against: an order has a

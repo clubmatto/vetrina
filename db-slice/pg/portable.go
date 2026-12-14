@@ -129,12 +129,15 @@ func baseTypeName(native string) string {
 // its canonical type.
 //
 //nolint:cyclop,funlen // The switch mirrors the canonical type table.
-func portableValue(column bundle.Column, value *string) (any, error) {
+func portableValue(column bundle.Column, value any) (any, error) {
 	if value == nil {
 		return nil, nil
 	}
 
-	text := *value
+	text, ok := value.(string)
+	if !ok {
+		return nil, fmt.Errorf("want string value, got %T", value)
+	}
 
 	switch column.Canonical {
 	case bundle.CanonicalBool:

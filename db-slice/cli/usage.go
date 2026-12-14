@@ -2,6 +2,9 @@ package cli
 
 const rootUsage = `db-slice moves part of a database somewhere else.
 
+Free db-slice moves within one engine: PostgreSQL, MySQL, or ClickHouse. The
+source and target connection strings must name the same engine.
+
 Usage:
   db-slice export --source <dsn> --table <name[:predicate]> [options]
   db-slice load --target <dsn> --from <dir>
@@ -23,6 +26,11 @@ that cuts the table. Repeat --table for more roots. Foreign keys are followed to
 keep the slice consistent: every parent, and children to the depth set by
 --children.
 
+DSNs:
+  postgres    postgres://user:pass@host:5432/db
+  mysql       mysql://user:pass@host:3306/db or user:pass@tcp(host:3306)/db
+  clickhouse  clickhouse://user:pass@host:9000/db
+
 Options:
 `
 
@@ -42,8 +50,12 @@ const loadUsage = `db-slice load creates the target schema and loads a slice bun
 Usage:
   db-slice load --target <dsn> --from <dir>
 
-The load runs in one transaction. It refuses a target that already holds one of
-the bundle's tables, and adds the bundle's constraints after the rows.
+It refuses a target that already holds one of the bundle's tables, and adds the
+bundle's constraints after the rows.
+
+PostgreSQL loads are one transaction. MySQL commits DDL implicitly and
+ClickHouse has no transactions, so those loads can fail partway through. A
+bundle whose source engine differs from the target is refused.
 
 Options:
 `

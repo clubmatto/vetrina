@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"os"
 	"os/signal"
 	"strings"
@@ -13,10 +14,13 @@ import (
 	flag "github.com/spf13/pflag"
 
 	"matto.club/vetrina/db-slice/bundle"
+	"matto.club/vetrina/db-slice/clickhouse"
 	"matto.club/vetrina/db-slice/closure"
+	"matto.club/vetrina/db-slice/mysql"
 	"matto.club/vetrina/db-slice/output"
 	"matto.club/vetrina/db-slice/pg"
 	"matto.club/vetrina/db-slice/slice"
+	"matto.club/vetrina/db-slice/transfer"
 	"matto.club/vetrina/schema"
 )
 
@@ -37,13 +41,27 @@ type source interface {
 	Catalog(ctx context.Context) (*schema.Catalog, error)
 	DB() *sql.DB
 	Close() error
+	Export(ctx context.Context, cat *schema.Catalog, opts transfer.ExportOptions) (*bundle.Manifest, error)
+	Load(ctx context.Context, dir string, opts transfer.LoadOptions) (*transfer.LoadResult, error)
 }
 
 // opener connects to a database.
 type opener func(ctx context.Context, dsn string) (source, error)
 
-func openPostgres(ctx context.Context, dsn string) (source, error) {
-	return pg.Open(ctx, dsn)
+func openDatabase(ctx context.Context, dsn string) (source, error) {
+	switch {
+	case strings.HasPrefix(dsn, "postgres://"), strings.HasPrefix(dsn, "postgresql://"):
+		return pg.Open(ctx, dsn)
+	case strings.HasPrefix(dsn, "mysql://"), strings.Contains(dsn, "@tcp("),
+		strings.Contains(dsn, "@unix("):
+		return mysql.Open(ctx, dsn)
+	case strings.HasPrefix(dsn, "clickhouse://"), strings.HasPrefix(dsn, "tcp://"):
+		return clickhouse.Open(ctx, dsn)
+	default:
+		return nil, fmt.Errorf(
+			"cannot tell the engine of %q: expected postgres://, mysql:// or MySQL @tcp(...), or clickhouse://",
+			dsn)
+	}
 }
 
 // runner is one invocation of the command line: where it writes, and how it
@@ -55,7 +73,7 @@ type runner struct {
 
 // RunFromArgs runs the command line over os.Args and returns the exit code.
 func RunFromArgs(version string, out *output.Writer) int {
-	r := &runner{out: out, open: openPostgres}
+	r := &runner{out: out, open: openDatabase}
 
 	return r.dispatch(version, os.Args[1:])
 }
@@ -164,11 +182,11 @@ func (r *runner) export(args []string) int {
 		return ExitClean
 	}
 
-	return r.writeSlice(ctx, src.DB(), cat, spec, plan, opts.out)
+	return r.writeSlice(ctx, src, cat, spec, plan, opts.out)
 }
 
 // writeSlice runs a non-dry export and reports what it wrote.
-func (r *runner) writeSlice(ctx context.Context, db *sql.DB, cat *schema.Catalog,
+func (r *runner) writeSlice(ctx context.Context, src source, cat *schema.Catalog,
 	spec slice.Spec, plan *closure.Plan, dir string,
 ) int {
 	seed := int64(0)
@@ -176,12 +194,12 @@ func (r *runner) writeSlice(ctx context.Context, db *sql.DB, cat *schema.Catalog
 		seed = time.Now().UnixNano()
 	}
 
-	manifest, err := pg.Export(ctx, db, cat, pg.ExportOptions{
+	manifest, err := src.Export(ctx, cat, transfer.ExportOptions{
 		Spec: spec,
 		Plan: plan,
 		Out:  dir,
 		Seed: seed,
-		Report: func(progress pg.Progress) {
+		Report: func(progress transfer.Progress) {
 			r.out.Printf("%s %-30s %s  %s\n",
 				output.Check.Render("✓"), progress.Table,
 				humanPlural(progress.Rows, "row"), humanBytes(progress.Bytes))
@@ -254,15 +272,16 @@ func (r *runner) load(args []string) int {
 	}
 	defer func() { _ = src.Close() }()
 
-	result, err := pg.Load(ctx, src.DB(), opts.from, pg.LoadOptions{
-		Report: func(progress pg.LoadProgress) {
+	result, err := src.Load(ctx, opts.from, transfer.LoadOptions{
+		Report: func(progress transfer.LoadProgress) {
 			r.out.Printf("%s %-30s %s\n",
 				output.Check.Render("✓"), progress.Table, humanPlural(progress.Rows, "row"))
 		},
 	})
 	if err != nil {
-		var exists *pg.TargetExistsError
-		if errors.As(err, &exists) {
+		var exists *transfer.TargetExistsError
+		var cross *transfer.CrossEngineError
+		if errors.As(err, &exists) || errors.As(err, &cross) {
 			r.out.Eprintf("db-slice: %v\n", err)
 
 			return ExitRefused

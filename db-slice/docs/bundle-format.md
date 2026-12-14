@@ -45,7 +45,11 @@ not a format for one immutable bundle.
 - `source_engine`, `seed`, and the selection `spec` the bundle was cut with.
 - `tables`, in load order. A table has separate `schema` and `name` fields,
   `role`, `depth`, its Parquet `file`, its `columns`, its `constraints`, its
-  `rows`, its compressed `bytes`, and its `digest`.
+  `options`, its `rows`, its compressed `bytes`, and its `digest`.
+
+`options` is the source engine's table-level DDL suffix, kept for a same-engine
+load. MySQL puts its engine, charset, and collation there; ClickHouse puts its
+engine, partition, order, and settings there. A cross-engine load ignores it.
 
 A column records:
 
@@ -112,6 +116,23 @@ repeated values, delta encoding for ordered numbers, and byte-stream split for
 floats. A column whose values do not suit its encoding falls back the way
 Parquet readers require.
 
+`time` is microseconds for an engine whose TIME is a time of day. MySQL also
+allows negative TIME values and hours beyond a day; those are carried as signed
+microseconds and should be refused by a target that can only represent a time
+of day.
+
+## Source engine mappings
+
+The canonical set is the same from every engine, but what an engine can map is
+not. Anything an engine cannot map stays in the source-native form described
+above.
+
+| Engine | Canonical types | Source-native (opaque) | Refused |
+| --- | --- | --- | --- |
+| PostgreSQL | integers, booleans, floats, bounded numeric, text, bytea, date, time, timestamp, timestamptz, uuid | arrays, json/jsonb, enums, domains, unbounded numeric, other types | none |
+| MySQL | integers, `tinyint(1)` booleans, floats, decimal, text, binary, date, time, datetime, timestamp | json, enum, set, year, bit | spatial types and unknown types |
+| ClickHouse | booleans, 8-64 bit integers, floats, Decimal up to 38 digits, String, Date/Date32, DateTime/DateTime64 up to microseconds, UUID | arrays, tuples, enums, FixedString, IP addresses, 128/256 bit integers, Decimal256, DateTime64 with more than microsecond precision | Map, JSON, Dynamic, Variant, aggregate-state types, unknown types |
+
 ## Integrity
 
 The manifest is written before any row and is rewritten as each table finishes.
@@ -145,6 +166,13 @@ and tables, inserts rows in batches, adds primary, unique, check, and foreign
 key constraints in two passes, and advances identity sequences. Generated
 columns are recreated and not inserted. Identity columns marked `always` are
 reinserted with `OVERRIDING SYSTEM VALUE`.
+
+The engines differ in how much of that is transactional. PostgreSQL does it in
+one transaction. MySQL DDL commits implicitly, so its non-foreign constraints
+are part of `CREATE TABLE`, foreign keys are added after the rows, and a failed
+load can leave partial objects. ClickHouse has no transactions and no
+constraints; its table options recreate the engine, partition, order, and
+settings, and a failed load can leave partial objects.
 
 A cross-engine load is a target-side mapping over the canonical columns. It
 refuses a table with an empty canonical type and omits defaults, checks, and

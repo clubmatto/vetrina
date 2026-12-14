@@ -79,9 +79,12 @@ type Table struct {
 	File        string       `json:"file"`
 	Columns     []Column     `json:"columns"`
 	Constraints []Constraint `json:"constraints,omitempty"`
-	Rows        int64        `json:"rows"`
-	Bytes       int64        `json:"bytes"`
-	Digest      string       `json:"digest"`
+	// Options is the source engine's table-level DDL options, kept for a
+	// same-engine load. A cross-engine load ignores it.
+	Options string `json:"options,omitempty"`
+	Rows    int64  `json:"rows"`
+	Bytes   int64  `json:"bytes"`
+	Digest  string `json:"digest"`
 }
 
 // Column is one column of a table.
