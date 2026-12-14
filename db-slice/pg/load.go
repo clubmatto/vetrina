@@ -60,6 +60,12 @@ func (s *Source) Load(ctx context.Context, dir string,
 
 type postgresLoadDriver struct{}
 
+// NewLoadDriver returns the same-engine Postgres load driver. A private layer
+// can wrap it to replace the table types while reusing the target SQL.
+func NewLoadDriver() transfer.LoadDriver {
+	return postgresLoadDriver{}
+}
+
 func (postgresLoadDriver) Name() string { return "postgres" }
 
 func (postgresLoadDriver) Transactional() bool { return true }

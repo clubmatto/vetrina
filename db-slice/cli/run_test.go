@@ -22,14 +22,14 @@ func runCommand(t *testing.T, args ...string) (stdout, stderr string, code int) 
 	return runWithSource(t, fakeSource{cat: testCatalog(t)}, args...)
 }
 
-func runWithSource(t *testing.T, src source, args ...string) (stdout, stderr string, code int) {
+func runWithSource(t *testing.T, src Source, args ...string) (stdout, stderr string, code int) {
 	t.Helper()
 
 	var out, errOut bytes.Buffer
 
 	r := &runner{
 		out: output.New(&out, &errOut, false),
-		open: func(context.Context, string) (source, error) {
+		open: func(context.Context, string) (Source, error) {
 			return src, nil
 		},
 	}
@@ -43,6 +43,10 @@ func runWithSource(t *testing.T, src source, args ...string) (stdout, stderr str
 type fakeSource struct {
 	cat *schema.Catalog
 	err error
+}
+
+func (f fakeSource) Engine() string {
+	return "postgres"
 }
 
 func (f fakeSource) Catalog(context.Context) (*schema.Catalog, error) {

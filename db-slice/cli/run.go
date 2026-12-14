@@ -36,8 +36,11 @@ const (
 	ExitFailure = 2
 )
 
-// source is the database a slice is read from.
-type source interface {
+// Source is the database session the command line drives. A caller that embeds
+// the CLI can supply its own implementation, for example to add a capability
+// the public load path refuses.
+type Source interface {
+	Engine() string
 	Catalog(ctx context.Context) (*schema.Catalog, error)
 	DB() *sql.DB
 	Close() error
@@ -45,10 +48,19 @@ type source interface {
 	Load(ctx context.Context, dir string, opts transfer.LoadOptions) (*transfer.LoadResult, error)
 }
 
-// opener connects to a database.
-type opener func(ctx context.Context, dsn string) (source, error)
+// Options configures one run. A zero Options uses the public engine openers.
+type Options struct {
+	// Open connects to a database. The DSN identifies the engine, and a caller
+	// that replaces this function owns engine selection and any extra session
+	// behavior.
+	Open func(ctx context.Context, dsn string) (Source, error)
+}
 
-func openDatabase(ctx context.Context, dsn string) (source, error) {
+// opener connects to a database.
+type opener func(ctx context.Context, dsn string) (Source, error)
+
+// Open connects to a database using the public engine openers.
+func Open(ctx context.Context, dsn string) (Source, error) {
 	switch {
 	case strings.HasPrefix(dsn, "postgres://"), strings.HasPrefix(dsn, "postgresql://"):
 		return pg.Open(ctx, dsn)
@@ -73,9 +85,19 @@ type runner struct {
 
 // RunFromArgs runs the command line over os.Args and returns the exit code.
 func RunFromArgs(version string, out *output.Writer) int {
-	r := &runner{out: out, open: openDatabase}
+	return Run(version, os.Args[1:], out, Options{})
+}
 
-	return r.dispatch(version, os.Args[1:])
+// Run runs the command line over args and returns the exit code.
+func Run(version string, args []string, out *output.Writer, opts Options) int {
+	open := opts.Open
+	if open == nil {
+		open = Open
+	}
+
+	r := &runner{out: out, open: open}
+
+	return r.dispatch(version, args)
 }
 
 func (r *runner) dispatch(version string, args []string) int {
@@ -186,7 +208,7 @@ func (r *runner) export(args []string) int {
 }
 
 // writeSlice runs a non-dry export and reports what it wrote.
-func (r *runner) writeSlice(ctx context.Context, src source, cat *schema.Catalog,
+func (r *runner) writeSlice(ctx context.Context, src Source, cat *schema.Catalog,
 	spec slice.Spec, plan *closure.Plan, dir string,
 ) int {
 	seed := int64(0)

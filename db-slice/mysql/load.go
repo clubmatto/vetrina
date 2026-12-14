@@ -11,6 +11,12 @@ import (
 
 type mysqlLoadDriver struct{}
 
+// NewLoadDriver returns the same-engine MySQL load driver. A private layer can
+// wrap it to replace the table types while reusing the target SQL.
+func NewLoadDriver() transfer.LoadDriver {
+	return mysqlLoadDriver{}
+}
+
 func (mysqlLoadDriver) Name() string { return "mysql" }
 
 // Transactional is false because MySQL DDL commits implicitly.
@@ -138,6 +144,23 @@ func mysqlConstraintDefinition(constraint bundle.Constraint) (string, error) {
 	case "unique":
 		return "UNIQUE KEY " + quoteIdentifier(constraint.Name) +
 			" (" + quotedList(constraint.Columns) + ")", nil
+	case "foreign":
+		parent := quoteIdentifier(constraint.ParentTable)
+		if constraint.ParentSchema != "" {
+			parent = quoteIdentifier(constraint.ParentSchema) + "." + parent
+		}
+
+		definition := "CONSTRAINT " + quoteIdentifier(constraint.Name) +
+			" FOREIGN KEY (" + quotedList(constraint.Columns) + ") REFERENCES " +
+			parent + " (" + quotedList(constraint.ParentColumns) + ")"
+		if constraint.OnDelete != "" {
+			definition += " ON DELETE " + constraint.OnDelete
+		}
+		if constraint.OnUpdate != "" {
+			definition += " ON UPDATE " + constraint.OnUpdate
+		}
+
+		return definition, nil
 	case "check":
 		return "", fmt.Errorf("check constraint has no source definition")
 	default:

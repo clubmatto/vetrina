@@ -11,6 +11,12 @@ import (
 
 type clickhouseLoadDriver struct{}
 
+// NewLoadDriver returns the same-engine ClickHouse load driver. A private layer
+// can wrap it to replace the table types while reusing the target SQL.
+func NewLoadDriver() transfer.LoadDriver {
+	return clickhouseLoadDriver{}
+}
+
 func (clickhouseLoadDriver) Name() string { return "clickhouse" }
 
 // Transactional is false: ClickHouse has no multi-statement transaction.

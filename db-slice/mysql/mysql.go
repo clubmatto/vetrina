@@ -70,6 +70,11 @@ func (s *Source) DB() *sql.DB {
 	return s.db
 }
 
+// Engine names the database engine this source opens.
+func (s *Source) Engine() string {
+	return "mysql"
+}
+
 // Close releases the connection.
 func (s *Source) Close() error {
 	return s.db.Close()
