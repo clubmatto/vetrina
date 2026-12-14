@@ -9,10 +9,8 @@ require (
 	github.com/stretchr/testify v1.12.1
 	github.com/testcontainers/testcontainers-go v0.40.0
 	github.com/testcontainers/testcontainers-go/modules/postgres v0.40.0
-	matto.club/vetrina/schema v0.0.0
+	matto.club/vetrina/schema v0.1.0
 )
-
-replace matto.club/vetrina/schema => ../schema
 
 require (
 	dario.cat/mergo v1.0.2 // indirect
