@@ -1,40 +1,57 @@
 package closure_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"matto.club/vetrina/db-slice/catalog"
 	"matto.club/vetrina/db-slice/closure"
 	"matto.club/vetrina/db-slice/slice"
+	"matto.club/vetrina/schema"
 )
 
-func table(name string, columns ...string) catalog.Table {
-	cols := make([]catalog.Column, len(columns))
+func table(name string, columns ...string) schema.Table {
+	cols := make([]schema.Column, len(columns))
 	for i, column := range columns {
-		cols[i] = catalog.Column{Name: column}
+		cols[i] = schema.Column{Name: column}
 	}
 
-	return catalog.Table{Name: name, Columns: cols}
+	schemaName, tableName := splitTable(name)
+
+	return schema.Table{Schema: schemaName, Name: tableName, Columns: cols}
 }
 
-func foreignKey(child string, childColumns []string, parent string, parentColumns []string) catalog.ForeignKey {
-	return catalog.ForeignKey{
-		ChildTable:    child,
+func foreignKey(child string, childColumns []string, parent string, parentColumns []string) schema.ForeignKey {
+	childSchema, childTable := splitTable(child)
+	parentSchema, parentTable := splitTable(parent)
+
+	return schema.ForeignKey{
+		ChildSchema:   childSchema,
+		ChildTable:    childTable,
 		ChildColumns:  childColumns,
-		ParentTable:   parent,
+		ParentSchema:  parentSchema,
+		ParentTable:   parentTable,
 		ParentColumns: parentColumns,
 	}
 }
 
+func splitTable(name string) (string, string) {
+	schemaName, tableName, ok := strings.Cut(name, ".")
+	if !ok {
+		return "", name
+	}
+
+	return schemaName, tableName
+}
+
 // shop is the fixture every test reads: a parent chain, a child chain, a
 // self-reference, and a two table cycle.
-func shop(t *testing.T) *catalog.Catalog {
+func shop(t *testing.T) *schema.Catalog {
 	t.Helper()
 
-	tables := []catalog.Table{
+	tables := []schema.Table{
 		table("users", "id", "email"),
 		table("orders", "id", "user_id", "status"),
 		table("order_items", "id", "order_id", "product_id", "quantity"),
@@ -47,7 +64,7 @@ func shop(t *testing.T) *catalog.Catalog {
 		table("b", "id", "a_id"),
 	}
 
-	keys := []catalog.ForeignKey{
+	keys := []schema.ForeignKey{
 		foreignKey("orders", []string{"user_id"}, "users", []string{"id"}),
 		foreignKey("order_items", []string{"order_id"}, "orders", []string{"id"}),
 		foreignKey("order_items", []string{"product_id"}, "products", []string{"id"}),
@@ -58,7 +75,7 @@ func shop(t *testing.T) *catalog.Catalog {
 		foreignKey("b", []string{"a_id"}, "a", []string{"id"}),
 	}
 
-	c, err := catalog.New(tables, keys)
+	c, err := schema.New(schema.Postgres, tables, keys)
 	require.NoError(t, err)
 
 	return c
@@ -208,7 +225,7 @@ func TestBuildRequiresAReferenceParentToBeAReference(t *testing.T) {
 }
 
 func TestBuildRejectsTwoSpellingsOfOneRoot(t *testing.T) {
-	c, err := catalog.New([]catalog.Table{table("public.users", "id")}, nil)
+	c, err := schema.New(schema.Postgres, []schema.Table{table("public.users", "id")}, nil)
 	require.NoError(t, err)
 
 	_, err = closure.Build(spec("users", "public.users"), c)

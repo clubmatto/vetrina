@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"matto.club/vetrina/db-slice/catalog"
 	"matto.club/vetrina/db-slice/output"
+	"matto.club/vetrina/schema"
 )
 
 func runCommand(t *testing.T, args ...string) (stdout, stderr string, code int) {
@@ -39,11 +39,11 @@ func runWithSource(t *testing.T, src source, args ...string) (stdout, stderr str
 
 // fakeSource stands in for a database the tests do not have.
 type fakeSource struct {
-	cat *catalog.Catalog
+	cat *schema.Catalog
 	err error
 }
 
-func (f fakeSource) Catalog(context.Context) (*catalog.Catalog, error) {
+func (f fakeSource) Catalog(context.Context) (*schema.Catalog, error) {
 	return f.cat, f.err
 }
 
@@ -57,43 +57,43 @@ func (f fakeSource) Close() error {
 
 // testCatalog is the schema the dry-run tests resolve against: an order has a
 // customer, line items, and an audit trail, and plans are copied whole.
-func testCatalog(t *testing.T) *catalog.Catalog {
+func testCatalog(t *testing.T) *schema.Catalog {
 	t.Helper()
 
-	cat, err := catalog.New(
-		[]catalog.Table{
-			{Name: "public.events", Columns: []catalog.Column{
+	cat, err := schema.New(schema.Postgres,
+		[]schema.Table{
+			{Schema: "public", Name: "events", Columns: []schema.Column{
 				{Name: "id"}, {Name: "order_id", Nullable: true},
 			}},
-			{Name: "public.order_items", Columns: []catalog.Column{
+			{Schema: "public", Name: "order_items", Columns: []schema.Column{
 				{Name: "id"}, {Name: "order_id"},
 			}},
-			{Name: "public.orders", Columns: []catalog.Column{
+			{Schema: "public", Name: "orders", Columns: []schema.Column{
 				{Name: "id"}, {Name: "user_id"}, {Name: "total"},
 			}},
-			{Name: "public.plans", Columns: []catalog.Column{{Name: "id"}, {Name: "name"}}},
-			{Name: "public.users", Columns: []catalog.Column{{Name: "id"}, {Name: "email"}}},
+			{Schema: "public", Name: "plans", Columns: []schema.Column{{Name: "id"}, {Name: "name"}}},
+			{Schema: "public", Name: "users", Columns: []schema.Column{{Name: "id"}, {Name: "email"}}},
 		},
-		[]catalog.ForeignKey{
+		[]schema.ForeignKey{
 			{
-				Name:          "events_order_id_fkey",
-				ChildTable:    "public.events",
-				ChildColumns:  []string{"order_id"},
-				ParentTable:   "public.orders",
+				Name:        "events_order_id_fkey",
+				ChildSchema: "public", ChildTable: "events",
+				ChildColumns: []string{"order_id"},
+				ParentSchema: "public", ParentTable: "orders",
 				ParentColumns: []string{"id"},
 			},
 			{
-				Name:          "order_items_order_id_fkey",
-				ChildTable:    "public.order_items",
-				ChildColumns:  []string{"order_id"},
-				ParentTable:   "public.orders",
+				Name:        "order_items_order_id_fkey",
+				ChildSchema: "public", ChildTable: "order_items",
+				ChildColumns: []string{"order_id"},
+				ParentSchema: "public", ParentTable: "orders",
 				ParentColumns: []string{"id"},
 			},
 			{
-				Name:          "orders_user_id_fkey",
-				ChildTable:    "public.orders",
-				ChildColumns:  []string{"user_id"},
-				ParentTable:   "public.users",
+				Name:        "orders_user_id_fkey",
+				ChildSchema: "public", ChildTable: "orders",
+				ChildColumns: []string{"user_id"},
+				ParentSchema: "public", ParentTable: "users",
 				ParentColumns: []string{"id"},
 			},
 		},
@@ -306,24 +306,24 @@ func TestUnknownCommand(t *testing.T) {
 }
 
 func TestExportDryRunNamesTheCycle(t *testing.T) {
-	cat, err := catalog.New(
-		[]catalog.Table{
-			{Name: "public.a", Columns: []catalog.Column{{Name: "id"}, {Name: "b_id", Nullable: true}}},
-			{Name: "public.b", Columns: []catalog.Column{{Name: "id"}, {Name: "a_id", Nullable: true}}},
+	cat, err := schema.New(schema.Postgres,
+		[]schema.Table{
+			{Schema: "public", Name: "a", Columns: []schema.Column{{Name: "id"}, {Name: "b_id", Nullable: true}}},
+			{Schema: "public", Name: "b", Columns: []schema.Column{{Name: "id"}, {Name: "a_id", Nullable: true}}},
 		},
-		[]catalog.ForeignKey{
+		[]schema.ForeignKey{
 			{
-				Name:          "a_b_id_fkey",
-				ChildTable:    "public.a",
-				ChildColumns:  []string{"b_id"},
-				ParentTable:   "public.b",
+				Name:        "a_b_id_fkey",
+				ChildSchema: "public", ChildTable: "a",
+				ChildColumns: []string{"b_id"},
+				ParentSchema: "public", ParentTable: "b",
 				ParentColumns: []string{"id"},
 			},
 			{
-				Name:          "b_a_id_fkey",
-				ChildTable:    "public.b",
-				ChildColumns:  []string{"a_id"},
-				ParentTable:   "public.a",
+				Name:        "b_a_id_fkey",
+				ChildSchema: "public", ChildTable: "b",
+				ChildColumns: []string{"a_id"},
+				ParentSchema: "public", ParentTable: "a",
 				ParentColumns: []string{"id"},
 			},
 		},

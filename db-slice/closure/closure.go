@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"sort"
 
-	"matto.club/vetrina/db-slice/catalog"
 	"matto.club/vetrina/db-slice/slice"
+	"matto.club/vetrina/schema"
 )
 
 // Role says why a table is in the slice.
@@ -61,7 +61,7 @@ type Plan struct {
 // Every included table brings its parents, because a slice that drops a parent
 // is broken. Children are followed only from roots, up to the spec's depth, so
 // a parent does not drag in its own unrelated children.
-func Build(spec slice.Spec, cat *catalog.Catalog) (*Plan, error) {
+func Build(spec slice.Spec, cat *schema.Catalog) (*Plan, error) {
 	tables, err := resolve(spec, cat)
 	if err != nil {
 		return nil, err
@@ -78,7 +78,7 @@ func Build(spec slice.Spec, cat *catalog.Catalog) (*Plan, error) {
 }
 
 // resolve turns the spec into the included tables and the reason for each one.
-func resolve(spec slice.Spec, cat *catalog.Catalog) (map[string]Table, error) {
+func resolve(spec slice.Spec, cat *schema.Catalog) (map[string]Table, error) {
 	if err := spec.Validate(); err != nil {
 		return nil, err
 	}
@@ -123,7 +123,7 @@ func resolve(spec slice.Spec, cat *catalog.Catalog) (map[string]Table, error) {
 
 // rootNames resolves the roots to their canonical table names. Two spellings of
 // the same table are a duplicate, not two roots.
-func rootNames(roots []slice.Root, cat *catalog.Catalog) ([]string, error) {
+func rootNames(roots []slice.Root, cat *schema.Catalog) ([]string, error) {
 	names := make([]string, 0, len(roots))
 	seen := make(map[string]bool, len(roots))
 
@@ -132,12 +132,12 @@ func rootNames(roots []slice.Root, cat *catalog.Catalog) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		if seen[table.Name] {
-			return nil, fmt.Errorf("table %q is a root more than once", table.Name)
+		if seen[table.Key()] {
+			return nil, fmt.Errorf("table %q is a root more than once", table.Key())
 		}
 
-		seen[table.Name] = true
-		names = append(names, table.Name)
+		seen[table.Key()] = true
+		names = append(names, table.Key())
 	}
 
 	sort.Strings(names)
@@ -146,7 +146,7 @@ func rootNames(roots []slice.Root, cat *catalog.Catalog) ([]string, error) {
 }
 
 // tableNames resolves one of the table list flags to canonical names.
-func tableNames(values []string, kind string, cat *catalog.Catalog) (map[string]bool, error) {
+func tableNames(values []string, kind string, cat *schema.Catalog) (map[string]bool, error) {
 	set := make(map[string]bool, len(values))
 
 	for _, value := range values {
@@ -154,11 +154,11 @@ func tableNames(values []string, kind string, cat *catalog.Catalog) (map[string]
 		if err != nil {
 			return nil, err
 		}
-		if set[table.Name] {
-			return nil, fmt.Errorf("table %q is %s more than once", table.Name, kind)
+		if set[table.Key()] {
+			return nil, fmt.Errorf("table %q is %s more than once", table.Key(), kind)
 		}
 
-		set[table.Name] = true
+		set[table.Key()] = true
 	}
 
 	return set, nil
@@ -193,12 +193,12 @@ func checkConflicts(roots []string, reference, excluded map[string]bool) error {
 // checkReferenceParents requires the parents of a reference table to be
 // reference tables too. The reference table is copied whole, so a parent that
 // holds a subset could not satisfy its foreign keys.
-func checkReferenceParents(reference map[string]bool, cat *catalog.Catalog) error {
+func checkReferenceParents(reference map[string]bool, cat *schema.Catalog) error {
 	for _, name := range sortedKeys(reference) {
 		for _, fk := range cat.Parents(name) {
-			if !reference[fk.ParentTable] {
+			if !reference[fk.ParentKey()] {
 				return fmt.Errorf("reference table %q references %q; add %q as a reference table too",
-					name, fk.ParentTable, fk.ParentTable)
+					name, fk.ParentKey(), fk.ParentKey())
 			}
 		}
 	}
@@ -207,7 +207,7 @@ func checkReferenceParents(reference map[string]bool, cat *catalog.Catalog) erro
 }
 
 // followChildren walks foreign keys down from the roots, to the spec's depth.
-func followChildren(roots []string, spec slice.Spec, cat *catalog.Catalog,
+func followChildren(roots []string, spec slice.Spec, cat *schema.Catalog,
 	reference, excluded map[string]bool, tables map[string]Table,
 ) {
 	type pending struct {
@@ -229,7 +229,7 @@ func followChildren(roots []string, spec slice.Spec, cat *catalog.Catalog,
 		}
 
 		for _, fk := range cat.Children(current.name) {
-			child := fk.ChildTable
+			child := fk.ChildKey()
 			if excluded[child] || reference[child] {
 				continue
 			}
@@ -245,7 +245,7 @@ func followChildren(roots []string, spec slice.Spec, cat *catalog.Catalog,
 
 // followParents walks foreign keys up from every included table. A parent is
 // always required, so an excluded one is an error rather than a dangling row.
-func followParents(cat *catalog.Catalog, reference, excluded map[string]bool, tables map[string]Table) error {
+func followParents(cat *schema.Catalog, reference, excluded map[string]bool, tables map[string]Table) error {
 	queue := make([]string, 0, len(tables))
 	for name, table := range tables {
 		if table.Role != RoleReference {
@@ -259,7 +259,7 @@ func followParents(cat *catalog.Catalog, reference, excluded map[string]bool, ta
 		queue = queue[1:]
 
 		for _, fk := range cat.Parents(current) {
-			parent := fk.ParentTable
+			parent := fk.ParentKey()
 			if excluded[parent] {
 				return fmt.Errorf("table %q is needed as a parent of %q but is excluded", parent, current)
 			}
@@ -281,7 +281,7 @@ func followParents(cat *catalog.Catalog, reference, excluded map[string]bool, ta
 // loadOrder sorts the tables so parents come before children. A foreign key
 // cycle leaves tables that cannot be ordered; they are reported and appended
 // as a group so the loader knows to defer their constraints.
-func loadOrder(tables map[string]Table, cat *catalog.Catalog) ([]string, [][]string) {
+func loadOrder(tables map[string]Table, cat *schema.Catalog) ([]string, [][]string) {
 	names := sortedKeys(tables)
 	adjacent, inDegree := dependencies(names, tables, cat)
 	ordered := kahn(names, adjacent, inDegree)
@@ -297,7 +297,7 @@ func loadOrder(tables map[string]Table, cat *catalog.Catalog) ([]string, [][]str
 }
 
 // dependencies builds the parent to child edges between included tables.
-func dependencies(names []string, tables map[string]Table, cat *catalog.Catalog) (
+func dependencies(names []string, tables map[string]Table, cat *schema.Catalog) (
 	map[string]map[string]bool, map[string]int,
 ) {
 	adjacent := make(map[string]map[string]bool, len(names))
@@ -308,7 +308,7 @@ func dependencies(names []string, tables map[string]Table, cat *catalog.Catalog)
 
 	for _, name := range names {
 		for _, fk := range cat.Children(name) {
-			child := fk.ChildTable
+			child := fk.ChildKey()
 			if _, included := tables[child]; !included {
 				continue
 			}

@@ -13,9 +13,9 @@ import (
 	"github.com/lib/pq"
 
 	"matto.club/vetrina/db-slice/bundle"
-	"matto.club/vetrina/db-slice/catalog"
 	"matto.club/vetrina/db-slice/closure"
 	"matto.club/vetrina/db-slice/slice"
+	"matto.club/vetrina/schema"
 )
 
 // chunkRows is how many rows one read query returns. Export pages through a
@@ -56,7 +56,7 @@ type ExportOptions struct {
 }
 
 // Export reads the slice from Postgres and writes a bundle.
-func Export(ctx context.Context, db *sql.DB, cat *catalog.Catalog, opts ExportOptions) (*bundle.Manifest, error) {
+func Export(ctx context.Context, db *sql.DB, cat *schema.Catalog, opts ExportOptions) (*bundle.Manifest, error) {
 	ex, err := newExporter(ctx, db, cat, opts)
 	if err != nil {
 		return nil, err
@@ -104,7 +104,7 @@ type tablePlan struct {
 	name     string
 	role     closure.Role
 	depth    int
-	columns  []catalog.Column
+	columns  []schema.Column
 	kept     map[string]bool
 	data     []string
 	read     []string
@@ -130,7 +130,7 @@ type edge struct {
 
 type exporter struct {
 	conn   *sql.Conn
-	cat    *catalog.Catalog
+	cat    *schema.Catalog
 	spec   slice.Spec
 	opts   ExportOptions
 	writer *bundle.Writer
@@ -140,7 +140,7 @@ type exporter struct {
 	seed   int64
 }
 
-func newExporter(ctx context.Context, db *sql.DB, cat *catalog.Catalog, opts ExportOptions) (*exporter, error) {
+func newExporter(ctx context.Context, db *sql.DB, cat *schema.Catalog, opts ExportOptions) (*exporter, error) {
 	conn, err := db.Conn(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("hold a connection: %w", err)
@@ -173,11 +173,11 @@ func (ex *exporter) buildTables() error {
 		if err != nil {
 			return err
 		}
-		if entry.Partitioned {
+		if entry.Kind == schema.TablePartitioned {
 			return fmt.Errorf("table %q is partitioned; partitioned tables are not supported yet", table.Name)
 		}
 
-		kept, err := keptColumns(entry, ex.spec.Columns[table.Name])
+		kept, err := keptColumns(entry, ex.columnSet(table.Name))
 		if err != nil {
 			return err
 		}
@@ -226,12 +226,29 @@ func (ex *exporter) validateColumnTables() error {
 		if err != nil {
 			return err
 		}
-		if _, included := ex.byName[table.Name]; !included {
+		if _, included := ex.byName[table.Key()]; !included {
 			return fmt.Errorf("columns were given for %q, which is not in the slice", name)
 		}
 	}
 
 	return nil
+}
+
+// columnSet resolves a per-table column selection whether the spec named the
+// table by its qualified key or by its unqualified name.
+func (ex *exporter) columnSet(name string) slice.ColumnSet {
+	if set, ok := ex.spec.Columns[name]; ok {
+		return set
+	}
+
+	for key, set := range ex.spec.Columns {
+		table, err := ex.cat.Lookup(key)
+		if err == nil && table.Key() == name {
+			return set
+		}
+	}
+
+	return slice.ColumnSet{}
 }
 
 func (ex *exporter) validateTraversal() error {
@@ -247,11 +264,9 @@ func (ex *exporter) validateTraversal() error {
 	return nil
 }
 
-func (ex *exporter) systemTable(name string) (*catalog.Table, error) {
-	for _, table := range ex.cat.Tables() {
-		if table.Name == name {
-			return &table, nil
-		}
+func (ex *exporter) systemTable(name string) (*schema.Table, error) {
+	if table := ex.cat.Table(name); table != nil {
+		return table, nil
 	}
 
 	return nil, fmt.Errorf("table %q is not in the source", name)
@@ -261,7 +276,7 @@ func (ex *exporter) systemTable(name string) (*catalog.Table, error) {
 func (ex *exporter) buildEdges() error {
 	for _, plan := range ex.tables {
 		for _, fk := range ex.cat.Parents(plan.name) {
-			parent, ok := ex.byName[fk.ParentTable]
+			parent, ok := ex.byName[fk.ParentKey()]
 			if !ok || parent.role == closure.RoleReference || plan.role == closure.RoleReference {
 				continue
 			}
@@ -418,7 +433,7 @@ func (ex *exporter) keptReadColumns(plan *tablePlan) map[string]bool {
 		}
 
 		needed[column.Name] = true
-		if column.Generated == "" {
+		if column.Generation == schema.GenerationNone {
 			plan.data = append(plan.data, column.Name)
 		}
 	}
@@ -649,7 +664,7 @@ func (ex *exporter) rootPredicate(name string) string {
 			continue
 		}
 
-		if table, err := ex.cat.Lookup(root.Table); err == nil && table.Name == name {
+		if table, err := ex.cat.Lookup(root.Table); err == nil && table.Key() == name {
 			return root.Predicate
 		}
 	}
@@ -934,12 +949,15 @@ func (ex *exporter) manifestColumns(plan *tablePlan) []bundle.Column {
 			Name:      column.Name,
 			Type:      column.Type,
 			Nullable:  column.Nullable,
-			Identity:  column.Identity,
-			Serial:    column.Serial,
-			Generated: column.Generated,
+			Identity:  identityCode(column.Identity),
+			Serial:    column.Sequence != "",
+			Generated: generationCode(column.Generation),
 		}
 		if entry.Identity == "" && !entry.Serial {
 			entry.Default = column.Default
+			if column.Generation != schema.GenerationNone {
+				entry.Default = column.Generated
+			}
 		}
 
 		columns = append(columns, entry)
@@ -955,11 +973,14 @@ func (ex *exporter) manifestConstraints(plan *tablePlan) []bundle.Constraint {
 	constraints := make([]bundle.Constraint, 0, len(table.Constraints))
 
 	for _, constraint := range table.Constraints {
+		if constraint.Kind == schema.ConstraintExclude {
+			continue
+		}
 		if !allKept(plan.kept, constraint.Columns) {
 			continue
 		}
-		if constraint.Type == "f" {
-			parent, ok := ex.byName[constraint.ParentTable]
+		if constraint.Kind == schema.ConstraintForeign {
+			parent, ok := ex.byName[constraint.ParentKey()]
 			if !ok || !allKept(parent.kept, constraint.ParentColumns) {
 				continue
 			}
@@ -967,10 +988,10 @@ func (ex *exporter) manifestConstraints(plan *tablePlan) []bundle.Constraint {
 
 		constraints = append(constraints, bundle.Constraint{
 			Name:          constraint.Name,
-			Type:          constraint.Type,
+			Type:          constraintType(constraint.Kind),
 			Definition:    constraint.Definition,
 			Columns:       constraint.Columns,
-			ParentTable:   constraint.ParentTable,
+			ParentTable:   constraint.ParentKey(),
 			ParentColumns: constraint.ParentColumns,
 		})
 	}
@@ -978,14 +999,51 @@ func (ex *exporter) manifestConstraints(plan *tablePlan) []bundle.Constraint {
 	return constraints
 }
 
-func (ex *exporter) systemTableOrEmpty(name string) *catalog.Table {
-	for _, table := range ex.cat.Tables() {
-		if table.Name == name {
-			return &table
-		}
+func (ex *exporter) systemTableOrEmpty(name string) *schema.Table {
+	if table := ex.cat.Table(name); table != nil {
+		return table
 	}
 
-	return &catalog.Table{Name: name}
+	return &schema.Table{Name: name}
+}
+
+func identityCode(identity schema.Identity) string {
+	switch identity {
+	case schema.IdentityAlways:
+		return "a"
+	case schema.IdentityByDefault:
+		return "d"
+	default:
+		return ""
+	}
+}
+
+func generationCode(generation schema.Generation) string {
+	switch generation {
+	case schema.GenerationStored:
+		return "s"
+	case schema.GenerationVirtual:
+		return "v"
+	default:
+		return ""
+	}
+}
+
+func constraintType(kind schema.ConstraintKind) string {
+	switch kind {
+	case schema.ConstraintPrimary:
+		return "p"
+	case schema.ConstraintUnique:
+		return "u"
+	case schema.ConstraintCheck:
+		return "c"
+	case schema.ConstraintForeign:
+		return "f"
+	case schema.ConstraintExclude:
+		return "x"
+	default:
+		return string(kind)
+	}
 }
 
 func (ex *exporter) manifestSpec() bundle.Spec {
@@ -1012,7 +1070,7 @@ func (ex *exporter) manifestSpec() bundle.Spec {
 }
 
 // keptColumns applies a column selection to a table.
-func keptColumns(table *catalog.Table, set slice.ColumnSet) (map[string]bool, error) {
+func keptColumns(table *schema.Table, set slice.ColumnSet) (map[string]bool, error) {
 	kept := make(map[string]bool, len(table.Columns))
 
 	for _, column := range table.Columns {
@@ -1023,14 +1081,14 @@ func keptColumns(table *catalog.Table, set slice.ColumnSet) (map[string]bool, er
 		kept = make(map[string]bool, len(set.Include))
 		for _, name := range set.Include {
 			if !hasColumn(table, name) {
-				return nil, fmt.Errorf("table %q has no column %q", table.Name, name)
+				return nil, fmt.Errorf("table %q has no column %q", table.Key(), name)
 			}
 
 			kept[name] = true
 		}
 
 		if len(kept) == 0 {
-			return nil, fmt.Errorf("table %q has no columns left", table.Name)
+			return nil, fmt.Errorf("table %q has no columns left", table.Key())
 		}
 
 		return kept, nil
@@ -1038,7 +1096,7 @@ func keptColumns(table *catalog.Table, set slice.ColumnSet) (map[string]bool, er
 
 	for _, name := range set.Exclude {
 		if !hasColumn(table, name) {
-			return nil, fmt.Errorf("table %q has no column %q", table.Name, name)
+			return nil, fmt.Errorf("table %q has no column %q", table.Key(), name)
 		}
 
 		delete(kept, name)
@@ -1047,7 +1105,7 @@ func keptColumns(table *catalog.Table, set slice.ColumnSet) (map[string]bool, er
 	return kept, nil
 }
 
-func hasColumn(table *catalog.Table, name string) bool {
+func hasColumn(table *schema.Table, name string) bool {
 	for _, column := range table.Columns {
 		if column.Name == name {
 			return true
@@ -1067,7 +1125,7 @@ func allKept(kept map[string]bool, columns []string) bool {
 	return true
 }
 
-func findColumn(plan *tablePlan, name string) *catalog.Column {
+func findColumn(plan *tablePlan, name string) *schema.Column {
 	for i := range plan.columns {
 		if plan.columns[i].Name == name {
 			return &plan.columns[i]

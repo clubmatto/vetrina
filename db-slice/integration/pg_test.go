@@ -13,10 +13,10 @@ import (
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 	"github.com/testcontainers/testcontainers-go/wait"
 
-	"matto.club/vetrina/db-slice/catalog"
 	"matto.club/vetrina/db-slice/closure"
 	"matto.club/vetrina/db-slice/pg"
 	"matto.club/vetrina/db-slice/slice"
+	dbschema "matto.club/vetrina/schema"
 )
 
 // schema is a shop with a parent chain, two levels of children, a reference
@@ -82,8 +82,8 @@ func TestPostgresCatalogResolvesTheClosure(t *testing.T) {
 	cat, err := src.Catalog(ctx)
 	require.NoError(t, err)
 
-	assert.Len(t, cat.Tables(), 10)
-	assert.Equal(t, "public.orders", mustLookup(t, cat, "orders").Name)
+	assert.Len(t, cat.Tables, 10)
+	assert.Equal(t, "public.orders", mustLookup(t, cat, "orders").Key())
 
 	assert.Equal(t, []string{"id", "user_id", "total"}, columnNames(mustLookup(t, cat, "orders")))
 
@@ -184,7 +184,7 @@ func startPostgres(t *testing.T, ctx context.Context) string {
 	return dsn
 }
 
-func columnNames(table *catalog.Table) []string {
+func columnNames(table *dbschema.Table) []string {
 	names := make([]string, len(table.Columns))
 	for i, column := range table.Columns {
 		names[i] = column.Name
@@ -193,7 +193,7 @@ func columnNames(table *catalog.Table) []string {
 	return names
 }
 
-func columnType(table *catalog.Table, name string) string {
+func columnType(table *dbschema.Table, name string) string {
 	for _, column := range table.Columns {
 		if column.Name == name {
 			return column.Type
@@ -203,7 +203,7 @@ func columnType(table *catalog.Table, name string) string {
 	return ""
 }
 
-func columnNullable(table *catalog.Table, name string) bool {
+func columnNullable(table *dbschema.Table, name string) bool {
 	for _, column := range table.Columns {
 		if column.Name == name {
 			return column.Nullable
@@ -213,7 +213,7 @@ func columnNullable(table *catalog.Table, name string) bool {
 	return false
 }
 
-func mustLookup(t *testing.T, cat *catalog.Catalog, name string) *catalog.Table {
+func mustLookup(t *testing.T, cat *dbschema.Catalog, name string) *dbschema.Table {
 	t.Helper()
 
 	table, err := cat.Lookup(name)

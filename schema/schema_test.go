@@ -1,92 +1,109 @@
-package catalog_test
+package schema_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"matto.club/vetrina/db-slice/catalog"
+	"matto.club/vetrina/schema"
 )
 
-func table(name string, columns ...string) catalog.Table {
-	cols := make([]catalog.Column, len(columns))
+func table(name string, columns ...string) schema.Table {
+	cols := make([]schema.Column, len(columns))
 	for i, column := range columns {
-		cols[i] = catalog.Column{Name: column}
+		cols[i] = schema.Column{Name: column}
 	}
 
-	return catalog.Table{Name: name, Columns: cols}
+	schemaName, tableName := splitTable(name)
+
+	return schema.Table{Schema: schemaName, Name: tableName, Columns: cols}
 }
 
-func foreignKey(child string, childColumns []string, parent string, parentColumns []string) catalog.ForeignKey {
-	return catalog.ForeignKey{
-		ChildTable:    child,
+func foreignKey(child string, childColumns []string, parent string, parentColumns []string) schema.ForeignKey {
+	childSchema, childTable := splitTable(child)
+	parentSchema, parentTable := splitTable(parent)
+
+	return schema.ForeignKey{
+		ChildSchema:   childSchema,
+		ChildTable:    childTable,
 		ChildColumns:  childColumns,
-		ParentTable:   parent,
+		ParentSchema:  parentSchema,
+		ParentTable:   parentTable,
 		ParentColumns: parentColumns,
 	}
+}
+
+func splitTable(name string) (string, string) {
+	schemaName, tableName, ok := strings.Cut(name, ".")
+	if !ok {
+		return "", name
+	}
+
+	return schemaName, tableName
 }
 
 func TestNewRejectsMalformedSchemas(t *testing.T) {
 	tests := []struct {
 		name    string
-		tables  []catalog.Table
-		keys    []catalog.ForeignKey
+		tables  []schema.Table
+		keys    []schema.ForeignKey
 		wantErr string
 	}{
 		{
 			name:    "a table needs a name",
-			tables:  []catalog.Table{{}},
+			tables:  []schema.Table{{}},
 			wantErr: "table name is empty",
 		},
 		{
-			name:    "two tables cannot share a name",
-			tables:  []catalog.Table{table("users", "id"), table("users", "id")},
+			name:    "two tables cannot share a key",
+			tables:  []schema.Table{table("public.users", "id"), table("public.users", "id")},
 			wantErr: "listed more than once",
 		},
 		{
 			name:    "a foreign key needs a known child",
-			tables:  []catalog.Table{table("users", "id")},
-			keys:    []catalog.ForeignKey{foreignKey("orders", []string{"user_id"}, "users", []string{"id"})},
+			tables:  []schema.Table{table("users", "id")},
+			keys:    []schema.ForeignKey{foreignKey("orders", []string{"user_id"}, "users", []string{"id"})},
 			wantErr: "unknown child table",
 		},
 		{
 			name:    "a foreign key needs a known parent",
-			tables:  []catalog.Table{table("orders", "id", "user_id"), table("users", "id")},
-			keys:    []catalog.ForeignKey{foreignKey("orders", []string{"user_id"}, "teams", []string{"id"})},
+			tables:  []schema.Table{table("orders", "id", "user_id"), table("users", "id")},
+			keys:    []schema.ForeignKey{foreignKey("orders", []string{"user_id"}, "teams", []string{"id"})},
 			wantErr: "unknown parent table",
 		},
 		{
 			name:    "a foreign key needs columns",
-			tables:  []catalog.Table{table("orders", "id"), table("users", "id")},
-			keys:    []catalog.ForeignKey{foreignKey("orders", nil, "users", nil)},
+			tables:  []schema.Table{table("orders", "id"), table("users", "id")},
+			keys:    []schema.ForeignKey{foreignKey("orders", nil, "users", nil)},
 			wantErr: "has no columns",
 		},
 		{
 			name:   "both sides need the same number of columns",
-			tables: []catalog.Table{table("orders", "id", "user_id"), table("users", "id")},
-			keys: []catalog.ForeignKey{
+			tables: []schema.Table{table("orders", "id", "user_id"), table("users", "id")},
+			keys: []schema.ForeignKey{
 				foreignKey("orders", []string{"id", "user_id"}, "users", []string{"id"}),
 			},
 			wantErr: "child columns and",
 		},
 		{
 			name:    "the child columns must exist",
-			tables:  []catalog.Table{table("orders", "id"), table("users", "id")},
-			keys:    []catalog.ForeignKey{foreignKey("orders", []string{"user_id"}, "users", []string{"id"})},
+			tables:  []schema.Table{table("orders", "id"), table("users", "id")},
+			keys:    []schema.ForeignKey{foreignKey("orders", []string{"user_id"}, "users", []string{"id"})},
 			wantErr: `unknown column "user_id" on table "orders"`,
 		},
 		{
 			name:    "the parent columns must exist",
-			tables:  []catalog.Table{table("orders", "id", "user_id"), table("users", "id")},
-			keys:    []catalog.ForeignKey{foreignKey("orders", []string{"user_id"}, "users", []string{"email"})},
+			tables:  []schema.Table{table("orders", "id", "user_id"), table("users", "id")},
+			keys:    []schema.ForeignKey{foreignKey("orders", []string{"user_id"}, "users", []string{"email"})},
 			wantErr: `unknown column "email" on table "users"`,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := catalog.New(tt.tables, tt.keys)
+			_, err := schema.New(schema.Postgres, tt.tables, tt.keys)
 
 			require.Error(t, err)
 			assert.ErrorContains(t, err, tt.wantErr)
@@ -97,44 +114,44 @@ func TestNewRejectsMalformedSchemas(t *testing.T) {
 func TestLookup(t *testing.T) {
 	tests := []struct {
 		name    string
-		tables  []catalog.Table
+		tables  []schema.Table
 		lookup  string
 		want    string
 		wantErr string
 	}{
 		{
 			name:   "an exact name wins",
-			tables: []catalog.Table{table("users", "id")},
+			tables: []schema.Table{table("users", "id")},
 			lookup: "users",
 			want:   "users",
 		},
 		{
 			name:   "an unqualified name reaches the only schema with it",
-			tables: []catalog.Table{table("public.users", "id")},
+			tables: []schema.Table{table("public.users", "id")},
 			lookup: "users",
 			want:   "public.users",
 		},
 		{
 			name:   "a qualified name is matched exactly",
-			tables: []catalog.Table{table("public.users", "id")},
+			tables: []schema.Table{table("public.users", "id")},
 			lookup: "public.users",
 			want:   "public.users",
 		},
 		{
 			name:    "an unknown table is an error",
-			tables:  []catalog.Table{table("users", "id")},
+			tables:  []schema.Table{table("users", "id")},
 			lookup:  "orders",
 			wantErr: "not in the source",
 		},
 		{
 			name:    "a qualified name does not fall back to the base name",
-			tables:  []catalog.Table{table("public.users", "id")},
+			tables:  []schema.Table{table("public.users", "id")},
 			lookup:  "other.users",
 			wantErr: "not in the source",
 		},
 		{
 			name:    "an unqualified name is ambiguous across schemas",
-			tables:  []catalog.Table{table("public.users", "id"), table("other.users", "id")},
+			tables:  []schema.Table{table("public.users", "id"), table("other.users", "id")},
 			lookup:  "users",
 			wantErr: "is ambiguous",
 		},
@@ -142,7 +159,7 @@ func TestLookup(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			c, err := catalog.New(tt.tables, nil)
+			c, err := schema.New(schema.Postgres, tt.tables, nil)
 			require.NoError(t, err)
 
 			found, err := c.Lookup(tt.lookup)
@@ -154,13 +171,13 @@ func TestLookup(t *testing.T) {
 			}
 
 			require.NoError(t, err)
-			assert.Equal(t, tt.want, found.Name)
+			assert.Equal(t, tt.want, found.Key())
 		})
 	}
 }
 
 func TestTablesAreSorted(t *testing.T) {
-	c, err := catalog.New([]catalog.Table{
+	c, err := schema.New(schema.Postgres, []schema.Table{
 		table("users", "id"),
 		table("orders", "id"),
 		table("order_items", "id"),
@@ -168,18 +185,18 @@ func TestTablesAreSorted(t *testing.T) {
 	require.NoError(t, err)
 
 	names := make([]string, 0, 3)
-	for _, table := range c.Tables() {
-		names = append(names, table.Name)
+	for _, table := range c.Tables {
+		names = append(names, table.Key())
 	}
 
 	assert.Equal(t, []string{"order_items", "orders", "users"}, names)
 }
 
 func TestParentsAndChildrenAreOrdered(t *testing.T) {
-	c, err := catalog.New([]catalog.Table{
+	c, err := schema.New(schema.Postgres, []schema.Table{
 		table("orders", "id", "user_id", "approver_id"),
 		table("users", "id"),
-	}, []catalog.ForeignKey{
+	}, []schema.ForeignKey{
 		foreignKey("orders", []string{"user_id"}, "users", []string{"id"}),
 		foreignKey("orders", []string{"approver_id"}, "users", []string{"id"}),
 	})
@@ -193,4 +210,13 @@ func TestParentsAndChildrenAreOrdered(t *testing.T) {
 	children := c.Children("users")
 	require.Len(t, children, 2)
 	assert.Equal(t, []string{"approver_id"}, children[0].ChildColumns)
+}
+
+func TestPrimaryKeyFallsBackToSortingKey(t *testing.T) {
+	c, err := schema.New(schema.ClickHouse, []schema.Table{
+		{Schema: "default", Name: "events", SortingKey: []string{"tenant_id", "id"}},
+	}, nil)
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{"tenant_id", "id"}, c.PrimaryKey("default.events"))
 }

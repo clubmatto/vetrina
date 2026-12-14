@@ -1,4 +1,4 @@
-version: 2
+version: "2"
 
 run:
   timeout: 5m
@@ -15,12 +15,14 @@ linters:
     - depguard
     - wsl
     - testpackage
-
-linters-settings:
-  wsl_v5:
-    allow-first-in-block: true
-    allow-whole-block: false
-    branch-max-lines: 2
-  govet:
-    checks:
-      - all
+  settings:
+    wsl_v5:
+      allow-first-in-block: true
+      allow-whole-block: false
+      branch-max-lines: 2
+    govet:
+      enable-all: true
+    # The schema module lives beside this one in the monorepo and is consumed
+    # by path until it has a published tag.
+    gomoddirectives:
+      replace-local: true

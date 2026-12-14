@@ -13,11 +13,11 @@ import (
 	flag "github.com/spf13/pflag"
 
 	"matto.club/vetrina/db-slice/bundle"
-	"matto.club/vetrina/db-slice/catalog"
 	"matto.club/vetrina/db-slice/closure"
 	"matto.club/vetrina/db-slice/output"
 	"matto.club/vetrina/db-slice/pg"
 	"matto.club/vetrina/db-slice/slice"
+	"matto.club/vetrina/schema"
 )
 
 // Exit codes. A refusal is distinct from a failure, so a script can tell "the
@@ -34,7 +34,7 @@ const (
 
 // source is the database a slice is read from.
 type source interface {
-	Catalog(ctx context.Context) (*catalog.Catalog, error)
+	Catalog(ctx context.Context) (*schema.Catalog, error)
 	DB() *sql.DB
 	Close() error
 }
@@ -168,7 +168,7 @@ func (r *runner) export(args []string) int {
 }
 
 // writeSlice runs a non-dry export and reports what it wrote.
-func (r *runner) writeSlice(ctx context.Context, db *sql.DB, cat *catalog.Catalog,
+func (r *runner) writeSlice(ctx context.Context, db *sql.DB, cat *schema.Catalog,
 	spec slice.Spec, plan *closure.Plan, dir string,
 ) int {
 	seed := int64(0)
