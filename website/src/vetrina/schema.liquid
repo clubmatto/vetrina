@@ -1,0 +1,21 @@
+---
+layout: page.liquid
+title: Schema
+permalink: /vetrina/schema/
+go_import: true
+display_title: Schema
+description: Read PostgreSQL, MySQL, ClickHouse, and SQLite schemas through one neutral Go model.
+---
+<p class="page-intro">
+  A read-only Go model of a database schema, with readers for PostgreSQL, MySQL, ClickHouse, and SQLite. The model
+  carries catalog facts. Products keep generation policy, cross-engine mapping, comparison, and slice closure.
+</p>
+
+<pre><code>catalog, err := postgres.Load(ctx, db)
+table, err := postgres.LoadTable(ctx, db, "", "orders")</code></pre>
+
+<p>
+  The caller owns the driver and the connection. The readers do not import a driver.
+</p>
+
+<a href="https://github.com/clubmatto/vetrina/blob/main/schema/README.md" class="ds-btn-outline">Read the docs</a>
