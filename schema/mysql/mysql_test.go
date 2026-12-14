@@ -40,3 +40,65 @@ func TestRenderConstraint(t *testing.T) {
 			OnUpdate:      "NO ACTION",
 		}))
 }
+
+func TestRenderDefault(t *testing.T) {
+	tests := []struct {
+		name       string
+		columnType string
+		value      string
+		extra      string
+		want       string
+	}{
+		{
+			name:       "string literal",
+			columnType: "varchar(20)",
+			value:      "abc",
+			want:       "'abc'",
+		},
+		{
+			name:       "literal with quote and backslash",
+			columnType: "varchar(20)",
+			value:      `it's a \ path`,
+			want:       `'it''s a \\ path'`,
+		},
+		{
+			name:       "numeric literal",
+			columnType: "int",
+			value:      "7",
+			want:       "'7'",
+		},
+		{
+			name:       "generated expression",
+			columnType: "varchar(36)",
+			value:      "uuid()",
+			extra:      "DEFAULT_GENERATED",
+			want:       "(uuid())",
+		},
+		{
+			name:       "current timestamp is not parenthesized",
+			columnType: "datetime",
+			value:      "CURRENT_TIMESTAMP",
+			extra:      "DEFAULT_GENERATED",
+			want:       "CURRENT_TIMESTAMP",
+		},
+		{
+			name:       "current timestamp on an older server",
+			columnType: "timestamp",
+			value:      "CURRENT_TIMESTAMP",
+			want:       "CURRENT_TIMESTAMP",
+		},
+		{
+			name:       "bit literal",
+			columnType: "bit(1)",
+			value:      "b'0'",
+			want:       "b'0'",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			assert.Equal(t, test.want,
+				renderDefault(test.columnType, test.value, test.extra))
+		})
+	}
+}

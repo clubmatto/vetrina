@@ -329,6 +329,8 @@ func readTables(rows rowIter) ([]schema.Table, error) {
 		if mode != schema.GenerationNone {
 			columnDefault = ""
 			generated = generationExpression
+		} else if defaultValue.Valid {
+			columnDefault = renderDefault(columnType, columnDefault, extra)
 		}
 
 		tables[last].Columns = append(tables[last].Columns, schema.Column{
@@ -352,6 +354,53 @@ func readTables(rows rowIter) ([]schema.Table, error) {
 	}
 
 	return tables, nil
+}
+
+// renderDefault turns information_schema's COLUMN_DEFAULT into a SQL
+// expression a same-engine CREATE TABLE can replay. A literal is quoted; an
+// expression keeps its spelling and is parenthesized where MySQL requires it.
+//
+//nolint:cyclop // The branches are the MySQL default-value cases.
+func renderDefault(columnType, value, extra string) string {
+	trimmed := strings.TrimSpace(value)
+	if strings.Contains(strings.ToUpper(extra), "DEFAULT_GENERATED") {
+		return renderDefaultExpression(trimmed)
+	}
+
+	base := strings.ToLower(strings.TrimSpace(columnType))
+	if at := strings.IndexAny(base, "( "); at >= 0 {
+		base = strings.TrimSpace(base[:at])
+	}
+
+	upper := strings.ToUpper(trimmed)
+	if (base == "timestamp" || base == "datetime") &&
+		(strings.HasPrefix(upper, "CURRENT_TIMESTAMP") || strings.HasPrefix(upper, "NOW(")) {
+		return trimmed
+	}
+	if base == "bit" && (strings.HasPrefix(trimmed, "b'") ||
+		strings.HasPrefix(trimmed, "0x") || strings.HasPrefix(trimmed, "0b")) {
+		return trimmed
+	}
+
+	escaped := strings.ReplaceAll(value, `\`, `\\`)
+	escaped = strings.ReplaceAll(escaped, `'`, `''`)
+
+	return "'" + escaped + "'"
+}
+
+func renderDefaultExpression(value string) string {
+	upper := strings.ToUpper(value)
+	if strings.HasPrefix(upper, "CURRENT_TIMESTAMP") ||
+		strings.HasPrefix(upper, "CURRENT_DATE") ||
+		strings.HasPrefix(upper, "CURRENT_TIME") ||
+		strings.HasPrefix(upper, "NOW(") {
+		return value
+	}
+	if strings.HasPrefix(value, "(") && strings.HasSuffix(value, ")") {
+		return value
+	}
+
+	return "(" + value + ")"
 }
 
 func intValue(value sql.NullInt64) int {
