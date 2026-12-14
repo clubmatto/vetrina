@@ -2,23 +2,23 @@ class DbSlice < Formula
   desc "Cut a filtered, referentially consistent slice out of a database"
   homepage "https://matto.club/vetrina/db-slice"
   license "MIT"
-  version "0.1.0"
+  version "0.2.0"
 
   if OS.mac?
     if Hardware::CPU.intel?
-      url "https://github.com/clubmatto/vetrina/releases/download/db-slice/v0.1.0/db-slice_0.1.0_darwin_amd64.tar.gz"
-      sha256 "90688abb65df83c597be0b567c5313264575c8e39ef16c15e071c083d2b836e9"
+      url "https://github.com/clubmatto/vetrina/releases/download/db-slice/v0.2.0/db-slice_0.2.0_darwin_amd64.tar.gz"
+      sha256 "ab66cfcf5259658fcddf9168767ea925d0fd17685c1c1d49ffcb1d928f2c9376"
     elsif Hardware::CPU.arm?
-      url "https://github.com/clubmatto/vetrina/releases/download/db-slice/v0.1.0/db-slice_0.1.0_darwin_arm64.tar.gz"
-      sha256 "d8f31e51d21523f394e665bbf057e93e9eef3a94cdc39d0f90a1cbc933b73753"
+      url "https://github.com/clubmatto/vetrina/releases/download/db-slice/v0.2.0/db-slice_0.2.0_darwin_arm64.tar.gz"
+      sha256 "9921cb80a875b341ea5cf7800d27c9fae63dded6afe9c0380db3496579afb0aa"
     end
   elsif OS.linux?
     if Hardware::CPU.intel?
-      url "https://github.com/clubmatto/vetrina/releases/download/db-slice/v0.1.0/db-slice_0.1.0_linux_amd64.tar.gz"
-      sha256 "5f3e6d7029d33daddd168a3d55f5db23e06ada062efaec00f0bbf4848caaf199"
+      url "https://github.com/clubmatto/vetrina/releases/download/db-slice/v0.2.0/db-slice_0.2.0_linux_amd64.tar.gz"
+      sha256 "f3cf3bcc66f82a659b3d254055d7d4ebbf909e8d65007c9e2e5e343bc012fbb8"
     elsif Hardware::CPU.arm?
-      url "https://github.com/clubmatto/vetrina/releases/download/db-slice/v0.1.0/db-slice_0.1.0_linux_arm64.tar.gz"
-      sha256 "6d80dd22c19c2804a7c9b387bc11d3a6a82bf0ad81cbd026138b099beacac348"
+      url "https://github.com/clubmatto/vetrina/releases/download/db-slice/v0.2.0/db-slice_0.2.0_linux_arm64.tar.gz"
+      sha256 "a9f11cf108a687e175e440f874eea719840293d9f74ef489e5fbbff1ff80e0eb"
     end
   end
 
