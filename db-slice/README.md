@@ -168,7 +168,7 @@ machine, and what the numbers do not say are in
 ## Status
 
 Free db-slice moves PostgreSQL, MySQL, and ClickHouse to themselves end to end.
-Cross-engine movement is not available yet; the Pro layer is planned to add it.
+Cross-engine movement is available in DB Slice Pro.
 
 ## Development
 
