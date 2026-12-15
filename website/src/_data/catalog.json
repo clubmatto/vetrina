@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T07:53:06.727Z",
+  "generated_at": "2026-12-15T11:26:09.468Z",
   "products": {
     "bookmarks": {
       "slug": "bookmarks",
@@ -17,7 +17,7 @@
           "usd": null
         }
       },
-      "account_url": "https://account.matto.club/products?product=bookmarks"
+      "account_url": "https://account.matto.club/checkout/bookmarks"
     },
     "db-diff": {
       "slug": "db-diff",
@@ -35,7 +35,7 @@
           "usd": 600
         }
       },
-      "account_url": "https://account.matto.club/products?product=db-diff"
+      "account_url": "https://account.matto.club/checkout/db-diff"
     },
     "db-slice": {
       "slug": "db-slice",
@@ -53,7 +53,7 @@
           "usd": 600
         }
       },
-      "account_url": "https://account.matto.club/products?product=db-slice"
+      "account_url": "https://account.matto.club/checkout/db-slice"
     },
     "fakedata": {
       "slug": "fakedata",
@@ -71,7 +71,7 @@
           "usd": 600
         }
       },
-      "account_url": "https://account.matto.club/products?product=fakedata"
+      "account_url": "https://account.matto.club/checkout/fakedata"
     },
     "guido": {
       "slug": "guido",
@@ -89,7 +89,7 @@
           "usd": null
         }
       },
-      "account_url": "https://account.matto.club/products?product=guido"
+      "account_url": "https://account.matto.club/checkout/guido"
     },
     "kube-shield": {
       "slug": "kube-shield",
@@ -107,7 +107,7 @@
           "usd": null
         }
       },
-      "account_url": "https://account.matto.club/products?product=kube-shield"
+      "account_url": "https://account.matto.club/checkout/kube-shield"
     }
   }
 }

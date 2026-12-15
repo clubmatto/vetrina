@@ -88,7 +88,7 @@ function snapshotProduct(product: HubProduct): SiteProduct {
         usd: sellablePrice(product, "yearly", "USD"),
       },
     },
-    account_url: `${accountURL}/products?product=${encodeURIComponent(product.slug)}`,
+    account_url: `${accountURL}/checkout/${encodeURIComponent(product.slug)}`,
   };
 }
 
