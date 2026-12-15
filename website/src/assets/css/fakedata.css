@@ -353,6 +353,14 @@
   width: 100%;
 }
 
+.fakedata-pricing-trial {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--ds-text-xs);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
 @media (max-width: 640px) {
   .fakedata-pricing-grid {
     grid-template-columns: 1fr;

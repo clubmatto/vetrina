@@ -43,6 +43,10 @@
   padding: 0 0 var(--ds-space-6);
 }
 
+.ds-section-title[id] {
+  scroll-margin-top: calc(var(--nav-height) + var(--ds-space-4));
+}
+
 .ds-section-title::after {
   content: "";
   position: absolute;

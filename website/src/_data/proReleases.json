@@ -7,18 +7,22 @@
     "archives": [
       {
         "label": "macOS · Apple silicon",
+        "key": "darwin-arm64",
         "url": "https://releases.matto.club/fakedata/v0.3.0/fakedata-pro_v0.3.0_darwin_arm64.tar.gz"
       },
       {
         "label": "macOS · Intel",
+        "key": "darwin-amd64",
         "url": "https://releases.matto.club/fakedata/v0.3.0/fakedata-pro_v0.3.0_darwin_amd64.tar.gz"
       },
       {
         "label": "Linux · x86-64",
+        "key": "linux-amd64",
         "url": "https://releases.matto.club/fakedata/v0.3.0/fakedata-pro_v0.3.0_linux_amd64.tar.gz"
       },
       {
         "label": "Linux · ARM64",
+        "key": "linux-arm64",
         "url": "https://releases.matto.club/fakedata/v0.3.0/fakedata-pro_v0.3.0_linux_arm64.tar.gz"
       }
     ]
@@ -31,18 +35,22 @@
     "archives": [
       {
         "label": "macOS · Apple silicon",
+        "key": "darwin-arm64",
         "url": "https://releases.matto.club/db-diff/v0.2.0/db-diff-pro_v0.2.0_darwin_arm64.tar.gz"
       },
       {
         "label": "macOS · Intel",
+        "key": "darwin-amd64",
         "url": "https://releases.matto.club/db-diff/v0.2.0/db-diff-pro_v0.2.0_darwin_amd64.tar.gz"
       },
       {
         "label": "Linux · x86-64",
+        "key": "linux-amd64",
         "url": "https://releases.matto.club/db-diff/v0.2.0/db-diff-pro_v0.2.0_linux_amd64.tar.gz"
       },
       {
         "label": "Linux · ARM64",
+        "key": "linux-arm64",
         "url": "https://releases.matto.club/db-diff/v0.2.0/db-diff-pro_v0.2.0_linux_arm64.tar.gz"
       }
     ]
@@ -55,18 +63,22 @@
     "archives": [
       {
         "label": "macOS · Apple silicon",
+        "key": "darwin-arm64",
         "url": "https://releases.matto.club/db-slice/v0.2.0/db-slice-pro_v0.2.0_darwin_arm64.tar.gz"
       },
       {
         "label": "macOS · Intel",
+        "key": "darwin-amd64",
         "url": "https://releases.matto.club/db-slice/v0.2.0/db-slice-pro_v0.2.0_darwin_amd64.tar.gz"
       },
       {
         "label": "Linux · x86-64",
+        "key": "linux-amd64",
         "url": "https://releases.matto.club/db-slice/v0.2.0/db-slice-pro_v0.2.0_linux_amd64.tar.gz"
       },
       {
         "label": "Linux · ARM64",
+        "key": "linux-arm64",
         "url": "https://releases.matto.club/db-slice/v0.2.0/db-slice-pro_v0.2.0_linux_arm64.tar.gz"
       }
     ]

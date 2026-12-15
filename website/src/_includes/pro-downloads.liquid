@@ -1,21 +1,51 @@
 {%- assign release = proReleases[release_slug] -%}
 {%- if release -%}
   <h2 class="ds-section-title" id="pro-download">Download Pro</h2>
-  <div class="ds-callout">
-    <div class="ds-limits">
-      <p class="ds-intro-text">
+  <div class="ds-download">
+    <div class="ds-download-head">
+      <p class="ds-download-lede">
         <strong>Version {{ release.version }}.</strong> The Pro build is the same command with the paid capability
         unlocked. It needs a license; the free CLI does not.
       </p>
-      <p class="ds-intro-text">
+      <a class="ds-download-checksums" href="{{ release.checksums }}">Checksums</a>
+    </div>
+    <div class="ds-tabs ds-download-tabs" data-download-tabs>
+      <div class="ds-tab-nav" role="tablist" aria-label="Download platform">
         {%- for archive in release.archives -%}
-          <a href="{{ archive.url }}">{{ archive.label }}</a>
-          {%- unless forloop.last %} · {% endunless -%}
+          <button
+            type="button"
+            role="tab"
+            id="pro-download-{{ release_slug }}-{{ archive.key }}-tab"
+            aria-controls="pro-download-{{ release_slug }}-{{ archive.key }}-panel"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            class="{% if forloop.first %}active{% endif %}"
+            data-download-tab="{{ archive.key }}"
+          >
+            {{ archive.label }}
+          </button>
         {%- endfor -%}
-      </p>
-      <p class="ds-intro-text">
-        <a href="{{ release.checksums }}">Checksums</a>. After installing, activate the machine with
-        <code>{{ release.activate }}</code>. Set <code>{{ release.env }}</code> in CI instead.
+      </div>
+      {%- for archive in release.archives -%}
+        <div
+          class="ds-tab-body ds-download-panel"
+          id="pro-download-{{ release_slug }}-{{ archive.key }}-panel"
+          role="tabpanel"
+          aria-labelledby="pro-download-{{ release_slug }}-{{ archive.key }}-tab"
+          data-download-panel="{{ archive.key }}"
+          {% unless forloop.first %}
+            hidden
+          {% endunless %}
+        >
+          <a class="ds-btn ds-btn--primary" href="{{ archive.url }}">Download for {{ archive.label }}</a>
+        </div>
+      {%- endfor -%}
+    </div>
+    <div class="ds-download-activate">
+      <p>After installing, activate this machine:</p>
+      <div class="ds-terminal__command"><span class="ds-terminal__prompt">$</span> {{ release.activate | escape }}</div>
+      <p>
+        In CI, set <code>{{ release.env }}</code>.
       </p>
     </div>
   </div>

@@ -1,4 +1,5 @@
 import "./browser";
+import { initDownloadTabs } from "./downloads";
 import "./toc";
 
 declare const API_BASE_URL: string;
@@ -229,3 +230,5 @@ if (scrollDivider && whoWeAre && scrollArrow) {
 
   updateArrowDirection();
 }
+
+initDownloadTabs();

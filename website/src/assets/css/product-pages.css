@@ -388,3 +388,99 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Pro downloads: one card, one tab per platform, one asset per tab. The
+   visitor's OS/architecture chooses the first tab in JavaScript. */
+.ds-download {
+  margin: var(--ds-space-8) 0;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  overflow: hidden;
+}
+
+.ds-download-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ds-space-6);
+  padding: var(--ds-space-5) var(--ds-space-6);
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.ds-download-lede {
+  max-width: 70ch;
+  margin: 0;
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-sm);
+  line-height: 1.6;
+  color: var(--ds-text-secondary);
+}
+
+.ds-download-lede strong {
+  color: var(--ds-text);
+}
+
+.ds-download-checksums {
+  flex-shrink: 0;
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-sm);
+  color: var(--ds-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ds-download-checksums:hover {
+  color: var(--ds-text);
+}
+
+.ds-download-tabs {
+  margin: 0;
+  padding: var(--ds-space-3) var(--ds-space-6) var(--ds-space-5);
+}
+
+.ds-download-tabs .ds-tab-nav {
+  margin-bottom: var(--ds-space-4);
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.ds-download-tabs .ds-tab-nav button {
+  padding-inline: var(--ds-space-3);
+}
+
+.ds-download-tabs .ds-download-panel .ds-btn {
+  width: 100%;
+}
+
+.ds-download-activate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-5) var(--ds-space-6);
+  border-top: 1px solid var(--ds-border);
+}
+
+.ds-download-activate p {
+  margin: 0;
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-sm);
+  line-height: 1.6;
+  color: var(--ds-text-secondary);
+}
+
+.ds-download-activate .ds-terminal__command {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .ds-download-head {
+    flex-direction: column;
+    gap: var(--ds-space-3);
+  }
+
+  .ds-download-head,
+  .ds-download-tabs,
+  .ds-download-activate {
+    padding-inline: var(--ds-space-4);
+  }
+}
