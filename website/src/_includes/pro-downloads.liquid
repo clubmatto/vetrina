@@ -7,7 +7,6 @@
         <strong>Version {{ release.version }}.</strong> The Pro build is the same command with the paid capability
         unlocked. It needs a license; the free CLI does not.
       </p>
-      <a class="ds-download-checksums" href="{{ release.checksums }}">Checksums</a>
     </div>
     <div class="ds-tabs ds-download-tabs" data-download-tabs>
       <div class="ds-tab-nav" role="tablist" aria-label="Download platform">
@@ -37,7 +36,10 @@
             hidden
           {% endunless %}
         >
-          <a class="ds-btn ds-btn--primary" href="{{ archive.url }}">Download for {{ archive.label }}</a>
+          <a class="ds-btn ds-btn--primary" href="{{ archive.url }}" aria-label="Download for {{ archive.label }}"
+            >Download</a
+          >
+          <a class="ds-download-checksums" href="{{ release.checksums }}">Checksums</a>
         </div>
       {%- endfor -%}
     </div>

@@ -400,10 +400,6 @@
 }
 
 .ds-download-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--ds-space-6);
   padding: var(--ds-space-5) var(--ds-space-6);
   border-bottom: 1px solid var(--ds-border);
 }
@@ -422,16 +418,21 @@
 }
 
 .ds-download-checksums {
-  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--ds-space-3) var(--ds-space-5);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-sm);
-  color: var(--ds-text-secondary);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+  font-weight: 600;
+  color: var(--ds-text);
+  text-decoration: none;
 }
 
 .ds-download-checksums:hover {
-  color: var(--ds-text);
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-text-secondary);
 }
 
 .ds-download-tabs {
@@ -448,8 +449,20 @@
   padding-inline: var(--ds-space-3);
 }
 
+.ds-download-tabs .ds-download-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+
+.ds-download-tabs .ds-download-panel[hidden] {
+  display: none;
+}
+
 .ds-download-tabs .ds-download-panel .ds-btn {
-  width: 100%;
+  padding: var(--ds-space-3) var(--ds-space-6);
+  font-size: var(--ds-text-base);
 }
 
 .ds-download-activate {
@@ -473,11 +486,6 @@
 }
 
 @media (max-width: 640px) {
-  .ds-download-head {
-    flex-direction: column;
-    gap: var(--ds-space-3);
-  }
-
   .ds-download-head,
   .ds-download-tabs,
   .ds-download-activate {
