@@ -252,6 +252,14 @@
   color: var(--ds-text-secondary);
 }
 
+.ds-algo-step-text code {
+  white-space: nowrap;
+}
+
+.ds-algo-terminal {
+  margin-top: var(--ds-space-6);
+}
+
 .ds-algo-code {
   margin-top: var(--ds-space-6);
   padding: var(--ds-space-4) var(--ds-space-5);

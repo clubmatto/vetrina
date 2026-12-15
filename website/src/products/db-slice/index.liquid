@@ -152,41 +152,48 @@ image_height: 650
 <h2 class="ds-section-title">How it works</h2>
 
 <div class="ds-algo-notes">
-  <p class="ds-algo-lede">
-    The invocation is the recipe. There is no config file, no YAML, and no SQL script to keep in sync with the schema.
-  </p>
+  <p class="ds-algo-lede">The command is the plan. No config file, no SQL script.</p>
 
   <ol class="ds-algo-steps">
     <li class="ds-algo-step">
       <span class="ds-algo-step-number">01</span>
       <h3 class="ds-algo-step-title">Resolve the plan</h3>
       <p class="ds-algo-step-text">
-        DB Slice reads the catalog, follows foreign keys up to every parent and down <code>--children</code> levels, and
-        orders the tables so parents load first. <code>--dry-run</code> prints the plan without reading a row.
+        Follow foreign keys up to every parent and down <code>--children</code> levels, then order the tables so parents
+        load first. <code>--dry-run</code> stops here.
       </p>
     </li>
     <li class="ds-algo-step">
       <span class="ds-algo-step-number">02</span>
       <h3 class="ds-algo-step-title">Read in pages</h3>
       <p class="ds-algo-step-text">
-        Each table is read in a repeatable read transaction, paged by primary key, or by <code>ctid</code> when the
-        table has none. Rows stream to disk as they are read, so a million rows cost memory equal to one page.
+        Read each table in its own repeatable-read transaction, one primary-key page at a time. Rows stream to disk, so
+        a million rows cost one page of memory.
       </p>
     </li>
     <li class="ds-algo-step">
       <span class="ds-algo-step-number">03</span>
       <h3 class="ds-algo-step-title">Load in dependency order</h3>
       <p class="ds-algo-step-text">
-        The target schemas, tables, constraints, and sequence values are created around the rows. The target must not
-        already hold any of the slice's tables, so a load can never merge into data that is already there. PostgreSQL
-        loads atomically; MySQL and ClickHouse have weaker failure guarantees.
+        Create schemas, tables, constraints, and sequences around the rows. The target must not already hold those
+        tables. PostgreSQL loads atomically; MySQL and ClickHouse have weaker guarantees.
       </p>
     </li>
   </ol>
 
-  <div class="ds-algo-code">
-    <span class="ds-algo-code-label">A plan, before a row is read</span>
-    <pre><code>roots:
+  <div class="ds-terminal ds-algo-terminal">
+    <div class="ds-terminal__header">
+      <span class="ds-terminal__dot ds-terminal__dot--red"></span>
+      <span class="ds-terminal__dot ds-terminal__dot--yellow"></span>
+      <span class="ds-terminal__dot ds-terminal__dot--green"></span>
+      <span class="ds-terminal__title">dry run</span>
+    </div>
+    <div class="ds-terminal__body">
+      <div class="ds-terminal__line">
+        <span class="ds-terminal__prompt">$</span> db-slice export --source="$PROD" --table 'tenants:id = 1' --children
+        2 --dry-run
+      </div>
+      <pre class="ds-terminal__pre">roots:
   tenants (id = 1)
 parents: yes
 children: 2
@@ -197,14 +204,14 @@ excluded: (none)
 tables (in load order):
   public.tenants   root
   public.accounts  child depth 1
-  public.events    child depth 2</code></pre>
+  public.events    child depth 2</pre>
+    </div>
   </div>
 
   <div class="ds-algo-foot">
     <p class="ds-algo-note">
-      Against a local Postgres 17 container, one million rows left the source in 5.69 seconds as a 27.2 MiB bundle, and
-      the load took 20.41 seconds with the constraints. The benchmark script and the full numbers live in the
-      <a href="https://github.com/clubmatto/vetrina/blob/main/db-slice/bench/README.md">repository</a>.
+      One million rows: 5.69s to export, 20.41s to load with constraints.
+      <a href="https://github.com/clubmatto/vetrina/blob/main/db-slice/bench/README.md">Benchmark</a>.
     </p>
     <a
       href="https://github.com/clubmatto/vetrina/blob/main/db-slice/README.md"
