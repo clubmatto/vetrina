@@ -3,7 +3,7 @@ layout: page.liquid
 title: DB Slice
 permalink: /vetrina/db-slice/
 go_import: true
-description: Cut a filtered, referentially consistent slice out of PostgreSQL and load it into another database.
+description: Cut a filtered, referentially consistent slice out of PostgreSQL, MySQL or ClickHouse and load it into another database.
 image: /assets/vhs/db-slice/basic-light.png
 image_width: 1300
 image_height: 650
@@ -77,7 +77,7 @@ image_height: 650
       <div class="ds-terminal__command">
         <span class="ds-terminal__prompt">$</span> db-slice load --target="$LOCAL" --from ./slice
       </div>
-      <p class="ds-install-note">The bundle is a directory: a manifest and one NDJSON file per table.</p>
+      <p class="ds-install-note">The bundle is a directory: a manifest and one Parquet file per table.</p>
     </div>
     <a href="https://github.com/clubmatto/vetrina/blob/main/db-slice/README.md" class="ds-btn-outline">Read the docs</a>
   </div>
@@ -121,8 +121,8 @@ image_height: 650
     <pre><code>slice/
   manifest.json
   data/
-    000-public.plans.ndjson
-    001-public.orders.ndjson
+    000-public.plans.parquet
+    001-public.orders.parquet
     ...
 
 manifest.json: slice id, engine, seed, spec, and per table
@@ -131,8 +131,8 @@ manifest.json: slice id, engine, seed, spec, and per table
 
   <div class="ds-algo-foot">
     <p class="ds-algo-note">
-      Each NDJSON line is one row: column name to the engine's text rendering, or null. A same-engine load parses the
-      text back into the column type. The manifest is written before any row, so a bundle that did not finish stays
+      The Parquet files hold typed values, and the manifest records each column's canonical type. Format 1, the earlier
+      NDJSON bundle, is still readable. The manifest is written before any row, so a bundle that did not finish stays
       marked <code>incomplete</code> and a load refuses it.
     </p>
   </div>
@@ -144,16 +144,16 @@ manifest.json: slice id, engine, seed, spec, and per table
   <div class="ds-grid-content">
     <div class="ds-features-grid">
       <div class="ds-feature-card">
-        <h3>PostgreSQL in and out</h3>
-        <p>Reads and writes PostgreSQL 14 or newer. MySQL and ClickHouse are next.</p>
+        <h3>Three engines in and out</h3>
+        <p>Slices work within PostgreSQL, MySQL or ClickHouse. Crossing engines is DB Slice Pro.</p>
       </div>
       <div class="ds-feature-card">
         <h3>Bounded memory</h3>
         <p>Rows are paged by primary key and streamed to disk, so memory stays at one page.</p>
       </div>
       <div class="ds-feature-card">
-        <h3>One transaction</h3>
-        <p>Schemas, tables, rows, constraints and sequences arrive together, or not at all.</p>
+        <h3>Atomic where the engine can</h3>
+        <p>PostgreSQL rolls a failed load back. MySQL DDL commits implicitly and ClickHouse has no transactions.</p>
       </div>
       <div class="ds-feature-card">
         <h3>CI ready</h3>
@@ -181,8 +181,8 @@ manifest.json: slice id, engine, seed, spec, and per table
 <div class="ds-callout">
   <div class="ds-limits">
     <p class="ds-intro-text">
-      <strong>Engines:</strong> PostgreSQL 14 or newer on both sides. Both databases must run the same engine; crossing
-      engines is DB Slice Pro.
+      <strong>Engines:</strong> PostgreSQL 14 or newer, MySQL 5.7 or newer, and ClickHouse 20.1 or newer, in and out.
+      The source and target must run the same engine; crossing engines is DB Slice Pro.
     </p>
     <p class="ds-intro-text">
       <strong>Target:</strong> a database without the slice's tables. The load creates the schemas and tables, and

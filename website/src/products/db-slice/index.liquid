@@ -18,6 +18,8 @@ image_height: 650
 
   <div class="showcase-db-badges">
     <span class="showcase-db-icon" title="Postgres">{% svg 'icons/postgresql.svg' %}</span>
+    <span class="showcase-db-icon" title="MySQL">{% svg 'icons/mysql.svg' %}</span>
+    <span class="showcase-db-icon" title="ClickHouse">{% svg 'icons/clickhouse.svg' %}</span>
   </div>
 </div>
 
@@ -60,16 +62,17 @@ image_height: 650
     <p>Every parent comes along, and children are selected from the parents already read. No broken references.</p>
   </div>
   <div class="ds-pro-add">
-    <span class="ds-pro-add-label">One transaction, or nothing</span>
+    <span class="ds-pro-add-label">Atomic where the engine can</span>
     <p>
-      The load creates the schema, inserts the rows, adds the constraints, and advances the sequences. A failure leaves
-      nothing behind.
+      The load creates the schema, inserts the rows, adds the constraints, and advances the sequences. PostgreSQL rolls
+      a failed load back; MySQL and ClickHouse can leave partial objects.
     </p>
   </div>
   <div class="ds-pro-add">
     <span class="ds-pro-add-label">A bundle, not a dump</span>
     <p>
-      A manifest and NDJSON, checksummed per table. Copy it with scp, keep it as a fixture, load it into two databases.
+      A manifest and Parquet files, checksummed per table. Copy it with scp, keep it as a fixture, load it into two
+      databases.
     </p>
   </div>
 </div>
@@ -173,10 +176,11 @@ image_height: 650
     </li>
     <li class="ds-algo-step">
       <span class="ds-algo-step-number">03</span>
-      <h3 class="ds-algo-step-title">Load in one transaction</h3>
+      <h3 class="ds-algo-step-title">Load in dependency order</h3>
       <p class="ds-algo-step-text">
         The target schemas, tables, constraints, and sequence values are created around the rows. The target must not
-        already hold any of the slice's tables, so a load can never merge into data that is already there.
+        already hold any of the slice's tables, so a load can never merge into data that is already there. PostgreSQL
+        loads atomically; MySQL and ClickHouse have weaker failure guarantees.
       </p>
     </li>
   </ol>
@@ -199,8 +203,8 @@ tables (in load order):
 
   <div class="ds-algo-foot">
     <p class="ds-algo-note">
-      Against a local Postgres on a laptop, one million rows left the source in 3.8 seconds as a 228 MiB bundle, and the
-      load took 19.6 seconds with the constraints. The benchmark script and the full numbers live in the
+      Against a local Postgres 17 container, one million rows left the source in 5.69 seconds as a 27.2 MiB bundle, and
+      the load took 20.41 seconds with the constraints. The benchmark script and the full numbers live in the
       <a href="https://github.com/clubmatto/vetrina/blob/main/db-slice/bench/README.md">repository</a>.
     </p>
     <a
@@ -213,43 +217,64 @@ tables (in load order):
 
 <h2 class="ds-section-title">Get started</h2>
 
-<div class="fakedata-pricing-grid">
-  <div class="fakedata-pricing-card">
-    <h3 class="fakedata-pricing-name">Free</h3>
-    <div class="fakedata-pricing-amount">€0 <span class="fakedata-pricing-period">for ever</span></div>
-    <p class="fakedata-pricing-desc">One binary, every flag, MIT licensed. Slices run from PostgreSQL to PostgreSQL.</p>
-    <ul class="fakedata-pricing-features">
-      <li>Filtered roots with SQL predicates</li>
-      <li>Parents, and children to any depth</li>
-      <li>Reference and excluded tables</li>
-      <li>Column subsets and sampling</li>
-      <li>Dry run and CI exit codes</li>
-    </ul>
-    <a href="/vetrina/db-slice/" class="ds-btn ds-btn--secondary">Install it</a>
+{% assign product = catalog.products['db-slice'] %}
+<div
+  x-data='{ period: "monthly", currency: "eur", prices: {% if product %}{{ product.price | json }}{% else %}{}{% endif %} }'
+>
+  <div class="fakedata-pricing-toggles">
+    <div class="fakedata-pricing-toggle-group">
+      <button :class="{ active: currency === 'eur' }" @click="currency = 'eur'">€</button>
+      <button :class="{ active: currency === 'usd' }" @click="currency = 'usd'">$</button>
+    </div>
+    <div class="fakedata-pricing-toggle-group">
+      <button :class="{ active: period === 'monthly' }" @click="period = 'monthly'">Monthly</button>
+      <button :class="{ active: period === 'yearly' }" @click="period = 'yearly'">Annual</button>
+    </div>
   </div>
-  <div class="fakedata-pricing-card fakedata-pricing-featured">
-    <div class="fakedata-pricing-badge">Pro</div>
-    <h3 class="fakedata-pricing-name">Pro</h3>
-    <p class="fakedata-pricing-desc">
-      <strong>In design.</strong> Everything in Free, plus taking a slice across engines. Moving between engines means
-      mapping every type, and refusing the ones that would lose data.
-    </p>
-    <ul class="fakedata-pricing-features">
-      <li>PostgreSQL, MySQL and ClickHouse</li>
-      <li>A type mapping between any two of them</li>
-      <li>An honest refusal for a type it cannot carry</li>
-    </ul>
-    <p class="fakedata-pricing-desc"><strong>Not available yet.</strong> Free covers the whole same-engine slice.</p>
+
+  <div class="fakedata-pricing-grid">
+    <div class="fakedata-pricing-card">
+      <h3 class="fakedata-pricing-name">Free</h3>
+      <div class="fakedata-pricing-amount">€0 <span class="fakedata-pricing-period">for ever</span></div>
+      <p class="fakedata-pricing-desc">
+        One binary, every flag, MIT licensed. Slices run within PostgreSQL, MySQL or ClickHouse.
+      </p>
+      <ul class="fakedata-pricing-features">
+        <li>Filtered roots with SQL predicates</li>
+        <li>Parents, and children to any depth</li>
+        <li>Reference and excluded tables</li>
+        <li>Column subsets and sampling</li>
+        <li>Dry run and CI exit codes</li>
+      </ul>
+      <a href="/vetrina/db-slice/" class="ds-btn ds-btn--secondary">Install it</a>
+    </div>
+    <div class="fakedata-pricing-card fakedata-pricing-featured">
+      <div class="fakedata-pricing-badge">Pro</div>
+      <h3 class="fakedata-pricing-name">Pro</h3>
+      <div class="fakedata-pricing-amount">{% include 'pro-price.liquid' %}</div>
+      <p class="fakedata-pricing-desc">
+        Everything in Free, plus loading a slice across engines. Every type is mapped, and a type that cannot cross is
+        refused instead of losing data.
+      </p>
+      <ul class="fakedata-pricing-features">
+        <li>PostgreSQL, MySQL and ClickHouse</li>
+        <li>A type mapping between any two of them</li>
+        <li>An honest refusal for a type it cannot carry</li>
+      </ul>
+      {% include 'pro-actions.liquid' %}
+    </div>
   </div>
 </div>
+
+{% include 'pro-downloads.liquid', release_slug: 'db-slice' %}
 
 <h2 class="ds-section-title">Requirements</h2>
 
 <div class="ds-callout">
   <div class="ds-limits">
     <p class="ds-intro-text">
-      <strong>Engines:</strong> PostgreSQL 14 or newer, in and out. MySQL and ClickHouse are next, and crossing engines
-      is DB Slice Pro.
+      <strong>Engines:</strong> PostgreSQL 14 or newer, MySQL 5.7 or newer, ClickHouse 20.1 or newer, in and out.
+      Crossing engines is DB Slice Pro.
     </p>
     <p class="ds-intro-text">
       <strong>Target:</strong> a database without the slice's tables. The load creates the schemas and tables, and

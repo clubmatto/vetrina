@@ -1,0 +1,3 @@
+<span x-text="currency === 'eur' ? '€' : '$'"></span><span x-text="prices[period][currency] ?? '—'"></span>
+<span class="fakedata-pricing-period" x-text="period === 'monthly' ? '/month' : '/year'"></span>
+<span class="fakedata-pricing-discount" x-show="period === 'yearly'">Save 17%</span>

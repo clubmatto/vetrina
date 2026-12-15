@@ -342,6 +342,17 @@
   width: 100%;
 }
 
+.fakedata-pricing-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  margin-top: auto;
+}
+
+.fakedata-pricing-actions .ds-btn {
+  width: 100%;
+}
+
 @media (max-width: 640px) {
   .fakedata-pricing-grid {
     grid-template-columns: 1fr;

@@ -1,0 +1,19 @@
+{%- if product and product.sellable -%}
+  <div class="fakedata-pricing-actions">
+    {%- if product.trial_days -%}
+      <a href="{{ product.account_url }}" class="ds-btn ds-btn--primary">Start {{ product.trial_days }}-day trial</a>
+    {%- endif -%}
+    <a
+      href="{{ product.account_url }}"
+      class="ds-btn {% if product.trial_days %}ds-btn--secondary{% else %}ds-btn--primary{% endif %}"
+      >Buy Pro</a
+    >
+  </div>
+  <p class="fakedata-pricing-desc">
+    Already bought? <a href="#pro-download">Download the Pro build</a> and activate it with the key from your account.
+  </p>
+{%- else -%}
+  <p class="fakedata-pricing-desc">
+    Pro is not on sale yet. <a href="/contact/">Contact us</a> if you want to hear when it is.
+  </p>
+{%- endif -%}

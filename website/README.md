@@ -113,11 +113,16 @@ website/
 
 The build process involves multiple steps:
 
-1. **CSS**: Processed through PostCSS with `postcss-import` for modular CSS architecture
-2. **JavaScript**: Bundled and minified using ESBuild for production
-3. **Manifest**: Generated dynamically for asset tracking
-4. **Eleventy**: Processes Liquid templates with custom filters and shortcodes
-5. **Assets**: Images and specific SVG files are copied directly to output
+1. **Catalog**: `scripts/catalog.ts` fetches `https://hub.matto.club/v1/catalog`
+   and writes the checked-in snapshot at `src/_data/catalog.json` (override the
+   source with `HUB_CATALOG_URL`). Product pages render prices, trials, and
+   account links from that snapshot. If Hub is unreachable, the build keeps
+   the existing snapshot.
+2. **CSS**: Processed through PostCSS with `postcss-import` for modular CSS architecture
+3. **JavaScript**: Bundled and minified using ESBuild for production
+4. **Manifest**: Generated dynamically for asset tracking
+5. **Eleventy**: Processes Liquid templates with custom filters and shortcodes
+6. **Assets**: Images and specific SVG files are copied directly to output
 
 ## 📝 Notes
 
@@ -160,4 +165,4 @@ image_height: 650
 
 This is a manual step after regenerating the recordings.
 
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-15_

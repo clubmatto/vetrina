@@ -1,0 +1,74 @@
+{
+  "fakedata": {
+    "version": "v0.3.0",
+    "activate": "fakedata license activate <key>",
+    "env": "FAKEDATA_LICENSE_KEY",
+    "checksums": "https://releases.matto.club/fakedata/v0.3.0/sha256sums.txt",
+    "archives": [
+      {
+        "label": "macOS · Apple silicon",
+        "url": "https://releases.matto.club/fakedata/v0.3.0/fakedata-pro_v0.3.0_darwin_arm64.tar.gz"
+      },
+      {
+        "label": "macOS · Intel",
+        "url": "https://releases.matto.club/fakedata/v0.3.0/fakedata-pro_v0.3.0_darwin_amd64.tar.gz"
+      },
+      {
+        "label": "Linux · x86-64",
+        "url": "https://releases.matto.club/fakedata/v0.3.0/fakedata-pro_v0.3.0_linux_amd64.tar.gz"
+      },
+      {
+        "label": "Linux · ARM64",
+        "url": "https://releases.matto.club/fakedata/v0.3.0/fakedata-pro_v0.3.0_linux_arm64.tar.gz"
+      }
+    ]
+  },
+  "db-diff": {
+    "version": "v0.2.0",
+    "activate": "db-diff license activate <key>",
+    "env": "DBDIFF_LICENSE_KEY",
+    "checksums": "https://releases.matto.club/db-diff/v0.2.0/sha256sums.txt",
+    "archives": [
+      {
+        "label": "macOS · Apple silicon",
+        "url": "https://releases.matto.club/db-diff/v0.2.0/db-diff-pro_v0.2.0_darwin_arm64.tar.gz"
+      },
+      {
+        "label": "macOS · Intel",
+        "url": "https://releases.matto.club/db-diff/v0.2.0/db-diff-pro_v0.2.0_darwin_amd64.tar.gz"
+      },
+      {
+        "label": "Linux · x86-64",
+        "url": "https://releases.matto.club/db-diff/v0.2.0/db-diff-pro_v0.2.0_linux_amd64.tar.gz"
+      },
+      {
+        "label": "Linux · ARM64",
+        "url": "https://releases.matto.club/db-diff/v0.2.0/db-diff-pro_v0.2.0_linux_arm64.tar.gz"
+      }
+    ]
+  },
+  "db-slice": {
+    "version": "v0.2.0",
+    "activate": "db-slice license activate <key>",
+    "env": "DBSLICE_LICENSE_KEY",
+    "checksums": "https://releases.matto.club/db-slice/v0.2.0/sha256sums.txt",
+    "archives": [
+      {
+        "label": "macOS · Apple silicon",
+        "url": "https://releases.matto.club/db-slice/v0.2.0/db-slice-pro_v0.2.0_darwin_arm64.tar.gz"
+      },
+      {
+        "label": "macOS · Intel",
+        "url": "https://releases.matto.club/db-slice/v0.2.0/db-slice-pro_v0.2.0_darwin_amd64.tar.gz"
+      },
+      {
+        "label": "Linux · x86-64",
+        "url": "https://releases.matto.club/db-slice/v0.2.0/db-slice-pro_v0.2.0_linux_amd64.tar.gz"
+      },
+      {
+        "label": "Linux · ARM64",
+        "url": "https://releases.matto.club/db-slice/v0.2.0/db-slice-pro_v0.2.0_linux_arm64.tar.gz"
+      }
+    ]
+  }
+}

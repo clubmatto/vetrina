@@ -14,8 +14,6 @@ description: Read PostgreSQL, MySQL, ClickHouse, and SQLite schemas through one 
 <pre><code>catalog, err := postgres.Load(ctx, db)
 table, err := postgres.LoadTable(ctx, db, "", "orders")</code></pre>
 
-<p>
-  The caller owns the driver and the connection. The readers do not import a driver.
-</p>
+<p>The caller owns the driver and the connection. The readers do not import a driver.</p>
 
 <a href="https://github.com/clubmatto/vetrina/blob/main/schema/README.md" class="ds-btn-outline">Read the docs</a>

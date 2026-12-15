@@ -1,14 +1,14 @@
 ---
 layout: page.liquid
-title: DB Diff Pro
-description: "Compare tables between PostgreSQL, MySQL and ClickHouse. DB Diff Pro reduces every value to a canonical form before hashing, so a cross-engine diff means what it says. Free during early access."
+title: DB Diff
+description: "Compare tables within one database engine for free. Pro compares PostgreSQL, MySQL and ClickHouse by reducing every value to a canonical form before hashing."
 image: /assets/vhs/db-diff/pro-cross-engine-light.png
 image_width: 1300
 image_height: 650
 ---
 <div class="showcase-header">
   <div class="showcase-page-icon">{{ 'database' | lucide }}</div>
-  <h1 class="showcase-page-title">DB Diff Pro</h1>
+  <h1 class="showcase-page-title">DB Diff</h1>
   <p class="showcase-page-tagline">Cross-engine diff, without guessing</p>
   <p class="showcase-page-lede">
     Compare tables between PostgreSQL, MySQL and ClickHouse. Pro reduces every value to a canonical form before it is
@@ -141,7 +141,10 @@ image_height: 650
 
 <h2 class="ds-section-title">Get started</h2>
 
-<div x-data="{ period: 'monthly', currency: 'eur' }">
+{% assign product = catalog.products['db-diff'] %}
+<div
+  x-data='{ period: "monthly", currency: "eur", prices: {% if product %}{{ product.price | json }}{% else %}{}{% endif %} }'
+>
   <div class="fakedata-pricing-toggles">
     <div class="fakedata-pricing-toggle-group">
       <button :class="{ active: currency === 'eur' }" @click="currency = 'eur'">€</button>
@@ -149,7 +152,7 @@ image_height: 650
     </div>
     <div class="fakedata-pricing-toggle-group">
       <button :class="{ active: period === 'monthly' }" @click="period = 'monthly'">Monthly</button>
-      <button :class="{ active: period === 'annual' }" @click="period = 'annual'">Annual</button>
+      <button :class="{ active: period === 'yearly' }" @click="period = 'yearly'">Annual</button>
     </div>
   </div>
 
@@ -169,74 +172,29 @@ image_height: 650
       </ul>
       <a href="/vetrina/db-diff/" class="ds-btn ds-btn--secondary">Install it</a>
     </div>
-    <div
-      class="fakedata-pricing-card fakedata-pricing-featured fakedata-flip-card"
-      x-data="{ flipped: false }"
-    >
+    <div class="fakedata-pricing-card fakedata-pricing-featured">
       <div class="fakedata-pricing-badge">Pro</div>
-      <div class="fakedata-flip-scene">
-        <div id="db-diff-pro-card" class="fakedata-flip-inner" :class="{ 'is-flipped': flipped }">
-          <div class="fakedata-flip-front" :aria-hidden="flipped" :inert="flipped">
-            <h3 class="fakedata-pricing-name">Pro</h3>
-            <div class="fakedata-pricing-amount">
-              <span x-text="currency === 'eur' ? '€' : '$'"></span
-              ><span
-                x-text="period === 'monthly' ? (currency === 'eur' ? '50' : '60') : (currency === 'eur' ? '500' : '600')"
-              ></span>
-              <span class="fakedata-pricing-period" x-text="period === 'monthly' ? '/month' : '/year'"></span>
-              <span class="fakedata-pricing-discount" x-show="period === 'annual'">Save 17%</span>
-            </div>
-            <p class="fakedata-pricing-desc">Everything in Free, plus comparing a table between any two engines.</p>
-            <p class="fakedata-pricing-desc">
-              <strong>Free during early access.</strong> Billing starts when licensing lands in November.
-            </p>
-            <ul class="fakedata-pricing-features">
-              <li>PostgreSQL, MySQL and ClickHouse, in any pairing</li>
-              <li>A canonical form every engine agrees on</li>
-              <li>Floats compared bit for bit</li>
-              <li>A wall clock kept distinct from an instant</li>
-              <li>Refuses a type that cannot be compared honestly</li>
-            </ul>
-            <p class="fakedata-pricing-coming-soon-label">Coming soon to Pro</p>
-            <ul class="fakedata-pricing-features">
-              <li>Preflight sampling against your own rows</li>
-              <li>More engines</li>
-            </ul>
-            <button
-              @click="
-                flipped = true;
-                $nextTick(() => $el.closest('.fakedata-flip-card').querySelector('input[type=email]').focus())
-              "
-              :aria-expanded="flipped"
-              aria-controls="db-diff-pro-card"
-              class="ds-btn ds-btn--primary"
-            >
-              Request a build
-            </button>
-          </div>
-          <div class="fakedata-flip-back" :aria-hidden="!flipped" :inert="!flipped">
-            <h4 class="fakedata-flip-back-title">Get a Pro build</h4>
-            {% assign waitlist_newsletter = 'db-diff' %}
-            {% assign waitlist_heading = null %}
-            {% assign waitlist_button = 'Request a build' %}
-            {% assign waitlist_success = "Thanks. We'll email you a build, usually within a day." %}
-            {% assign waitlist_note = 'Pro is in early access. No key or account is needed, and the tool never sends us your data.' %}
-            {% include 'waitlist-form.liquid' %}
-            <button
-              @click="
-                flipped = false;
-                $nextTick(() => $el.closest('.fakedata-flip-card').querySelector('.fakedata-flip-front .ds-btn').focus())
-              "
-              class="fakedata-flip-back-link"
-            >
-              ← Back
-            </button>
-          </div>
-        </div>
-      </div>
+      <h3 class="fakedata-pricing-name">Pro</h3>
+      <div class="fakedata-pricing-amount">{% include 'pro-price.liquid' %}</div>
+      <p class="fakedata-pricing-desc">Everything in Free, plus comparing a table between any two engines.</p>
+      <ul class="fakedata-pricing-features">
+        <li>PostgreSQL, MySQL and ClickHouse, in any pairing</li>
+        <li>A canonical form every engine agrees on</li>
+        <li>Floats compared bit for bit</li>
+        <li>A wall clock kept distinct from an instant</li>
+        <li>Refuses a type that cannot be compared honestly</li>
+      </ul>
+      <p class="fakedata-pricing-coming-soon-label">Coming soon to Pro</p>
+      <ul class="fakedata-pricing-features">
+        <li>Preflight sampling against your own rows</li>
+        <li>More engines</li>
+      </ul>
+      {% include 'pro-actions.liquid' %}
     </div>
   </div>
 </div>
+
+{% include 'pro-downloads.liquid', release_slug: 'db-diff' %}
 
 <h2 class="ds-section-title">Requirements</h2>
 

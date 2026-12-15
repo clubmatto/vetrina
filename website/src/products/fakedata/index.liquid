@@ -1,11 +1,11 @@
 ---
 layout: page.liquid
-title: FakeData Pro
-description: FakeData Pro generates database-ready test data with schema introspection, foreign key resolution, and direct Postgres, MySQL, SQLite, and ClickHouse generation. Free during early access.
+title: FakeData
+description: Generate realistic, database-ready test data. The free CLI has 80+ generators; Pro connects to Postgres, MySQL, SQLite, and ClickHouse.
 ---
 <div class="showcase-header">
   <div class="showcase-page-icon">{{ 'layers' | lucide }}</div>
-  <h1 class="showcase-page-title">FakeData Pro</h1>
+  <h1 class="showcase-page-title">FakeData</h1>
   <p class="showcase-page-tagline">Database-native test data generation</p>
 
   <div class="showcase-db-badges">
@@ -261,7 +261,10 @@ description: FakeData Pro generates database-ready test data with schema introsp
 
 <h2 class="ds-section-title">Get started</h2>
 
-<div x-data="{ period: 'monthly', currency: 'eur' }">
+{% assign product = catalog.products.fakedata %}
+<div
+  x-data='{ period: "monthly", currency: "eur", prices: {% if product %}{{ product.price | json }}{% else %}{}{% endif %} }'
+>
   <div class="fakedata-pricing-toggles">
     <div class="fakedata-pricing-toggle-group">
       <button :class="{ active: currency === 'eur' }" @click="currency = 'eur'">€</button>
@@ -269,7 +272,7 @@ description: FakeData Pro generates database-ready test data with schema introsp
     </div>
     <div class="fakedata-pricing-toggle-group">
       <button :class="{ active: period === 'monthly' }" @click="period = 'monthly'">Monthly</button>
-      <button :class="{ active: period === 'annual' }" @click="period = 'annual'">Annual</button>
+      <button :class="{ active: period === 'yearly' }" @click="period = 'yearly'">Annual</button>
     </div>
   </div>
 
@@ -289,78 +292,31 @@ description: FakeData Pro generates database-ready test data with schema introsp
         <li>Go template support</li>
         <li>Deterministic seeds</li>
       </ul>
-      <a href="/vetrina/fakedata/" class="ds-btn ds-btn--secondary">Get started</a>
+      <a href="/vetrina/fakedata/" class="ds-btn ds-btn--secondary">Install free</a>
     </div>
-    <div
-      class="fakedata-pricing-card fakedata-pricing-featured fakedata-flip-card"
-      x-data="{ flipped: false }"
-    >
+    <div class="fakedata-pricing-card fakedata-pricing-featured">
       <div class="fakedata-pricing-badge">Pro</div>
-      <div class="fakedata-flip-scene">
-        <div id="fakedata-pro-card" class="fakedata-flip-inner" :class="{ 'is-flipped': flipped }">
-          <div class="fakedata-flip-front" :aria-hidden="flipped" :inert="flipped">
-            <h3 class="fakedata-pricing-name">Pro</h3>
-            <div class="fakedata-pricing-amount">
-              <span x-text="currency === 'eur' ? '€' : '$'"></span
-              ><span
-                x-text="period === 'monthly' ? (currency === 'eur' ? '50' : '60') : (currency === 'eur' ? '500' : '600')"
-              ></span>
-              <span class="fakedata-pricing-period" x-text="period === 'monthly' ? '/month' : '/year'"></span>
-              <span class="fakedata-pricing-discount" x-show="period === 'annual'">Save 17%</span>
-            </div>
-            <p class="fakedata-pricing-desc">
-              Connect directly to your database and generate realistic data automatically.
-            </p>
-            <p class="fakedata-pricing-desc">
-              <strong>Free during early access.</strong> Billing starts when licensing lands in November.
-            </p>
-            <ul class="fakedata-pricing-features">
-              <li>Schema introspection (Postgres, MySQL, SQLite, ClickHouse)</li>
-              <li>Foreign key resolution</li>
-              <li>Constraint enforcement</li>
-              <li>Direct database insertion</li>
-              <li>Column overrides & dry runs</li>
-            </ul>
-            <p class="fakedata-pricing-coming-soon-label">Coming soon to Pro</p>
-            <ul class="fakedata-pricing-features">
-              <li>Connect to Kafka with Avro/Protobuf support</li>
-              <li>More databases like DuckDB</li>
-            </ul>
-            <button
-              @click="
-                flipped = true;
-                $nextTick(() => $el.closest('.fakedata-flip-card').querySelector('input[type=email]').focus())
-              "
-              :aria-expanded="flipped"
-              aria-controls="fakedata-pro-card"
-              class="ds-btn ds-btn--primary"
-            >
-              Request a build
-            </button>
-          </div>
-          <div class="fakedata-flip-back" :aria-hidden="!flipped" :inert="!flipped">
-            <h4 class="fakedata-flip-back-title">Get a Pro build</h4>
-            {% assign waitlist_newsletter = 'fakedata' %}
-            {% assign waitlist_heading = null %}
-            {% assign waitlist_button = 'Request a build' %}
-            {% assign waitlist_success = "Thanks. We'll email you a build, usually within a day." %}
-            {% assign waitlist_note = 'Pro is in early access. No key or account is needed, and the tool never sends us your data.' %}
-            {% include 'waitlist-form.liquid' %}
-            <button
-              @click="
-                flipped = false;
-                $nextTick(() => $el.closest('.fakedata-flip-card').querySelector('.fakedata-flip-front .ds-btn').focus())
-              "
-              class="fakedata-flip-back-link"
-            >
-              ← Back
-            </button>
-          </div>
-        </div>
-      </div>
+      <h3 class="fakedata-pricing-name">Pro</h3>
+      <div class="fakedata-pricing-amount">{% include 'pro-price.liquid' %}</div>
+      <p class="fakedata-pricing-desc">Connect directly to your database and generate realistic data automatically.</p>
+      <ul class="fakedata-pricing-features">
+        <li>Schema introspection (Postgres, MySQL, SQLite, ClickHouse)</li>
+        <li>Foreign key resolution</li>
+        <li>Constraint enforcement</li>
+        <li>Direct database insertion</li>
+        <li>Column overrides & dry runs</li>
+      </ul>
+      <p class="fakedata-pricing-coming-soon-label">Coming soon to Pro</p>
+      <ul class="fakedata-pricing-features">
+        <li>Connect to Kafka with Avro/Protobuf support</li>
+        <li>More databases like DuckDB</li>
+      </ul>
+      {% include 'pro-actions.liquid' %}
     </div>
   </div>
 </div>
+
+{% include 'pro-downloads.liquid', release_slug: 'fakedata' %}
 
 <h2 class="ds-section-title" id="generators">What can you generate?</h2>
 

@@ -1,0 +1,113 @@
+{
+  "generated_at": "2026-12-15T07:53:06.727Z",
+  "products": {
+    "bookmarks": {
+      "slug": "bookmarks",
+      "name": "Bookmarks",
+      "sales_state": "ga",
+      "sellable": false,
+      "trial_days": null,
+      "price": {
+        "monthly": {
+          "eur": null,
+          "usd": null
+        },
+        "yearly": {
+          "eur": null,
+          "usd": null
+        }
+      },
+      "account_url": "https://account.matto.club/products?product=bookmarks"
+    },
+    "db-diff": {
+      "slug": "db-diff",
+      "name": "DB Diff",
+      "sales_state": "ga",
+      "sellable": true,
+      "trial_days": 15,
+      "price": {
+        "monthly": {
+          "eur": 50,
+          "usd": 60
+        },
+        "yearly": {
+          "eur": 500,
+          "usd": 600
+        }
+      },
+      "account_url": "https://account.matto.club/products?product=db-diff"
+    },
+    "db-slice": {
+      "slug": "db-slice",
+      "name": "DB Slice",
+      "sales_state": "ga",
+      "sellable": true,
+      "trial_days": 15,
+      "price": {
+        "monthly": {
+          "eur": 50,
+          "usd": 60
+        },
+        "yearly": {
+          "eur": 500,
+          "usd": 600
+        }
+      },
+      "account_url": "https://account.matto.club/products?product=db-slice"
+    },
+    "fakedata": {
+      "slug": "fakedata",
+      "name": "FakeData",
+      "sales_state": "ga",
+      "sellable": true,
+      "trial_days": 15,
+      "price": {
+        "monthly": {
+          "eur": 50,
+          "usd": 60
+        },
+        "yearly": {
+          "eur": 500,
+          "usd": 600
+        }
+      },
+      "account_url": "https://account.matto.club/products?product=fakedata"
+    },
+    "guido": {
+      "slug": "guido",
+      "name": "Guido",
+      "sales_state": "beta",
+      "sellable": false,
+      "trial_days": null,
+      "price": {
+        "monthly": {
+          "eur": null,
+          "usd": null
+        },
+        "yearly": {
+          "eur": null,
+          "usd": null
+        }
+      },
+      "account_url": "https://account.matto.club/products?product=guido"
+    },
+    "kube-shield": {
+      "slug": "kube-shield",
+      "name": "Kube Shield",
+      "sales_state": "waitlist",
+      "sellable": false,
+      "trial_days": null,
+      "price": {
+        "monthly": {
+          "eur": null,
+          "usd": null
+        },
+        "yearly": {
+          "eur": null,
+          "usd": null
+        }
+      },
+      "account_url": "https://account.matto.club/products?product=kube-shield"
+    }
+  }
+}
