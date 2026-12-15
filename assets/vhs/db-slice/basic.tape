@@ -33,7 +33,7 @@ Enter
 Sleep 5s
 
 Set TypingSpeed 50ms
-Type "# A manifest and one file per table"
+Type "# A manifest and one Parquet file per table"
 Enter
 
 Sleep 500ms
