@@ -75,6 +75,20 @@ type Runner interface {
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }
 
+// RowWriter is one table's open bulk insert stream.
+type RowWriter interface {
+	WriteRow(ctx context.Context, values []any) error
+	Close(ctx context.Context) error
+}
+
+// BulkLoader is an optional LoadDriver capability. A driver that implements it
+// can stream a whole table through the engine's bulk path. Returning a nil
+// RowWriter and no error falls back to InsertRows.
+type BulkLoader interface {
+	BulkLoad(ctx context.Context, runner Runner, table bundle.Table,
+		columns []bundle.Column) (RowWriter, error)
+}
+
 // LoadDriver is the target engine's half of a load.
 type LoadDriver interface {
 	// Name is the target engine.
@@ -256,10 +270,10 @@ func loadRows(ctx context.Context, runner Runner, source *bundle.Bundle,
 	return nil
 }
 
-//nolint:cyclop // Streaming, batching, and conversion share one loop.
+//nolint:gocognit,cyclop,funlen // Streaming, batching, and conversion share one loop.
 func insertTable(ctx context.Context, runner Runner, table bundle.Table, rows *bundle.Rows,
 	driver LoadDriver, sameEngine bool,
-) error {
+) (retErr error) {
 	columns := driver.InsertColumns(table, sameEngine)
 	positions := make([]int, len(columns))
 	for i, column := range columns {
@@ -267,6 +281,25 @@ func insertTable(ctx context.Context, runner Runner, table bundle.Table, rows *b
 		if positions[i] < 0 {
 			return fmt.Errorf("table %q has no column %q", table.Key(), column.Name)
 		}
+	}
+
+	var writer RowWriter
+	if bulk, ok := driver.(BulkLoader); ok && len(columns) > 0 {
+		w, err := bulk.BulkLoad(ctx, runner, table, columns)
+		if err != nil {
+			return err
+		}
+		writer = w
+	}
+	if writer != nil {
+		defer func() {
+			if writer == nil {
+				return
+			}
+			if closeErr := writer.Close(ctx); closeErr != nil {
+				retErr = errors.Join(retErr, closeErr)
+			}
+		}()
 	}
 
 	batch := insertBatchSize(len(columns))
@@ -290,6 +323,14 @@ func insertTable(ctx context.Context, runner Runner, table bundle.Table, rows *b
 			values[i] = value
 		}
 
+		if writer != nil {
+			if err := writer.WriteRow(ctx, values); err != nil {
+				return err
+			}
+
+			continue
+		}
+
 		pending = append(pending, values)
 		if len(pending) == batch {
 			if err := driver.InsertRows(ctx, runner, table, columns, pending); err != nil {
@@ -298,6 +339,13 @@ func insertTable(ctx context.Context, runner Runner, table bundle.Table, rows *b
 
 			pending = pending[:0]
 		}
+	}
+
+	if writer != nil {
+		closeErr := writer.Close(ctx)
+		writer = nil
+
+		return closeErr
 	}
 
 	if len(pending) > 0 {

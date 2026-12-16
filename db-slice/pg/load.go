@@ -3,6 +3,7 @@ package pg
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -107,6 +108,72 @@ func (postgresLoadDriver) InsertColumns(table bundle.Table, sameEngine bool) []b
 
 func (postgresLoadDriver) LoadValue(column bundle.Column, value any) (any, error) {
 	return loadValue(column, value)
+}
+
+// BulkLoad starts a PostgreSQL COPY for one table. COPY carries the source
+// type's text form, so it keeps the per-column casts without re-parsing a large
+// INSERT for every batch.
+func (postgresLoadDriver) BulkLoad(ctx context.Context, runner transfer.Runner,
+	table bundle.Table, columns []bundle.Column,
+) (transfer.RowWriter, error) {
+	preparer, ok := runner.(interface {
+		PrepareContext(ctx context.Context, query string) (*sql.Stmt, error)
+	})
+	if !ok {
+		return nil, nil
+	}
+
+	names := make([]string, len(columns))
+	for i, column := range columns {
+		names[i] = column.Name
+	}
+
+	stmt, err := preparer.PrepareContext(ctx,
+		pq.CopyInSchema(tableSchema(table), table.Name, names...))
+	if err != nil {
+		return nil, fmt.Errorf("start copy into %q: %w", table.Key(), err)
+	}
+
+	return &copyWriter{stmt: stmt, table: table.Key(), columns: len(names)}, nil
+}
+
+type copyWriter struct {
+	stmt    *sql.Stmt
+	table   string
+	columns int
+}
+
+func (w *copyWriter) WriteRow(ctx context.Context, values []any) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if len(values) != w.columns {
+		return fmt.Errorf("copy into %q: row has %d values, want %d",
+			w.table, len(values), w.columns)
+	}
+
+	if _, err := w.stmt.ExecContext(ctx, values...); err != nil {
+		return fmt.Errorf("copy into %q: %w", w.table, err)
+	}
+
+	return nil
+}
+
+func (w *copyWriter) Close(ctx context.Context) error {
+	if _, err := w.stmt.ExecContext(ctx); err != nil {
+		if closeErr := w.stmt.Close(); closeErr != nil {
+			return errors.Join(
+				fmt.Errorf("finish copy into %q: %w", w.table, err),
+				fmt.Errorf("close copy into %q: %w", w.table, closeErr))
+		}
+
+		return fmt.Errorf("finish copy into %q: %w", w.table, err)
+	}
+	if err := w.stmt.Close(); err != nil {
+		return fmt.Errorf("close copy into %q: %w", w.table, err)
+	}
+
+	return nil
 }
 
 func (postgresLoadDriver) InsertRows(ctx context.Context, runner transfer.Runner,

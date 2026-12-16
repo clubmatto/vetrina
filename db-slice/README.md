@@ -108,8 +108,9 @@ format 2.
 ## What a load does
 
 `load` refuses a target that already holds any of the bundle's tables. It
-creates the namespaces and tables, inserts the rows, adds the constraints, and
-finishes the engine's sequences or counters.
+creates the namespaces and tables, loads the rows (PostgreSQL streams each
+table through COPY), adds the constraints, and finishes the engine's sequences
+or counters.
 
 It recreates tables with their columns, source types, defaults, identities,
 generated columns, engine table options, and primary, unique, check and foreign
@@ -153,12 +154,12 @@ are selected from the parents already read where the engine has them.
 
 ## Performance
 
-One million rows, through both halves, against a local PostgreSQL 17 container:
+One million rows, through both halves, against a native local PostgreSQL 17.12:
 
 | Step   | Wall clock | Rows      | Bundle    |
 | ------ | ---------: | --------: | --------: |
-| Export |     5.69 s | 1,000,991 | 27.2 MiB |
-| Load   |    20.41 s | 1,000,991 |           |
+| Export |     4.52 s | 1,000,991 | 27.2 MiB |
+| Load   |     2.38 s | 1,000,991 |           |
 
 `bench/run.sh` seeds the data, slices one tenant, loads it into an empty
 database, and checks that the other tenant stayed behind. The method, the
@@ -176,7 +177,7 @@ Cross-engine movement is available in DB Slice Pro.
 make unit          # fast, no Docker
 make integration   # Postgres, MySQL, and ClickHouse in containers, plus the binary
 make test          # both
-make bench         # one million rows through export and load (needs Docker)
+make bench         # one million rows through export and load (native or Docker)
 make lint
 make build
 make ci

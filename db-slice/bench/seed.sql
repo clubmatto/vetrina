@@ -1,5 +1,7 @@
 -- A tenant with a million events, and a second tenant small enough to prove
 -- the slice leaves it behind.
+SET TIME ZONE 'UTC';
+
 CREATE TABLE tenants (
     id   BIGINT PRIMARY KEY,
     name TEXT NOT NULL,

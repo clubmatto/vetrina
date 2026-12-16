@@ -73,7 +73,9 @@ func seed(t *testing.T, ctx context.Context, dsn string) {
 			(100, 10, 1), (101, 10, 2), (102, 11, 1), (103, 99, 1)`,
 		`INSERT INTO events (id, order_id) VALUES (1000, 10), (1001, 99)`,
 		`CREATE TABLE notes (body text NOT NULL)`,
-		`INSERT INTO notes (body) SELECT 'note ' || g FROM generate_series(1, 1200) AS g`,
+		`INSERT INTO notes (body)
+		 SELECT CASE WHEN g = 1 THEN E'line1\nline2\tback\\slash' ELSE 'note ' || g END
+		 FROM generate_series(1, 1200) AS g`,
 	}
 
 	for _, statement := range statements {

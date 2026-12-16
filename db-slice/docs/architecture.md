@@ -87,8 +87,9 @@ writes format 2 only.
 
 ## Load
 
-- PostgreSQL loads in one transaction: create schemas and tables, insert rows,
-  add non-foreign constraints, add foreign keys, advance identity sequences.
+- PostgreSQL loads in one transaction: create schemas and tables, stream the
+  rows through one COPY per table, add non-foreign constraints, add foreign
+  keys, advance identity sequences.
 - MySQL DDL commits implicitly; non-foreign constraints are part of
   `CREATE TABLE`, foreign keys are added after the rows, and auto-increment
   counters advance with the inserted values. A failed MySQL load can leave
@@ -103,7 +104,9 @@ writes format 2 only.
   standalone sequences, extensions, or custom types.
 - A format 2 load verifies each Parquet file against the manifest: schema, row
   count, size, page CRCs, and the logical digest.
-- Rows go in batches that stay under the protocol's 30,000 parameter limit.
+- PostgreSQL streams each table through `transfer.BulkLoader` and COPY; MySQL
+  and ClickHouse insert in batches that stay under the protocol's 30,000
+  parameter limit.
 - A free loader refuses a bundle whose source engine differs from its target
   engine. `transfer.LoadOptions.AllowCrossEngine` is the seam the Pro layer
   uses.

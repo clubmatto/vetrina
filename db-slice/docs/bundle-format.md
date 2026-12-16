@@ -162,10 +162,11 @@ is a failure, never a partial load.
 ## Loading
 
 A same-engine load uses the source type and source extras. It creates schemas
-and tables, inserts rows in batches, adds primary, unique, check, and foreign
-key constraints in two passes, and advances identity sequences. Generated
-columns are recreated and not inserted. Identity columns marked `always` are
-reinserted with `OVERRIDING SYSTEM VALUE`.
+and tables, loads rows (PostgreSQL streams each table through COPY; the other
+engines insert in batches), adds primary, unique, check, and foreign key
+constraints in two passes, and advances identity sequences. Generated columns
+are recreated and not inserted. Identity columns marked `always` are reinserted
+with their bundle values.
 
 The engines differ in how much of that is transactional. PostgreSQL does it in
 one transaction. MySQL DDL commits implicitly, so its non-foreign constraints
