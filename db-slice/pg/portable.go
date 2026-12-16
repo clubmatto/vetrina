@@ -115,11 +115,11 @@ func baseTypeName(native string) string {
 		if open < 0 {
 			break
 		}
-		close := strings.Index(native[open:], ")")
-		if close < 0 {
+		end := strings.Index(native[open:], ")")
+		if end < 0 {
 			break
 		}
-		native = native[:open] + native[open+close+1:]
+		native = native[:open] + native[open+end+1:]
 	}
 
 	return strings.ToLower(strings.TrimSpace(native))
