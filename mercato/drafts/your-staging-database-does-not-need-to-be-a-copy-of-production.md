@@ -9,30 +9,36 @@ topics:
   - postgres
   - testing
   - open-source
-image: https://github.com/clubmatto/vetrina/blob/main/website/src/assets/writing/your-staging-database-does-not-need-to-be-a-copy-of-production.png
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/your-staging-database-does-not-need-to-be-a-copy-of-production.png
 ---
 
 ## Twitter
 
 Your staging database does not need to be a copy of production. Full copies are
-slow, fat, and leakier than they look. A slice keeps the rows a test needs and
-the parents and children that hold them together.
+slow, fat, and leakier than they look. A slice keeps the rows a test needs, with
+their parents and children.
 
-https://matto.club/writing/your-staging-database-does-not-need-to-be-a-copy-of-production/
+DB Slice cuts that slice.
+
+Check the product out here:
+https://matto.club/products/db-slice/
 
 ## LinkedIn
 
-A staging database built from production is easy to trust. It has the schema,
-the rows, and the relationships. It is also a second copy of production: slow to
-refresh, as big as the original, and full of customer rows the test never
-needed.
+Your staging database does not need to be a copy of production. Full copies are
+slow, fat, and leakier than they look.
 
-Most work needs a smaller window into that data. One tenant, one customer, one
-order. A useful subset keeps those rows and the parents and children they
-depend on, so the database still behaves like a real one.
+A full copy has every row, so it takes production-sized time to refresh and
+storage to keep. It also carries customer data the test never needed into an
+environment with different access rules.
 
-We built DB Slice to cut a slice that stays consistent. The article makes the
-case for subsets, including when a full copy is still the right call, and what
-we measured.
+Most work needs a smaller window into that data: one tenant, one customer, one
+order. A useful slice keeps those rows and the parents and children they depend
+on, so tests still run against a database with the right shape.
 
-Read it here: https://matto.club/writing/your-staging-database-does-not-need-to-be-a-copy-of-production/
+That is what DB Slice does. It follows foreign keys and loads the slice
+somewhere else. The free tool is open source and works within PostgreSQL,
+MySQL, and ClickHouse. Pro is paid and adds cross-engine loads, with a 15-day
+trial.
+
+Check the product out here: https://matto.club/products/db-slice/
