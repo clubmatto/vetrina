@@ -24,13 +24,14 @@ worth hiring, and wide enough that a buyer does not need a second vendor.
 
 The rule is **one deep spike, wide base**:
 
-- **The spike is AI tooling for developers.** It gets the hero, the diagnosis,
-  the three engagements, and the four numbers. It is the reason anyone clicks.
-- **The base is everything else we ship.** It gets one section, "The ground we
-  cover", one card per area, and every card ends in something a reader can open.
-  Go, Kotlin, TypeScript, SQL, OpenTofu, Kubernetes and Nix are in production
-  today. Data tools are three of our products, and Kube Shield, the operations one,
-  is next.
+- **The spike is AI tooling for developers.** It is the center node of the hero
+  graph and gets the diagnosis, the three engagements, and the four numbers. It
+  is the reason anyone clicks.
+- **The base is everything else we ship.** It gets the five branch nodes around
+  the center in the hero graph, then one section, "The ground we cover", with one
+  card per area. Every card ends in something a reader can open. Go, Kotlin,
+  TypeScript, SQL, OpenTofu, Kubernetes and Nix are in production today. Data
+  tools are three of our products, and Kube Shield, the operations one, is next.
 
 Two failure modes to avoid:
 
@@ -173,9 +174,22 @@ copy audit and the open decisions).
 
 ## How the page is built
 
-`website/src/consulting.liquid`, laid out like the product pages: a
-`.showcase-header`, then `.ds-section-title` sections. The section order is the
-argument, so keep it:
+`website/src/consulting.liquid` opens with a graph hero. The center node is AI
+(coding agents); the five branch buttons around it are Backend, Platform, Web,
+Mobile and Performance. Selecting a branch expands its detail nodes, connected
+by lines: backend services, SQL and the data tools; OpenTofu, Nix, Kubernetes
+and Jenkins; TypeScript, React, Eleventy, Vite and Go APIs; Kotlin
+Multiplatform, its three targets and Guido; queries, CI and agents.
+
+The edges are drawn by `website/src/assets/js/consulting-graph.ts` from the
+current layout, so they stay attached at any width. The detail nodes are in the
+HTML, hidden with `hidden` until `aria-expanded` opens the branch. Only one
+branch is open at a time, and Escape closes it. At 1100px and below the graph
+becomes a stacked grid with the detail nodes inline and the edges hidden.
+Motion (the orbit, the flowing edges and the node pulse) runs only under
+`prefers-reduced-motion: no-preference`.
+
+Below the hero, `.ds-section-title` sections carry the argument in this order:
 
 1. **Why agents stall**: three failures, each one a thing we can fix.
 2. **What we do**: the three engagements, in the order a team needs them.
@@ -187,10 +201,6 @@ argument, so keep it:
 5. **Numbers from our own work**: the proof, four items.
 6. **How it starts**: talk, audit, measure again.
 7. **The caveat and the CTA**: what it is not, what we promise, availability.
-
-The hero carries the breadth in two small ways: one clause of the lede ("so an
-engagement rarely stops at the agent") and a row of stack chips under the
-buttons. Both are facts, not claims, and they cost almost no vertical space.
 
 Styles live in `website/src/assets/css/consulting.css` and reuse the design
 system tokens. The person card is shared with `/about/` and lives in

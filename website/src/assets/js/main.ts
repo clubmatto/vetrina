@@ -1,4 +1,5 @@
 import "./browser";
+import { initConsultingGraph } from "./consulting-graph";
 import { initDownloadTabs } from "./downloads";
 import "./toc";
 
@@ -232,3 +233,4 @@ if (scrollDivider && whoWeAre && scrollArrow) {
 }
 
 initDownloadTabs();
+initConsultingGraph();

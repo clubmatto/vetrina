@@ -8,31 +8,176 @@ permalink: /consulting/
 eleventyExcludeFromCollections: true
 description: "Coding agents that work in your codebase, plus the two engineers who ship the rest: Go, Kotlin, TypeScript, data and infrastructure."
 ---
-<div class="showcase-header">
-  <div class="showcase-page-icon">{{ 'compass' | lucide }}</div>
-  <h1 class="showcase-page-title">Consulting</h1>
-  <p class="showcase-page-tagline">Coding agents that work in your codebase</p>
-  <p class="showcase-page-lede">
-    Most teams have tried a coding agent by now. Far fewer can point at a week where the agent did work they would have
-    paid for. The gap is rarely the model: it is the repo, the rules you hand the agent, the tools it can call, and the
-    loop that tells it whether it is right. We close that gap, and we measure the result. That is the deep end. We also
-    ship the rest of the stack, from Go and Kotlin to OpenTofu and Nix, so an engagement rarely stops at the agent.
-  </p>
-  <div class="ds-ctas">
-    <a href="/contact/" class="ds-btn ds-btn--primary">Tell us about your codebase</a>
-    <a href="/writing/how-coding-agents-work/" class="ds-btn ds-btn--secondary">Read how we work</a>
+<section class="consulting-hero" aria-labelledby="consulting-hero-title">
+  <div class="consulting-hero__intro">
+    <div class="consulting-hero__heading">
+      <p class="consulting-hero__eyebrow">Consulting</p>
+      <h1 class="consulting-hero__title" id="consulting-hero-title">
+        The agent at the center.<br>
+        The whole stack around it.
+      </h1>
+    </div>
+    <div class="consulting-hero__body">
+      <p class="consulting-hero__lede">
+        Coding agents are where we go deep. The work rarely stops there. Open a node to see the backend, platform,
+        mobile, web and performance ground we cover around it.
+      </p>
+      <div class="ds-ctas consulting-hero__ctas">
+        <a href="/contact/" class="ds-btn ds-btn--primary">Tell us about your codebase</a>
+        <a href="/writing/how-coding-agents-work/" class="ds-btn ds-btn--secondary">Read how we work</a>
+      </div>
+    </div>
   </div>
-  <div class="consulting-chips">
-    <span class="consulting-chips-label">Shipping in production:</span>
-    <span class="consulting-chip">Go</span>
-    <span class="consulting-chip">Kotlin</span>
-    <span class="consulting-chip">TypeScript</span>
-    <span class="consulting-chip">SQL</span>
-    <span class="consulting-chip">OpenTofu</span>
-    <span class="consulting-chip">Kubernetes</span>
-    <span class="consulting-chip">Nix</span>
+
+  <div
+    class="consulting-graph"
+    data-consulting-graph
+    role="group"
+    aria-label="The ground we cover around coding agents"
+    aria-describedby="consulting-graph-hint"
+  >
+    <div class="consulting-graph__canvas">
+      <svg class="consulting-graph__edges" aria-hidden="true" focusable="false"></svg>
+      <span class="consulting-graph__orbit" aria-hidden="true"></span>
+      <div class="consulting-graph__ai" aria-hidden="true">
+        <span class="consulting-graph__ai-label">AI</span>
+        <span class="consulting-graph__ai-sub">coding agents</span>
+      </div>
+      <p class="ds-sr-only" id="consulting-graph-hint">Select a node to see the ground we cover for that area.</p>
+      <p class="ds-sr-only" role="status" data-consulting-graph-status></p>
+
+      <div class="consulting-graph__branch" data-branch="backend" style="--x: 14%; --y: 20%">
+        <button
+          class="consulting-graph__node"
+          type="button"
+          aria-expanded="false"
+          aria-controls="consulting-details-backend"
+        >
+          <span class="consulting-graph__node-label">Backend</span>
+          <span class="consulting-graph__node-sub">Go · Kotlin · SQL</span>
+        </button>
+        <ul class="consulting-graph__details" id="consulting-details-backend" hidden>
+          <li class="consulting-graph__detail" style="--x: 10%; --y: 9%; --i: 0">
+            <span class="consulting-graph__detail-title">Backend services</span>
+            <span class="consulting-graph__detail-sub">Go · Kotlin</span>
+          </li>
+          <li class="consulting-graph__detail" style="--x: 33%; --y: 9%; --i: 1">
+            <span class="consulting-graph__detail-title">SQL</span>
+            <span class="consulting-graph__detail-sub">Postgres · MySQL · ClickHouse</span>
+          </li>
+          <li class="consulting-graph__detail" style="--x: 9%; --y: 43%; --i: 2">
+            <span class="consulting-graph__detail-title">Data tools</span>
+            <span class="consulting-graph__detail-sub">FakeData · DB Diff · DB Slice</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="consulting-graph__branch" data-branch="platform" style="--x: 84%; --y: 19%">
+        <button
+          class="consulting-graph__node"
+          type="button"
+          aria-expanded="false"
+          aria-controls="consulting-details-platform"
+        >
+          <span class="consulting-graph__node-label">Platform</span>
+          <span class="consulting-graph__node-sub">OpenTofu · Kubernetes · Nix</span>
+        </button>
+        <ul class="consulting-graph__details" id="consulting-details-platform" hidden>
+          <li class="consulting-graph__detail" style="--x: 69%; --y: 7%; --i: 0">
+            <span class="consulting-graph__detail-title">OpenTofu · Nix</span>
+            <span class="consulting-graph__detail-sub">machines and dev environments</span>
+          </li>
+          <li class="consulting-graph__detail" style="--x: 91%; --y: 7%; --i: 1">
+            <span class="consulting-graph__detail-title">Kubernetes</span>
+            <span class="consulting-graph__detail-sub">k3s clusters</span>
+          </li>
+          <li class="consulting-graph__detail" style="--x: 91%; --y: 38%; --i: 2">
+            <span class="consulting-graph__detail-title">Jenkins</span>
+            <span class="consulting-graph__detail-sub">7m41s to 13s</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="consulting-graph__branch" data-branch="web" style="--x: 86%; --y: 55%">
+        <button
+          class="consulting-graph__node"
+          type="button"
+          aria-expanded="false"
+          aria-controls="consulting-details-web"
+        >
+          <span class="consulting-graph__node-label">Web</span>
+          <span class="consulting-graph__node-sub">TypeScript · React · Go</span>
+        </button>
+        <ul class="consulting-graph__details" id="consulting-details-web" hidden>
+          <li class="consulting-graph__detail" style="--x: 68%; --y: 37%; --i: 0">
+            <span class="consulting-graph__detail-title">TypeScript · React</span>
+            <span class="consulting-graph__detail-sub">frontends</span>
+          </li>
+          <li class="consulting-graph__detail" style="--x: 68%; --y: 62%; --i: 1">
+            <span class="consulting-graph__detail-title">Eleventy · Vite</span>
+            <span class="consulting-graph__detail-sub">matto.club · whatsmylocal.ai</span>
+          </li>
+          <li class="consulting-graph__detail" style="--x: 81%; --y: 82%; --i: 2">
+            <span class="consulting-graph__detail-title">Go APIs</span>
+            <span class="consulting-graph__detail-sub">the content board</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="consulting-graph__branch" data-branch="mobile" style="--x: 62%; --y: 84%">
+        <button
+          class="consulting-graph__node"
+          type="button"
+          aria-expanded="false"
+          aria-controls="consulting-details-mobile"
+        >
+          <span class="consulting-graph__node-label">Mobile</span>
+          <span class="consulting-graph__node-sub">Kotlin Multiplatform</span>
+        </button>
+        <ul class="consulting-graph__details" id="consulting-details-mobile" hidden>
+          <li class="consulting-graph__detail" style="--x: 44%; --y: 77%; --i: 0">
+            <span class="consulting-graph__detail-title">Kotlin Multiplatform</span>
+            <span class="consulting-graph__detail-sub">one codebase</span>
+          </li>
+          <li class="consulting-graph__detail" style="--x: 44%; --y: 92%; --i: 1">
+            <span class="consulting-graph__detail-title">Android · iOS · Windows</span>
+            <span class="consulting-graph__detail-sub">three targets</span>
+          </li>
+          <li class="consulting-graph__detail" style="--x: 82%; --y: 90%; --i: 2">
+            <span class="consulting-graph__detail-title">Guido</span>
+            <span class="consulting-graph__detail-sub">race engineer app</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="consulting-graph__branch" data-branch="performance" style="--x: 14%; --y: 68%">
+        <button
+          class="consulting-graph__node"
+          type="button"
+          aria-expanded="false"
+          aria-controls="consulting-details-performance"
+        >
+          <span class="consulting-graph__node-label">Performance</span>
+          <span class="consulting-graph__node-sub">queries · CI · agents</span>
+        </button>
+        <ul class="consulting-graph__details" id="consulting-details-performance" hidden>
+          <li class="consulting-graph__detail" style="--x: 10%; --y: 52%; --i: 0">
+            <span class="consulting-graph__detail-title">Queries</span>
+            <span class="consulting-graph__detail-sub">444MB read to 28MB</span>
+          </li>
+          <li class="consulting-graph__detail" style="--x: 33%; --y: 57%; --i: 1">
+            <span class="consulting-graph__detail-title">CI</span>
+            <span class="consulting-graph__detail-sub">7m41s to 13s</span>
+          </li>
+          <li class="consulting-graph__detail" style="--x: 30%; --y: 86%; --i: 2">
+            <span class="consulting-graph__detail-title">Agents</span>
+            <span class="consulting-graph__detail-sub">11s faster with four sub-agents</span>
+          </li>
+        </ul>
+      </div>
+    </div>
   </div>
-</div>
+</section>
 
 <h2 class="ds-section-title">Why agents stall</h2>
 

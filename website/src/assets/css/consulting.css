@@ -1,6 +1,541 @@
-/* Consulting page. The layout follows the product pages: a showcase header,
-   then sections separated by .ds-section-title, so the page reads as part of
-   the same site. Everything here is content-specific, no new tokens. */
+/* Consulting page. The hero is a map: coding agents in the middle, the ground
+   we cover around it. The other sections keep the product-page rhythm, with
+   .ds-section-title setting them apart. Everything here is content-specific,
+   no new tokens. */
+
+.consulting-hero {
+  margin: 0 0 var(--ds-space-4);
+}
+
+.consulting-hero__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--ds-space-8);
+  align-items: start;
+  margin: 0 0 var(--ds-space-6);
+}
+
+.consulting-hero__eyebrow {
+  margin: 0 0 var(--ds-space-2);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--ds-text-secondary);
+  opacity: 1;
+}
+
+.consulting-hero__title {
+  margin: 0;
+  font-family: var(--ds-font-sans);
+  font-size: clamp(2rem, 3.8vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  background: var(--ds-gradient-text);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.consulting-hero__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.consulting-hero__lede {
+  margin: 0 0 var(--ds-space-4);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-base);
+  line-height: 1.65;
+  color: var(--ds-text-secondary);
+  opacity: 1;
+  text-wrap: pretty;
+}
+
+.consulting-hero__ctas {
+  gap: var(--ds-space-3);
+  justify-content: flex-start;
+}
+
+.consulting-hero__ctas .ds-btn {
+  padding: var(--ds-space-3) var(--ds-space-4);
+  font-size: var(--ds-text-sm);
+}
+
+.consulting-graph {
+  position: relative;
+}
+
+.consulting-graph__canvas {
+  position: relative;
+  aspect-ratio: 1200 / 430;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  overflow: hidden;
+  isolation: isolate;
+  background-color: color-mix(in srgb, var(--ds-surface) 68%, transparent);
+  background-image:
+    radial-gradient(
+      ellipse at 50% 50%,
+      color-mix(in srgb, var(--ds-gradient-4) 14%, transparent) 0,
+      transparent 58%
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--ds-border) 70%, transparent) 1px,
+      transparent 1.5px
+    );
+  background-size:
+    auto,
+    22px 22px;
+}
+
+.consulting-graph__edges {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.consulting-graph__edge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--cg-accent) 48%, var(--ds-border));
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 3 7;
+  opacity: 0.75;
+  transition:
+    opacity var(--ds-transition),
+    stroke-width var(--ds-transition);
+}
+
+.consulting-graph__edge.is-active {
+  stroke: var(--cg-accent);
+  stroke-width: 1.8;
+  opacity: 1;
+}
+
+.consulting-graph__edge--detail {
+  stroke: color-mix(in srgb, var(--cg-accent) 65%, var(--ds-border));
+  stroke-width: 1.2;
+  opacity: 0.85;
+}
+
+.consulting-graph__branch[data-branch="backend"],
+.consulting-graph__edge[data-branch="backend"] {
+  --cg-accent: var(--ds-gradient-1);
+}
+
+.consulting-graph__branch[data-branch="platform"],
+.consulting-graph__edge[data-branch="platform"] {
+  --cg-accent: var(--ds-gradient-2);
+}
+
+.consulting-graph__branch[data-branch="web"],
+.consulting-graph__edge[data-branch="web"] {
+  --cg-accent: var(--ds-gradient-5);
+}
+
+.consulting-graph__branch[data-branch="mobile"],
+.consulting-graph__edge[data-branch="mobile"] {
+  --cg-accent: var(--ds-gradient-4);
+}
+
+.consulting-graph__branch[data-branch="performance"],
+.consulting-graph__edge[data-branch="performance"] {
+  --cg-accent: var(--ds-gradient-3);
+}
+
+.consulting-graph__orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: min(34%, 390px);
+  aspect-ratio: 1;
+  border: 1px dashed color-mix(in srgb, var(--ds-gradient-4) 26%, transparent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.consulting-graph__orbit::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--ds-gradient-4);
+  box-shadow: 0 0 12px var(--ds-gradient-4);
+}
+
+.consulting-graph__ai {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  width: clamp(92px, 10%, 124px);
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--ds-surface), var(--ds-surface)) padding-box,
+    var(--ds-gradient-text) border-box;
+  box-shadow:
+    0 0 0 8px color-mix(in srgb, var(--ds-gradient-4) 10%, transparent),
+    0 0 42px color-mix(in srgb, var(--ds-gradient-4) 26%, transparent),
+    var(--ds-shadow-md);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.consulting-graph__ai::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border: 1px solid color-mix(in srgb, var(--ds-gradient-4) 50%, transparent);
+  border-radius: 50%;
+  opacity: 0.4;
+}
+
+.consulting-graph__ai-label {
+  font-family: var(--ds-font-sans);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  background: var(--ds-gradient-text);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.consulting-graph__ai-sub {
+  font-family: var(--ds-font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--ds-text-secondary);
+}
+
+.consulting-graph__branch {
+  display: contents;
+}
+
+.consulting-graph__node {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  padding: var(--ds-space-2) 1.8rem var(--ds-space-2) 1rem;
+  border: 1px solid color-mix(in srgb, var(--cg-accent) 42%, var(--ds-border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+  color: var(--ds-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(6px);
+  transition:
+    border-color var(--ds-transition),
+    background var(--ds-transition),
+    box-shadow var(--ds-transition),
+    opacity var(--ds-transition);
+}
+
+.consulting-graph__node:hover,
+.consulting-graph__node:focus-visible {
+  border-color: var(--cg-accent);
+  background: color-mix(in srgb, var(--cg-accent) 14%, var(--ds-surface));
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--cg-accent) 22%, transparent);
+}
+
+.consulting-graph--has-active
+  .consulting-graph__branch:not(.is-active)
+  .consulting-graph__node {
+  opacity: 0.55;
+}
+
+.consulting-graph--has-active
+  .consulting-graph__branch:not(.is-active)
+  .consulting-graph__node:hover,
+.consulting-graph--has-active
+  .consulting-graph__branch:not(.is-active)
+  .consulting-graph__node:focus-visible {
+  opacity: 1;
+}
+
+.consulting-graph__branch.is-active .consulting-graph__node {
+  border-color: var(--cg-accent);
+  background: color-mix(in srgb, var(--cg-accent) 16%, var(--ds-surface));
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--cg-accent) 14%, transparent),
+    var(--ds-shadow-sm);
+}
+
+.consulting-graph__node-label {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--ds-text);
+}
+
+.consulting-graph__node-sub {
+  font-family: var(--ds-font-sans);
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: var(--ds-text-secondary);
+  white-space: nowrap;
+}
+
+.consulting-graph__node::after {
+  content: "+" / "";
+  position: absolute;
+  top: 50%;
+  right: 0.65rem;
+  font-family: var(--ds-font-mono);
+  font-size: 0.9rem;
+  line-height: 1;
+  color: var(--ds-text-muted);
+  transform: translateY(-50%);
+  transition:
+    transform var(--ds-transition),
+    color var(--ds-transition);
+}
+
+.consulting-graph__node[aria-expanded="true"]::after {
+  color: var(--cg-accent);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.consulting-graph__details {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.consulting-graph__details[hidden] {
+  display: none !important;
+}
+
+.consulting-graph__detail {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: max-content;
+  max-width: 15rem;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid color-mix(in srgb, var(--cg-accent) 44%, var(--ds-border));
+  border-left: 2px solid var(--cg-accent);
+  border-radius: var(--ds-radius-md);
+  background: color-mix(in srgb, var(--ds-surface) 94%, transparent);
+  box-shadow: var(--ds-shadow-sm);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+}
+
+.consulting-graph__detail-title {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ds-text);
+}
+
+.consulting-graph__detail-sub {
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-xs);
+  line-height: 1.4;
+  color: var(--ds-text-secondary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .consulting-graph__orbit {
+    animation: consulting-graph-orbit 64s linear infinite;
+  }
+
+  .consulting-graph__edge {
+    animation: consulting-graph-flow 28s linear infinite;
+  }
+
+  .consulting-graph__edge--detail {
+    animation-duration: 20s;
+  }
+
+  .consulting-graph__ai::before {
+    animation: consulting-ai-breathe 4s ease-in-out infinite;
+  }
+
+  .consulting-graph__details:not([hidden]) .consulting-graph__detail {
+    animation: consulting-detail-in 0.28s ease both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+}
+
+@keyframes consulting-graph-orbit {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes consulting-graph-flow {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes consulting-ai-breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes consulting-detail-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1100px) {
+  .consulting-hero__intro {
+    grid-template-columns: 1fr;
+    gap: var(--ds-space-4);
+    align-items: start;
+  }
+
+  .consulting-hero__lede {
+    max-width: 60ch;
+  }
+
+  .consulting-graph__canvas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-space-2);
+    aspect-ratio: auto;
+    padding: var(--ds-space-5) var(--ds-space-4);
+  }
+
+  .consulting-graph__edges,
+  .consulting-graph__orbit {
+    display: none;
+  }
+
+  .consulting-graph__ai {
+    position: relative;
+    left: auto;
+    top: auto;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 96px;
+    margin-bottom: var(--ds-space-3);
+    transform: none;
+  }
+
+  .consulting-graph__branch {
+    display: block;
+  }
+
+  .consulting-graph__branch[data-branch="performance"] {
+    grid-column: 1 / -1;
+  }
+
+  .consulting-graph__branch.is-active {
+    grid-column: 1 / -1;
+  }
+
+  .consulting-graph__node {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    padding: var(--ds-space-3) 2rem var(--ds-space-3) var(--ds-space-4);
+    transform: none;
+  }
+
+  .consulting-graph__node-sub {
+    white-space: normal;
+  }
+
+  .consulting-graph__details {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    margin-top: var(--ds-space-2);
+    pointer-events: auto;
+  }
+
+  .consulting-graph__detail {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    max-width: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .consulting-hero__ctas {
+    width: 100%;
+  }
+
+  .consulting-hero__ctas .ds-btn {
+    width: 100%;
+  }
+
+  .consulting-graph__canvas {
+    grid-template-columns: 1fr;
+  }
+
+  .consulting-graph__branch[data-branch="performance"] {
+    grid-column: auto;
+  }
+}
 
 .consulting-lede {
   max-width: 72ch;
@@ -241,35 +776,6 @@
   .consulting-stats {
     grid-template-columns: 1fr;
   }
-}
-
-/* The hero stack row. One line of chips is the fastest way to say
-   "polyglot" without a paragraph about it. */
-.consulting-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ds-space-2);
-  margin-top: var(--ds-space-6);
-}
-
-.consulting-chips-label {
-  margin-right: var(--ds-space-1);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-text-xs);
-  letter-spacing: 0.04em;
-  color: var(--ds-text-muted);
-}
-
-.consulting-chip {
-  padding: 0.2rem 0.6rem;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-full);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-text-xs);
-  color: var(--ds-text-secondary);
-  background: var(--ds-surface);
 }
 
 /* The ground we cover: one full-width card for the deep specialism, four
