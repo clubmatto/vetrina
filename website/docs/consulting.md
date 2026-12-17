@@ -25,8 +25,8 @@ worth hiring, and wide enough that a buyer does not need a second vendor.
 The rule is **one deep spike, wide base**:
 
 - **The spike is AI tooling for developers.** It is the center node of the hero
-  graph and gets the diagnosis, the three engagements, and the four numbers. It
-  is the reason anyone clicks.
+  graph and the first, full-width card in "The ground we cover". It is the
+  reason anyone clicks.
 - **The base is everything else we ship.** It gets the five branch nodes around
   the center in the hero graph, then one section, "The ground we cover", with one
   card per area. Every card ends in something a reader can open. Go, Kotlin,
@@ -191,16 +191,13 @@ Motion (the orbit, the flowing edges and the node pulse) runs only under
 
 Below the hero, `.ds-section-title` sections carry the argument in this order:
 
-1. **Why agents stall**: three failures, each one a thing we can fix.
-2. **What we do**: the three engagements, in the order a team needs them.
-3. **The ground we cover**: one full-width card for the spike, four cards for the
+1. **The ground we cover**: one full-width card for the spike, four cards for the
    base, each ending in a link. The asymmetry is deliberate: it is the section
    that says "we are not a one-trick team" without saying it.
-4. **When the tooling is not the problem**: the leadership work, with the two
+2. **When the tooling is not the problem**: the leadership work, with the two
    founders and their history.
-5. **Numbers from our own work**: the proof, four items.
-6. **How it starts**: talk, audit, measure again.
-7. **The caveat and the CTA**: what it is not, what we promise, availability.
+3. **How it starts**: talk, audit, measure again.
+4. **The caveat and the CTA**: what it is not, what we promise, availability.
 
 Styles live in `website/src/assets/css/consulting.css` and reuse the design
 system tokens. The person card is shared with `/about/` and lives in
