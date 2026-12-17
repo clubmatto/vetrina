@@ -64,6 +64,17 @@ order. Platform-specific titles and copy live inside their sections; the frontma
 `title` is the post's working title. Published files keep the sections — they are the
 record of what actually ran on each platform.
 
+## Copy-Paste Formatting
+
+Do not hard-wrap paragraphs. Write each paragraph on one physical line and separate
+paragraphs with a blank line. Markdown renders either form the same, but a manual
+wrap turns into a stray line break when copied into X or LinkedIn.
+
+Keep thread headings (`### n`) separate from the text and leave a blank line before a
+standalone URL. Lists keep one item per line.
+
+`scripts/invariants.py` rejects hard-wrapped paragraphs and list items.
+
 ## Frontmatter Schema
 
 Every file must start with YAML frontmatter, and the schema is the same for drafts and
@@ -186,7 +197,7 @@ See [docs/demos.md](../docs/demos.md) for the full VHS workflow.
 
 `scripts/invariants.py` checks the Marketing board against this directory. It compares
 published cards with post files, drafts with their cards, slot dates, local image
-assets, and tweet length.
+assets, tweet length, and hard-wrapped social copy.
 
 ```bash
 python3 mercato/scripts/invariants.py

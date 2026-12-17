@@ -18,6 +18,7 @@ mandatory, urllib's TLS fingerprint gets blocked), then checks:
   5. due-date hygiene: nothing overdue in editing/review/ready, nothing due
      today or earlier still in ideas/drafting
   6. every tweet in a Twitter section fits in 280 chars with links as 23
+  7. social copy is not hard-wrapped: each paragraph stays on one physical line
 
 Exits non-zero if anything violates, so it can run unattended.
 """
@@ -70,6 +71,59 @@ def fetch_board():
             return json.loads(r.stdout[:-3], strict=False)["data"]
     sys.exit("could not fetch the board (auth or network)")
     return []
+
+
+def hard_wrap_violations(text):
+    """Find paragraphs and list items in channel sections that span lines.
+
+    Markdown renders a soft wrap as a space, but the newline survives a copy
+    and paste into X or LinkedIn. Channel copy uses one physical line per
+    paragraph, with blank lines between paragraphs. Thread headings, hashtag
+    blocks, and one-item-per-line lists are structure, not wrapping.
+    """
+    lines = text.splitlines()
+    violations = []
+    in_channels = False
+    block = []
+    start = 0
+
+    def check(block, start):
+        first = block[0].lstrip()
+        if first.startswith("### ") or first == "---":
+            return []
+        if all(line.lstrip().startswith("#") for line in block):
+            return []
+        if re.match(r"^\s*[-*+] ", block[0]):
+            return [
+                f"hard-wrapped list item at line {start + offset}"
+                for offset, line in enumerate(block[1:], 1)
+                if not re.match(r"^\s*[-*+] ", line)
+            ]
+        if len(block) > 1:
+            return [f"hard-wrapped paragraph at line {start}"]
+        return []
+
+    for number, line in enumerate(lines, 1):
+        if line.startswith("## "):
+            if block:
+                violations.extend(check(block, start))
+                block = []
+            in_channels = True
+            continue
+        if not in_channels:
+            continue
+        if not line.strip():
+            if block:
+                violations.extend(check(block, start))
+                block = []
+        else:
+            if not block:
+                start = number
+            block.append(line)
+    if block:
+        violations.extend(check(block, start))
+
+    return violations
 
 
 def main():
@@ -162,6 +216,10 @@ def main():
             n = len(re.sub(r"https?://\S+", "x" * 23, tweet))
             if n > 280:
                 viol.append(f"tweet over 280 ({n}): {f.name} #{i}")
+
+    for f in posts + drafts:
+        for v in hard_wrap_violations(f.read_text()):
+            viol.append(f"{v}: {f.name}")
 
     if viol:
         print("\n".join("VIOLATION: " + v for v in viol))

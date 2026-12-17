@@ -58,4 +58,5 @@ Our harness caught it and said so. But the chances one goes unnoticed on either 
 The mechanics behind this, in two deep dives:
 
 https://matto.club/writing/how-coding-agents-work/tools/
+
 https://matto.club/writing/how-coding-agents-work/permissions/

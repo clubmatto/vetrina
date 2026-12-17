@@ -17,8 +17,11 @@ I've archived lucapette/fakedata and the project now lives at Club Matto part of
 The rewrite brings significant UI/UX improvements:
 
 - Column spec syntax: name:generator[:options]
+
 - Country-specific generators: phone_it, city_de, state_us
+
 - Deterministic seeding
+
 - and many other little things
 
 Docs: https://lnkd.in/dcPd5vSu

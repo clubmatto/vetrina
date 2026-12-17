@@ -13,8 +13,7 @@ topics:
 
 Most "agent frameworks" are a loop and a for-loop.
 
-We read ten open-source coding agents: behind every framework sits the same
-few-dozen-line loop. Model call, tool result, repeat.
+We read ten open-source coding agents: behind every framework sits the same few-dozen-line loop. Model call, tool result, repeat.
 
 The loop is always the same. You're paying for everything around it.
 
@@ -24,14 +23,9 @@ https://matto.club/writing/how-coding-agents-work/a-comparative-analysis/
 
 Most "agent frameworks" are a loop with a for-loop inside.
 
-We read ten open-source coding agents for a comparative analysis, and behind
-every framework sits the same few-dozen-line loop: model call, tool result,
-repeat. A system prompt, some tools, a context window, a way to compact it.
-The differences are in the decisions, not the skeleton.
+We read ten open-source coding agents for a comparative analysis, and behind every framework sits the same few-dozen-line loop: model call, tool result, repeat. A system prompt, some tools, a context window, a way to compact it. The differences are in the decisions, not the skeleton.
 
-That's the take: the loop is always the same. When you adopt a framework, you're
-paying for everything around it — and when you build your own, you're not
-building as much as you think.
+That's the take: the loop is always the same. When you adopt a framework, you're paying for everything around it — and when you build your own, you're not building as much as you think.
 
 Read it here: https://matto.club/writing/how-coding-agents-work/a-comparative-analysis/
 

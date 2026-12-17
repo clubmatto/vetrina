@@ -15,13 +15,11 @@ video: https://github.com/clubmatto/vetrina/blob/main/website/src/assets/product
 
 ✨We keep getting good feedback on Bookmarks, so we keep improving it.✨
 
-Save the page you are reading from the toolbar, the web app, or your phone,
-and find it again with tags you type as you go.
+Save the page you are reading from the toolbar, the web app, or your phone, and find it again with tags you type as you go.
 
 ### 2
 
-This past week: API tokens for your scripts and CLIs (Pro), and an Android
-install path you can actually find.
+This past week: API tokens for your scripts and CLIs (Pro), and an Android install path you can actually find.
 
 Free to use: https://bookmarks.matto.club
 
@@ -29,15 +27,10 @@ Free to use: https://bookmarks.matto.club
 
 ✨We keep getting good feedback on Bookmarks, so we keep improving it.✨
 
-You save the page you are reading from the toolbar, the web app, or your
-phone, and find it again with tags you type as you go. The toolbar and
-bookmarks.matto.club read the same account and the same library.
+You save the page you are reading from the toolbar, the web app, or your phone, and find it again with tags you type as you go. The toolbar and bookmarks.matto.club read the same account and the same library.
 
-This past week we added two things people asked for: API tokens so your
-scripts and CLIs can talk to Bookmarks (Pro), and an Android install path you
-can actually find.
+This past week we added two things people asked for: API tokens so your scripts and CLIs can talk to Bookmarks (Pro), and an Android install path you can actually find.
 
-An account is free to create, and there is no password: the sign-in link
-arrives by email.
+An account is free to create, and there is no password: the sign-in link arrives by email.
 
 Check it out: https://bookmarks.matto.club

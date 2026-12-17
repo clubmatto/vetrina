@@ -3,7 +3,6 @@ title: "DB Slice is live"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-15
 topics:
   - db-slice
   - open-source
@@ -18,21 +17,15 @@ video: https://github.com/clubmatto/vetrina/blob/main/assets/vhs/db-slice/basic-
 
 🚀 DB Slice is live 🚀
 
-Name a table and a predicate. DB Slice extracts those rows, every parent they
-point at, and the children to the depth you choose, then loads them into
-another database. The slice arrives with its foreign keys intact.
+Name a table and a predicate. DB Slice extracts those rows, every parent they point at, and the children to the depth you choose, then loads them into another database. The slice arrives with its foreign keys intact.
 
 ### 2
 
-We like data tools that do one thing well. Use DB Slice to reproduce one
-tenant in staging, debug what a customer sees, or give a test run real rows. It
-works within PostgreSQL, MySQL, and ClickHouse.
+We like data tools that do one thing well. Use DB Slice to reproduce one tenant in staging, debug what a customer sees, or give a test run real rows. It works within PostgreSQL, MySQL, and ClickHouse.
 
 ### 3
 
-We ❤️ open source, so the core tooling is MIT licensed. DB Slice Pro is paid
-and crosses engines. It maps types between PostgreSQL, MySQL, and ClickHouse,
-and refuses a type it cannot carry. Pro has a 15-day trial, no card required.
+We ❤️ open source, so the core tooling is MIT licensed. DB Slice Pro is paid and crosses engines. It maps types between PostgreSQL, MySQL, and ClickHouse, and refuses a type it cannot carry. Pro has a 15-day trial, no card required.
 
 https://matto.club/products/db-slice/
 

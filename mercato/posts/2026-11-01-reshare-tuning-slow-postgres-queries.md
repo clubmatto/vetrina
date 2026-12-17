@@ -13,26 +13,18 @@ topics:
 
 ## Twitter
 
-We wrote this a few months ago and it's still our favorite way to hunt query
-performance: 5M realistic order lines into Postgres with one command, then
-EXPLAIN ANALYZE until the query is fast.
+We wrote this a few months ago and it's still our favorite way to hunt query performance: 5M realistic order lines into Postgres with one command, then EXPLAIN ANALYZE until the query is fast.
 
-Slow queries are conceptually simple. The hard part is realistic data to
-reason about.
+Slow queries are conceptually simple. The hard part is realistic data to reason about.
 
 https://matto.club/writing/tuning-slow-postgres-queries-with-fakedata-pro/
 
 ## LinkedIn
 
-Slow queries are conceptually simple: find the slowest piece, make it faster,
-repeat.
+Slow queries are conceptually simple: find the slowest piece, make it faster, repeat.
 
-A few months ago we wrote one of our favorite pieces of practical content: how
-to tune a slow Postgres query when you don't have production data lying
-around.
+A few months ago we wrote one of our favorite pieces of practical content: how to tune a slow Postgres query when you don't have production data lying around.
 
-The hard part is having realistic data to reason about. In the article 
-generate five million realistic order lines into Postgres with a single
-command, then walk through EXPLAIN ANALYZE until the query is fast.
+The hard part is having realistic data to reason about. In the article generate five million realistic order lines into Postgres with a single command, then walk through EXPLAIN ANALYZE until the query is fast.
 
 Read it here: https://matto.club/writing/tuning-slow-postgres-queries-with-fakedata-pro/

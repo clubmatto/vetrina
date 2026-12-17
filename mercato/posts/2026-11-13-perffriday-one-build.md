@@ -54,7 +54,6 @@ The typical fix is to break projects apart and give each of them its own Jenkins
 
 No solution then? Not quite.
 
-`--continue` keeps independent projects going after a failure, though only because the graph already knows which work
-belongs to which project. A publish task is skipped unless its own project's check passed, so the failing project stays unpushed and the others ship.
+`--continue` keeps independent projects going after a failure, though only because the graph already knows which work belongs to which project. A publish task is skipped unless its own project's check passed, so the failing project stays unpushed and the others ship.
 
 Next Friday: the OOM kill dressed like a test failure. We post one measured CI fix every Friday, numbers included, so give us a follow and the next one will find you.

@@ -12,8 +12,7 @@ topics:
 
 ## Twitter
 
-Before a new open-source project gets a line of code, it passes one test: are we
-user zero? A tool we will run ourselves, weekly, on real work.
+Before a new open-source project gets a line of code, it passes one test: are we user zero? A tool we will run ourselves, weekly, on real work.
 
 The latest version of fakedata and the brand new ai-kit started that way.
 

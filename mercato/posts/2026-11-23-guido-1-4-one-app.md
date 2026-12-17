@@ -41,8 +41,7 @@ EVO joins the beta! And yes we're always looking for more testers!
 
 EVO is the newest sim we integrated so if something disagrees with the game's HUD, tell us!
 
-We also simplified the structure of our little suite of programs. Now it's 
-just Guido on PC and on your phone! As long as you're on 1.4 you're good!
+We also simplified the structure of our little suite of programs. Now it's just Guido on PC and on your phone! As long as you're on 1.4 you're good!
 
 Closed beta and free, on Android and TestFlight. If you race EVO, you're exactly who we want testing this.
 

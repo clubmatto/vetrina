@@ -14,9 +14,7 @@ topics:
 
 📢 How coding agents work, deep dive: Compaction 📢
 
-Every agent compacts the same way: trigger early, prune first, keep the tail,
-summarize the rest. The math converges, the philosophy doesn't. No algorithm
-wins.
+Every agent compacts the same way: trigger early, prune first, keep the tail, summarize the rest. The math converges, the philosophy doesn't. No algorithm wins.
 
 https://matto.club/writing/how-coding-agents-work/how-compaction-works/
 
@@ -24,13 +22,8 @@ https://matto.club/writing/how-coding-agents-work/how-compaction-works/
 
 📢 How coding agents work, deep dive: Compaction 📢
 
-Every agent eventually runs out of context window. We read ten open-source
-agents to see how they squeeze a conversation back under budget: when they
-trigger, what they keep, what they summarize.
+Every agent eventually runs out of context window. We read ten open-source agents to see how they squeeze a conversation back under budget: when they trigger, what they keep, what they summarize.
 
-The numbers all converge. The philosophy doesn't. What the summary preserves,
-whether the squeeze is recoverable, whether the record survives: that's where
-the ten differ. So which algorithm wins? None of them.
+The numbers all converge. The philosophy doesn't. What the summary preserves, whether the squeeze is recoverable, whether the record survives: that's where the ten differ. So which algorithm wins? None of them.
 
-Read it
-here: https://matto.club/writing/how-coding-agents-work/how-compaction-works/
+Read it here: https://matto.club/writing/how-coding-agents-work/how-compaction-works/

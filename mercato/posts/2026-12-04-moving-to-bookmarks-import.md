@@ -13,9 +13,7 @@ video: https://github.com/clubmatto/vetrina/blob/main/assets/posts/bookmarks-imp
 
 ✨ The importer now reads the formats your old app exports. ✨
 
-Browser HTML, CSV, and JSON backups from Pinboard, Linkding or
-Firefox. Folders arrive as nested tags, wrappers like "Bookmarks bar"
-are dropped, and nothing is written before you confirm.
+Browser HTML, CSV, and JSON backups from Pinboard, Linkding or Firefox. Folders arrive as nested tags, wrappers like "Bookmarks bar" are dropped, and nothing is written before you confirm.
 
 https://bookmarks.matto.club
 
@@ -23,16 +21,10 @@ https://bookmarks.matto.club
 
 ✨ The importer now reads the formats your old app exports. ✨
 
-Importing bookmarks used to require a CSV in one exact shape. We
-improved the importer, and it now reads the exports people actually
-have: the HTML file every browser writes, CSV, and JSON backups from
-Pinboard, Linkding or Firefox.
+Importing bookmarks used to require a CSV in one exact shape. We improved the importer, and it now reads the exports people actually have: the HTML file every browser writes, CSV, and JSON backups from Pinboard, Linkding or Firefox.
 
-Folders come with you as nested tags. A bookmark filed under dev/go
-arrives tagged dev/go. If a CSV header has no URL column, the importer
-asks you to map the columns instead of failing.
+Folders come with you as nested tags. A bookmark filed under dev/go arrives tagged dev/go. If a CSV header has no URL column, the importer asks you to map the columns instead of failing.
 
-Nothing is written until you confirm: the preview shows the format, the
-bookmark count, the tags and any duplicates first.
+Nothing is written until you confirm: the preview shows the format, the bookmark count, the tags and any duplicates first.
 
 Check it out: https://bookmarks.matto.club

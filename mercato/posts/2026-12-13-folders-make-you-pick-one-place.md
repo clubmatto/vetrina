@@ -21,13 +21,12 @@ So here's a quick reminder of how we think about it.
 
 Folders make you pick one place for a link. Tags don't.
 
-Save a link about Go testing. It belongs under dev, under reading, and under the
-client it is for. Type dev/go/testing. One tag, and dev shows everything under
-it.
+Save a link about Go testing. It belongs under dev, under reading, and under the client it is for. Type dev/go/testing. One tag, and dev shows everything under it.
 
 ### 3
 
 Try it out, it's free:
+
 https://bookmarks.matto.club
 
 ## LinkedIn

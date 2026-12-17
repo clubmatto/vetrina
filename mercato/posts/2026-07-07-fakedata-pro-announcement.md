@@ -19,8 +19,11 @@ This is why we wrote FakeData Pro: point the CLI to your database, and in one co
 Some of the included batteries:
 
 - deterministic seeding
+
 - foreign key integrity
+
 - dry run mode
+
 - sensible default with straightforward customisation
 
 FakeData Pro supports MySql, PostgreSQL, and sqlite. More to come soon so stay tuned!
