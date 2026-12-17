@@ -29,7 +29,7 @@ The rule is **one deep spike, wide base**:
 - **The base is everything else we ship.** It gets one section, "The ground we
   cover", one card per area, and every card ends in something a reader can open.
   Go, Kotlin, TypeScript, SQL, OpenTofu, Kubernetes and Nix are in production
-  today. Data tools are two of our products, and Kube Shield, the operations one,
+  today. Data tools are three of our products, and Kube Shield, the operations one,
   is next.
 
 Two failure modes to avoid:
@@ -81,19 +81,19 @@ Two rules for this table:
 
 Everything we are allowed to say, and where it is checkable:
 
-| Claim                                                                                                | Source                                                              |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Ten open-source coding agents read through the same five components                                  | `/writing/how-coding-agents-work/a-comparative-analysis/`           |
-| A coding agent built in five versions: loop, tools, permissions, compaction, sessions                | `/writing/how-coding-agents-work/building-pinocchio/`               |
-| Four sub-agents: 82.2s to 71.2s wall time, 477,782 to 826,825 input tokens                           | `/writing/how-coding-agents-work/sub-agents/`                       |
-| ai-kit installs rules, skills and commands in any repo                                               | `/vetrina/ai-kit/`                                                  |
-| Six products, two shipped, one in beta, three on the way                                             | `/products/`                                                        |
-| A month of coding-agent work on DeepSeek: $41.58, against $878 to $7,486 at published frontier rates | Our own bill, posted on LinkedIn and X                              |
-| Go production code in six first-party projects                                                       | `fakedata`, `db-diff`, `kube-shield`, `bookmarks`, `lasagna`, `hub` |
-| Kotlin Multiplatform shipping Android, iOS and Windows from one codebase                             | `/products/guido/`                                                  |
-| TypeScript in a published npm CLI and in this site                                                   | `/vetrina/ai-kit/`                                                  |
-| OpenTofu, k3s and Nix running our own machines                                                       | our infrastructure repo, not public: say it, do not link it         |
-| A query tuned from 444MB read to 28MB                                                                | `/writing/tuning-slow-postgres-queries-with-fakedata-pro/`          |
+| Claim                                                                                                | Source                                                                          |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Ten open-source coding agents read through the same five components                                  | `/writing/how-coding-agents-work/a-comparative-analysis/`                       |
+| A coding agent built in five versions: loop, tools, permissions, compaction, sessions                | `/writing/how-coding-agents-work/building-pinocchio/`                           |
+| Four sub-agents: 82.2s to 71.2s wall time, 477,782 to 826,825 input tokens                           | `/writing/how-coding-agents-work/sub-agents/`                                   |
+| ai-kit installs rules, skills and commands in any repo                                               | `/vetrina/ai-kit/`                                                              |
+| Seven products, four shipped, one in beta, two on the way                                            | `/products/`                                                                    |
+| A month of coding-agent work on DeepSeek: $41.58, against $878 to $7,486 at published frontier rates | Our own bill, posted on LinkedIn and X                                          |
+| Go production code in seven first-party projects                                                     | `fakedata`, `db-diff`, `kube-shield`, `bookmarks`, `lasagna`, `hub`, `db-slice` |
+| Kotlin Multiplatform shipping Android, iOS and Windows from one codebase                             | `/products/guido/`                                                              |
+| TypeScript in a published npm CLI and in this site                                                   | `/vetrina/ai-kit/`                                                              |
+| OpenTofu, k3s and Nix running our own machines                                                       | our infrastructure repo, not public: say it, do not link it                     |
+| A query tuned from 444MB read to 28MB                                                                | `/writing/tuning-slow-postgres-queries-with-fakedata-pro/`                      |
 
 A number without one of these behind it does not go on the page. If the proof
 is in a social post, the page says "our own bill" and does not link, because
