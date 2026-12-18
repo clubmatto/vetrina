@@ -8,6 +8,7 @@ topics:
   - db-slice
   - release
   - open-source
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/db-slice-v0-2-1-is-out.png
 ---
 
 ## Twitter
