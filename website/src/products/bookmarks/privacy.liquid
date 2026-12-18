@@ -3,7 +3,7 @@ layout: page.liquid
 title: Bookmarks Privacy policy
 description: Privacy policy for Bookmarks.
 display_title: Bookmarks Privacy policy
-last_updated: "2026-12-02"
+last_updated: "2026-12-18"
 ---
 <div class="ds-prose">
   <p>Last updated: {{ last_updated | formatDate }}</p>
@@ -11,6 +11,11 @@ last_updated: "2026-12-02"
   <p>
     Bookmarks is a hosted bookmark manager. Your links live on our servers, tied to your Club Matto account, so this
     policy covers both the web app and the browser extension. Club Matto is the data controller for that data.
+  </p>
+
+  <p>
+    For a shorter explanation of what the service and extension can see, see
+    <a href="https://bookmarks.matto.club/help/privacy">What Bookmarks can see</a>.
   </p>
 
   <h2>Information we collect</h2>
@@ -30,7 +35,8 @@ last_updated: "2026-12-02"
 
   <p>
     <strong>Nothing else.</strong> The app does not collect analytics, advertising identifiers, or location data. Our
-    application logs record the path, method, status, and duration of a request, not your IP address or user agent.
+    application logs record the request path, method, status, duration, and server errors. A tag you browse is part of
+    the request path and can appear in a log. Application logs do not record your IP address or user agent.
   </p>
 
   <h2>Browser extension</h2>
@@ -49,8 +55,11 @@ last_updated: "2026-12-02"
   </p>
 
   <p>
-    The extension asks only for the <code>tabs</code> and <code>storage</code> permissions, and it can talk only to
-    bookmarks.matto.club and hub.matto.club.
+    The extension asks for the <code>tabs</code> and <code>storage</code> permissions, plus Chrome's
+    <code>offscreen</code> permission to read the browser's light or dark preference for its toolbar icon. That hidden
+    document reads only the colour-scheme setting and holds no page contents. Its host permissions let it contact only
+    bookmarks.matto.club and hub.matto.club. A content script runs only on <code>/auth/extension</code> on
+    bookmarks.matto.club, to receive the sign-in code.
   </p>
 
   <h2>Cookies and local storage</h2>
@@ -107,12 +116,30 @@ last_updated: "2026-12-02"
 
   <p>We keep your bookmarks until you delete them or close your account.</p>
 
+  <p>
+    We keep daily database base backups and a continuous archive of write-ahead logs for point-in-time recovery in
+    Cloudflare R2 in the European Union for seven days. Backups contain the same bookmark data. A deleted bookmark
+    disappears from the live database immediately, but it can remain in an older backup until that backup falls out of
+    the seven-day window.
+  </p>
+
   <h2>Security</h2>
 
   <p>
-    We serve Bookmarks over HTTPS, scope every query to the signed-in account, and keep session cookies out of reach of
-    JavaScript. No service is perfectly secure, but we do not store passwords, and signing out revokes the session
-    token.
+    Traffic between your browser and Bookmarks uses HTTPS. We scope every query to the signed-in account, keep session
+    cookies out of reach of JavaScript, do not store passwords, and signing out revokes the session token.
+  </p>
+
+  <p>
+    Bookmarks is not end-to-end encrypted. Your titles, URLs, tags, and read state are ordinary rows in our PostgreSQL
+    database, so the service can read them to list, search, and render your library. We do not add application-level
+    encryption at rest: someone with the production database credentials or a database backup can read that data.
+  </p>
+
+  <p>
+    Access to production is limited to the service operator. Sign-in checks between the Bookmarks server and Club Matto
+    stay on our private cluster network; that internal hop uses plain HTTP and carries a sign-in token, not bookmark
+    content. No service is perfectly secure, and we do not store passwords.
   </p>
 
   <h2>Your rights</h2>
