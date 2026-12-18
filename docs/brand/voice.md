@@ -52,7 +52,8 @@ Do not use emoji in every line. Do not use emoji to replace a claim.
 ## Calls to action
 
 - Articles: `Read it here: <url>`
-- Products: `Check it out: <url>`, or the product name plus the URL.
+- Products: `Check it out: <url>`, or the product name plus the URL. The URL is
+  the product page, never the README, unless the piece is about the docs.
 - Installs: `Install: <command>`
 - X: a bare URL on its own line.
 - LinkedIn: one link at the end.

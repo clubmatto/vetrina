@@ -67,6 +67,11 @@ should not.
 
 One primary action per piece. Do not stack links.
 
+Point the link at the product page, not a README or repository docs, unless the
+piece is about the documentation itself or the brief explicitly asks for it.
+A README is for someone who already knows the project; the product page is
+where a prospect can act.
+
 | Channel      | Close with                                     |
 | ------------ | ---------------------------------------------- |
 | LinkedIn     | `Read it here: <url>` or `Check it out: <url>` |
