@@ -29,7 +29,7 @@ The earlier ~20s load was Docker Desktop amplifying 2,000 INSERT round trips. On
 
 The benchmark also checks exact event and account counts, one tenant, no orphans, and no rows from the other tenant. Both halves ran against native PostgreSQL 17 on the same machine; a remote source or target still pays network time.
 
-https://github.com/clubmatto/vetrina/blob/main/db-slice/bench/README.md
+https://matto.club/products/db-slice/
 
 ## LinkedIn
 
@@ -41,4 +41,4 @@ The earlier ~20s load was Docker Desktop amplifying 2,000 INSERT round trips. Wi
 
 The benchmark also verifies the result: exact event and account counts, one tenant, no orphans, and no rows from the other tenant. Both halves ran against native PostgreSQL 17 on the same machine. A remote source pays network time per page; a remote target receives one COPY per table instead of one INSERT per 500 rows. Compare the bundle with a compressed pg_dump of the same rows, not an uncompressed archive.
 
-Read it here: https://github.com/clubmatto/vetrina/blob/main/db-slice/bench/README.md
+Check it out: https://matto.club/products/db-slice/
