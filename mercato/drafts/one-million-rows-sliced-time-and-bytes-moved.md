@@ -8,6 +8,7 @@ topics:
   - db-slice
   - we-measured
   - open-source
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/one-million-rows-sliced-time-and-bytes-moved.png
 ---
 
 ## Twitter
