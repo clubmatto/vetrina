@@ -9,6 +9,7 @@ topics:
   - launch
   - open-source
   - reshare
+image: https://github.com/clubmatto/vetrina/blob/main/whatsmylocalai/src/assets/og.png
 ---
 
 ## Twitter

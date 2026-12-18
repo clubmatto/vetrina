@@ -6,6 +6,7 @@ publish_date: 2026-12-21
 topics:
   - db-slice
   - reshare
+image: https://github.com/clubmatto/vetrina/blob/main/assets/vhs/db-slice/basic-light.png
 ---
 
 ## Twitter

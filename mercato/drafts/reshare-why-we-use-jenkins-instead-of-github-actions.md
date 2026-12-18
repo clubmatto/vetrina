@@ -3,11 +3,11 @@ title: "Reshare: Why we use Jenkins instead of GitHub Actions"
 platforms:
   - twitter
   - linkedin
-publish_date: 2027-01-08
 topics:
   - clubmatto
   - how-we-work
   - reshare
+image: https://github.com/clubmatto/vetrina/blob/main/website/src/assets/writing/why-we-use-jenkins-instead-of-github-actions.png
 ---
 
 ## Twitter

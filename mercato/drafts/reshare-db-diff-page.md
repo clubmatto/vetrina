@@ -6,6 +6,7 @@ publish_date: 2026-12-25
 topics:
   - db-diff
   - reshare
+image: https://github.com/clubmatto/vetrina/blob/main/assets/vhs/db-diff/pro-cross-engine-light.png
 ---
 
 ## Twitter

@@ -7,6 +7,7 @@ publish_date: 2026-12-27
 topics:
   - clubmatto
   - reshare
+image: https://github.com/clubmatto/vetrina/blob/main/assets/banners/x-banner.png
 ---
 
 ## Twitter

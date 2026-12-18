@@ -6,6 +6,7 @@ publish_date: 2026-12-26
 topics:
   - agents
   - reshare
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/how-large-language-models-work-review.jpg
 ---
 
 ## Twitter

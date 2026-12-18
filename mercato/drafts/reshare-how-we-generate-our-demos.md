@@ -9,6 +9,7 @@ topics:
   - open-source
   - reshare
   - how-we-work
+image: https://github.com/clubmatto/vetrina/blob/main/website/src/assets/writing/demo-light.gif
 ---
 
 ## Twitter
