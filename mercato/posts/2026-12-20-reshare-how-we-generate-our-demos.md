@@ -3,7 +3,6 @@ title: "Reshare: How we generate our demos"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-20
 topics:
   - vetrina
   - vhs

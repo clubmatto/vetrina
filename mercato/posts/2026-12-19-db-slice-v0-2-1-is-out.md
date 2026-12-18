@@ -3,7 +3,6 @@ title: "DB Slice v0.2.1 is out"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-19
 topics:
   - db-slice
   - release
