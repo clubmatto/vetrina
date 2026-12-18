@@ -3,7 +3,6 @@ title: "One million rows sliced: time and bytes moved"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-18
 topics:
   - db-slice
   - we-measured
