@@ -8,6 +8,7 @@ topics:
   - clubmatto
   - how-we-work
   - retrospective
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/our-end-of-year-project-retrospective-format.png
 ---
 
 ## Twitter

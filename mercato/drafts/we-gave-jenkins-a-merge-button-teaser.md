@@ -9,6 +9,7 @@ topics:
   - shipped
   - ci
   - jenkins
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/we-gave-jenkins-a-merge-button-teaser.png
 ---
 
 ## Twitter

@@ -7,6 +7,7 @@ publish_date: 2026-12-30
 topics:
   - db-diff
   - floats
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/three-databases-one-float-three-answers.png
 ---
 
 ## Twitter
