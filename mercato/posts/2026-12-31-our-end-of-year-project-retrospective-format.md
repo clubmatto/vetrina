@@ -3,7 +3,6 @@ title: "Our end-of-year project retrospective format"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-31
 topics:
   - clubmatto
   - how-we-work
@@ -27,11 +26,7 @@ The list is wider than our products: it includes What's my local AI? and AI Kit,
 
 ### 4
 
-We started this because a portfolio that only gets attention when something ships hides the quiet projects. One annual review puts them in the same light.
-
-### 5
-
-The result is not a scorecard. It is a short, honest map of where we are.
+The result is not a scorecard. It is a short, honest map of where we are and we hope it'll help us get better in 2027. See you there!
 
 ## LinkedIn
 
@@ -41,6 +36,4 @@ Every product and open-source project gets one row: what it is, what changed in 
 
 The list is wider than our products. It includes What's my local AI? and AI Kit, alongside Guido, FakeData, Bookmarks, DB Diff, DB Slice, Matto Bar, and Kube Shield. Some are new. Some have been around for most of the year. They should all be looked at together.
 
-We started this because a portfolio that only gets attention when something ships hides the quiet projects. One annual review puts them in the same light.
-
-The result is not a scorecard. It is a short, honest map of where we are.
+The result is not a scorecard. It is a short, honest map of where we are and we hope it'll help us get better in 2027. See you there!
