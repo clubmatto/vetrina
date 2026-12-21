@@ -14,7 +14,7 @@ topics:
 
 ### 1
 
-llama.cpp gives you a model, a context and a sampler. It does not give you a server. We built the missing six parts in Geppetto: the loop, the stream, the cancel, one slot, the gate, and the ledger.
+llama.cpp gives you a model, a context and a sampler. It does not give you a server. We built the missing six parts in Geppetto: the loop, the stream, the hangup, one slot, the gate, and the ledger.
 
 ### 2
 
@@ -34,7 +34,7 @@ Not the weights. The shape around them. Read the build: https://matto.club/writi
 
 ## LinkedIn
 
-llama.cpp gives you a model, a context and a sampler. It does not give you a server. We built the missing six parts in Geppetto: the loop, the stream, the cancel, one slot, the gate, and the ledger.
+llama.cpp gives you a model, a context and a sampler. It does not give you a server. We built the missing six parts in Geppetto: the loop, the stream, the hangup, one slot, the gate, and the ledger.
 
 We called llama.cpp from Go through yzma instead of running llama-server, so every decision stays in our code. We wrote the inference loop first: the GGUF's chat template (with Qwen3's thinking off), tokenization, prefill, greedy sampling, stopping at end. Then came streaming, cancellation, one slot for the shared context, a bounded wait, and a ledger.
 

@@ -1,6 +1,6 @@
 ---
 title: "Building Geppetto, a model server in six parts"
-description: "A model is a file, and a file cannot answer HTTP. We call llama.cpp from Go and build the server around it: the loop, the stream, the cancel, one slot, a gate, and a ledger."
+description: "A model is a file, and a file cannot answer HTTP. We call llama.cpp from Go and build the server around it: the loop, the stream, the hangup, one slot, a gate, and a ledger."
 date: 2026-12-22
 draft: true
 tags:
@@ -13,33 +13,31 @@ In the first post of [Scaling AI](/writing/scaling-ai/) we ended with a file and
 a question. Qwen3-0.6B was 604 MiB of weights, a tokenizer and a config. What
 program do you point at it?
 
-The practical answer is [llama.cpp](https://github.com/ggml-org/llama.cpp). It
-loads the weights, turns messages into the model's chat format, tokenizes the
-text, prefills the prompt, samples one token, and does it again until the model
-says stop. The project also ships `llama-server`, which puts an HTTP API in
-front of all that. You start it, send a message, and get an answer.
+One practical answer is [llama.cpp](https://github.com/ggml-org/llama.cpp). It
+loads the weights and runs the model. The project also ships `llama-server`,
+which puts an HTTP API in front of all that. You start it, send a message, and
+get an answer.
 
-That answers how to run a model. The question this post starts from is the next
-one: how do you serve a model over HTTP? `llama-server` is the shortest path,
-but it is a server someone else wrote. We want to know what a model server is
-made of, so we'll build this one ourselves. We call it **Geppetto**, the
-woodcarver from [Building
+Practical answers aren't always the best way to learn. The question this post
+starts from is the next one: how do you serve a model over HTTP? We want to
+know what a model server is made of, so we'll build this one ourselves. We call
+it **Geppetto**, the woodcarver from [Building
 Pinocchio](/writing/how-coding-agents-work/building-pinocchio/). The model is
-the wood.
+the wood. Geppetto carves answers out of it for us.
 
 To have something real to build around, Geppetto gets one small job: turn a
 git diff into a commit message. People write commit messages all day, and a
 diff is ordinary text in and a short line of text out. It is useful enough to
 keep, and small enough that every part below sees the same 277-token prompt
-and the same 14-token answer. That last part matters: it is how the numbers
-compare.
+and the same 14-token answer. That is the constant the six parts are measured
+against: when a number changes, the only thing that changed is our code.
 
-The API is one route. `POST /v1/commit` takes a JSON body with one field,
-`diff`, and answers with a JSON object containing `message`. A missing diff or
-a diff that does not fit the context is a 400. If the model can't produce an
-answer, it is a 502. It listens on `127.0.0.1:8081`. That is the contract for
-the first part; streaming changes the shape of the response, and the ledger
-adds numbers to it, but the route and the request stay the same.
+Geppetto listens on `127.0.0.1:8081`. `POST /v1/commit` takes a JSON body with
+one field, `diff`, and answers with a JSON object containing `message`. A body
+without a diff is a 400, and so is a diff that does not fit the context. If the
+model can't produce an answer, it is a 502. That is the contract for the first
+part; later parts change the shape of the response, never the request. A call
+may look like this:
 
 ```text
 $ curl -s localhost:8081/v1/commit -H 'content-type: application/json' \
@@ -47,9 +45,9 @@ $ curl -s localhost:8081/v1/commit -H 'content-type: application/json' \
 {"message":"footnotes: Add footnote plugin to handle footnotes in markdown."}
 ```
 
-We'll build six parts. The first three make a single answer work: the loop,
-the stream, the cancel. The last three make it a service: one at a time, the
-gate, and the ledger.
+We'll build six parts. The first three make a single answer work: the loop, the
+stream, the hangup. The last three make it a service: one at a time, the gate,
+and the ledger.
 
 ## The loop
 
@@ -57,7 +55,7 @@ We reach llama.cpp through [yzma](https://github.com/hybridgroup/yzma), a Go
 binding that calls its C API. It uses purego, so there is no CGo and no second
 process. The program loads llama.cpp's shared libraries, the model and a
 context. The context is the workspace where a prompt is evaluated and its tokens
-are appended.
+are appended. Here's how it looks:
 
 {% codefile "writing/geppetto/loop/main.go" "engine" %}
 
@@ -92,13 +90,23 @@ stop after 64 tokens if the model has not said end.
 
 {% codefile "writing/geppetto/loop/main.go" "loop" %}
 
+This is the pipeline from [the first
+post](/writing/scaling-ai/#one-token-at-a-time), now as code: `Tokenize` is the
+tokenizer at work, the first `Decode` is the prefill pass, and every one-token
+`Decode` after that is a decode pass.
+
+![Prefill sends the whole prompt through in one pass. Decode sends one token at a time, and loops back for each new token.](/assets/writing/scaling-ai-phases.png)
+
 The caller never sees half a UTF-8 rune. A token can end in the middle of one,
 so the loop holds the incomplete tail until the next token finishes it.
 That is what `completePrefix` does. The only other branch is the stop token: it
 is sampled, it is counted, and it produces no text.
 
-The prompt is 277 tokens and the answer is 14: 13 pieces of text plus the end
-token. That message is the one in the curl response above.
+The message is 13 token pieces: `foot`, `notes`, `:`, ` Add`, ` footnote`,
+` plugin`, ` to`, ` handle`, ` foot`, `notes`, ` in`, ` markdown`, `.`. The
+loop counts one more, the end token it samples before stopping, so the prompt
+is 277 tokens and the answer is 14. That message is the one in the curl
+response above.
 
 The handler turns the loop into that contract. It decodes the body, calls the
 loop, glues the pieces together and writes one JSON object:
@@ -107,26 +115,29 @@ loop, glues the pieces together and writes one JSON object:
 
 One request, one answer. After a warm-up, a call takes 124 ms on this laptop,
 measured as the median of three. The caller gets nothing until all 14 tokens
-have been sampled. That is the first part. We have also sent exactly one
-request at a time, which we will come back to.
+have been sampled.
 
 ## The stream
 
 The loop has every token the moment it samples it. In the first part we hide
 that inside `emit` until the whole answer is ready. The caller waits 124 ms and
-then receives all 13 pieces of text at once.
+then receives all 13 pieces of text at once. Waiting for a whole answer is fine
+when it is short. For a longer one, the caller wants to see it as it's written.
+Streaming is how we give it to them.
 
-Now `emit` writes Server-Sent Events to the response and flushes each one. The
-loop does not change. Its `emit` callback was a `strings.Builder` before; it is
-now a small JSON event:
+The loop is the same. `emit`, which used to append to a `strings.Builder`, now
+writes a small JSON event and flushes it. The diff is all in the handler:
 
-{% codefile "writing/geppetto/stream/main.go" "handler" %}
+{% diff "writing/geppetto/loop/main.go" "writing/geppetto/stream/main.go" %}
 
-Three details make this work. The response is `text/event-stream`, every event
-is one `data: {"text":"foot"}\n\n` line pair, and `http.Flusher` is called after
-every event. Flushing is the part that turns buffered bytes into a response the
-caller can read now. `X-Accel-Buffering: no` tells a reverse proxy not to wait
-for the whole answer either.
+Nothing inside `generate` changes. Three things make the new handler work:
+
+1. The response is `text/event-stream`. Each event is a `data: {"text":"foot"}`
+   line followed by a blank line.
+2. `http.Flusher` is called after every event. Flushing is the part that turns
+   buffered bytes into a response the caller can read now.
+3. `X-Accel-Buffering: no` tells a reverse proxy not to wait for the whole
+   answer either.
 
 The first piece reaches the caller at 60 ms. The last arrives at 133 ms, about
 where the blocking call ended. We send 13 text events and then `data: [DONE]`.
@@ -136,7 +147,19 @@ Streaming buys 64 ms on the first token. It costs a few milliseconds at the
 end. On a larger model the wait before the first token is longer, and so is the
 gap between holding a completed answer and letting the caller read it.
 
-## The cancel
+Here is the same request against both builds. Times are milliseconds since the
+request was sent. The clip is one run; the numbers above are medians.
+
+<div class="ds-terminal__body ds-terminal__gif">
+  <video autoplay loop muted playsinline class="theme-light" aria-label="Blocking and streaming Geppetto requests, with the time each piece of the answer arrives">
+    <source src="/assets/vhs/geppetto/timing-light.mp4" type="video/mp4">
+  </video>
+  <video autoplay loop muted playsinline class="theme-dark" aria-label="Blocking and streaming Geppetto requests, with the time each piece of the answer arrives">
+    <source src="/assets/vhs/geppetto/timing-dark.mp4" type="video/mp4">
+  </video>
+</div>
+
+## The hangup
 
 A stream also gives the caller a way out. Say a client reads five events and
 closes the connection. The stream version never looks at the request context.
@@ -154,11 +177,11 @@ After the change, the same client (five events, then close) left a log line
 saying `client left: prompt=277 sampled=5`. The loop checked the context before
 sampling token six. In four runs it sampled exactly five.
 
-The check is cooperative. It happens at the top of an iteration, so a `Decode`
-already in progress finishes first. On this model a token takes a few
-milliseconds. On a slower model the stop waits for the current token. A cancel
-during the prompt's prefill waits for the prefill too: our check runs in Go, so
-it cannot interrupt a `Decode` already inside llama.cpp.
+The check runs between steps, not inside one. A `Decode` already in progress has
+to finish before the loop notices the context is canceled. On this model that
+takes a few milliseconds. On a slower model the stop waits for the current
+token, and a cancel during the prompt's prefill waits for the prefill too: the
+check runs in Go, so it cannot interrupt a `Decode` already inside llama.cpp.
 
 Five tokens were already on the wire. The loop stopped before a sixth: the
 whole loop is in the same process, and the check is right before the next
@@ -166,16 +189,19 @@ whole loop is in the same process, and the check is right before the next
 
 ## One at a time
 
-We have been sending one request at a time. `net/http` does not. It runs every
-request in its own goroutine, and a `llama.Context` is not safe for concurrent
-use. Two requests would decode into the same KV cache, clear each other's
-state and read each other's counters. llama.cpp does not put a lock in front of
-that for us.
+So far we have only handled one request at a time. `net/http` does not work
+that way: it starts a goroutine for every request. Two handlers can then call
+`Decode` on the same `llama.Context`. That context is not safe for concurrent
+use. The two requests would write the same KV cache, clear each other's state
+and read each other's counters. llama.cpp does not put a lock in front of that
+for us.
 
-The fix is a slot. A buffered channel with room for one is a semaphore. A
-request enters by sending to it, and the handler defers the receive that lets
-the next one in. The `select` also takes the request context, so a caller who
-leaves while waiting can get out without ever taking the slot.
+We have to enforce one caller at a time. Rejecting the second request would be
+wrong: nothing is wrong with it, it just arrived while the context was busy.
+It should wait. A buffered channel with room for one is the slot. A request
+enters by sending to it, and the handler defers the receive that lets the next
+one in. The `select` also takes the request context, so a caller who leaves
+while waiting can get out without ever taking the slot.
 
 {% diff "writing/geppetto/cancel/main.go" "writing/geppetto/queue/main.go" %}
 
@@ -190,9 +216,11 @@ slot fixed the context; it did nothing about the wait.
 
 ## The gate
 
-We put an edge on the queue. A request waits at most one second for the slot.
-If the timer wins, the server writes `429 Too Many Requests` with
-`Retry-After: 1` and leaves the line.
+Without a limit, the queue is a promise to wait. The slowest of our sixteen
+callers waits 2.2 seconds before hearing anything. We would rather tell them
+the server is busy while they can still retry. So we put an edge on the queue:
+a request waits at most one second for the slot. If the timer wins, the server
+writes `429 Too Many Requests` with `Retry-After: 1` and leaves the line.
 
 {% diff "writing/geppetto/queue/main.go" "writing/geppetto/gate/main.go" %}
 
@@ -287,8 +315,8 @@ its own problem.
 
 [^template]:
     Qwen3's [model card](https://huggingface.co/Qwen/Qwen3-0.6B) documents the
-    thinking mode and the `enable_thinking` switch. The template the server
-    we actually apply is the one stored in the GGUF. yzma's
+    thinking mode and the `enable_thinking` switch. The template we actually
+    apply is the one stored in the GGUF. yzma's
     `llama.ChatApplyTemplate` is a heuristic helper that recognizes built-in
     formats, not a Jinja renderer; `yzma/pkg/template` is the path that renders
     the template from the GGUF.

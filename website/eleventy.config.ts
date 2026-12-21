@@ -156,6 +156,9 @@ export default function (eleventyConfig: EleventyConfig) {
     "../assets/vhs/ai-kit/*.mp4": "assets/vhs/ai-kit",
   });
   eleventyConfig.addPassthroughCopy({
+    "../assets/vhs/geppetto/*.mp4": "assets/vhs/geppetto",
+  });
+  eleventyConfig.addPassthroughCopy({
     "src/assets/writing": "assets/writing",
   });
   eleventyConfig.addPassthroughCopy({
