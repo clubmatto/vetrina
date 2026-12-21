@@ -3,7 +3,6 @@ title: "Reshare the DB Diff product page"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-25
 topics:
   - db-diff
   - reshare

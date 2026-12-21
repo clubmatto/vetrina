@@ -3,7 +3,6 @@ title: "\"We read 10 agents so you don't have to\" — where they all agree"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-24
 topics:
   - agents
   - we-measured

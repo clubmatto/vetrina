@@ -3,7 +3,6 @@ title: "Year-end note from the bottega"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-27
 topics:
   - clubmatto
   - reshare

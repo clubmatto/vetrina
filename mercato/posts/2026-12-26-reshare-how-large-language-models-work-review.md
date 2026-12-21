@@ -3,7 +3,6 @@ title: "Reshare the review of How Large Language Models work"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-26
 topics:
   - agents
   - reshare
