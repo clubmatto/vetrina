@@ -14,19 +14,19 @@ topics:
 
 ### 1
 
-An inference engine already answers, streams, queues, and reports metrics. The layer it leaves to you is the contract: what a request is, when a caller hears from you, and what you count.
+llama.cpp gives you a model, a context and a sampler. It does not give you a server. We built the missing six parts in Geppetto: the loop, the stream, the cancel, one slot, the gate, and the ledger.
 
 ### 2
 
-We built that layer five times in Geppetto. v1: the contract. v2: the stream. v3: the cancel. v4: the gate. v5: the ledger.
+We called llama.cpp from Go through yzma instead of running llama-server, so every decision stays in our code. The loop applies the GGUF's chat template, tokenizes, prefills, samples, stops at end.
 
 ### 3
 
-Same model throughout. v1 took 170ms. v2 put the first token on screen at 90ms. v3 stopped a canceled request at 7 tokens instead of 14.
+A warm call took 124ms; the first streamed piece arrived at 60ms. A caller who hangs up after five tokens stops the loop at five instead of fourteen.
 
 ### 4
 
-v4 answered 6 of 16 requests and returned 429 to the rest in under a second. v5 turned every request into prompt tokens, completion tokens, ttft, and total time.
+One llama.Context is not safe for concurrent requests. A one-slot queue answered all 16 (median 1.15s, slowest 2.2s). A one-second wait answered 8, returned 429 to 8, and priced the burst at 2,216 prompt and 112 output tokens.
 
 ### 5
 
@@ -34,12 +34,12 @@ Not the weights. The shape around them. Read the build: https://matto.club/writi
 
 ## LinkedIn
 
-An inference engine already answers, streams, queues, and reports metrics. The layer it leaves to you is the contract: what a request is, what a good answer looks like, when a caller hears from you, and what you count.
+llama.cpp gives you a model, a context and a sampler. It does not give you a server. We built the missing six parts in Geppetto: the loop, the stream, the cancel, one slot, the gate, and the ledger.
 
-We built that layer five times in Geppetto. v1 made one request and one response into a type and a prompt. v2 streamed the tokens. v3 stopped when the caller hung up. v4 let one request through at a time, with a one-second wait and a 429 for everyone else. v5 counted tokens and time.
+We called llama.cpp from Go through yzma instead of running llama-server, so every decision stays in our code. We wrote the inference loop first: the GGUF's chat template (with Qwen3's thinking off), tokenization, prefill, greedy sampling, stopping at end. Then came streaming, cancellation, one slot for the shared context, a bounded wait, and a ledger.
 
-The engine stayed the same. The contract around it is the service.
+On Qwen3-0.6B, a warm call took 124ms and the first streamed piece arrived at 60ms. A client that hung up after five tokens stopped the loop at five instead of fourteen. Sixteen concurrent requests took a median 1.15s with a one-slot queue. A one-second wait answered eight and returned 429 to eight. The ledger recorded 2,216 prompt tokens, 112 completion tokens, and 576ms average to first token across those eight.
 
-At 16 simultaneous requests, six got an answer and ten got a 429. A canceled request stopped at seven tokens instead of fourteen. A warm request took 170ms; the first streamed token arrived at 90ms.
+The engine stayed the same. The server around it is ours.
 
 Read the build: https://matto.club/writing/scaling-ai/building-geppetto/
