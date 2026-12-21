@@ -3,7 +3,6 @@ title: "Three databases, one float, three answers"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-30
 topics:
   - db-diff
   - floats

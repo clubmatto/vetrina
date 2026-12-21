@@ -3,7 +3,6 @@ title: "We gave Jenkins a merge button (teaser)"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-28
 topics:
   - clubmatto
   - shipped

@@ -3,7 +3,6 @@ title: "The two posts people actually read this year"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-29
 topics:
   - clubmatto
   - blog
