@@ -3,7 +3,6 @@ title: "Reshare the DB Slice product page"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-21
 topics:
   - db-slice
   - reshare
