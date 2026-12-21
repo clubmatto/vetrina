@@ -19,16 +19,33 @@ text, prefills the prompt, samples one token, and does it again until the model
 says stop. The project also ships `llama-server`, which puts an HTTP API in
 front of all that. You start it, send a message, and get an answer.
 
-That is the shortest way to put a model behind an endpoint. It is also a server
-someone else wrote. We want to know what a model server is made of, so we build
-this one ourselves. We call it **Geppetto**, the woodcarver from [Building
+That answers how to run a model. The question this post starts from is the next
+one: how do you serve a model over HTTP? `llama-server` is the shortest path,
+but it is a server someone else wrote. We want to know what a model server is
+made of, so we'll build this one ourselves. We call it **Geppetto**, the
+woodcarver from [Building
 Pinocchio](/writing/how-coding-agents-work/building-pinocchio/). The model is
 the wood.
 
-Geppetto has one job: turn a git diff into a commit message. It has one
-endpoint, `POST /v1/commit`. The job is deliberately small. Every part below
-sees the same 277-token prompt and the same 14-token answer, so the numbers
+To have something real to build around, Geppetto gets one small job: turn a
+git diff into a commit message. People write commit messages all day, and a
+diff is ordinary text in and a short line of text out. It is useful enough to
+keep, and small enough that every part below sees the same 277-token prompt
+and the same 14-token answer. That last part matters: it is how the numbers
 compare.
+
+The API is one route. `POST /v1/commit` takes a JSON body with one field,
+`diff`, and answers with a JSON object containing `message`. A missing diff or
+a diff that does not fit the context is a 400. If the model can't produce an
+answer, it is a 502. It listens on `127.0.0.1:8081`. That is the contract for
+the first part; streaming changes the shape of the response, and the ledger
+adds numbers to it, but the route and the request stay the same.
+
+```text
+$ curl -s localhost:8081/v1/commit -H 'content-type: application/json' \
+    --data-binary @commit.json
+{"message":"footnotes: Add footnote plugin to handle footnotes in markdown."}
+```
 
 We'll build six parts. The first three make a single answer work: the loop,
 the stream, the cancel. The last three make it a service: one at a time, the
@@ -81,17 +98,10 @@ That is what `completePrefix` does. The only other branch is the stop token: it
 is sampled, it is counted, and it produces no text.
 
 The prompt is 277 tokens and the answer is 14: 13 pieces of text plus the end
-token. The message is:
+token. That message is the one in the curl response above.
 
-```text
-$ curl -s localhost:8081/v1/commit -H 'content-type: application/json' \
-    --data-binary @commit.json
-{"message":"footnotes: Add footnote plugin to handle footnotes in markdown."}
-```
-
-The handler is the contract. A wrong body is a 400. A diff that does not fit
-in the context is a 400. A model error is a 502. Then it calls the loop, glues
-the pieces together and writes one JSON object:
+The handler turns the loop into that contract. It decodes the body, calls the
+loop, glues the pieces together and writes one JSON object:
 
 {% codefile "writing/geppetto/loop/main.go" "handler" %}
 
