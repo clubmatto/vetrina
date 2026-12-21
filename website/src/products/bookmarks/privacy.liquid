@@ -3,7 +3,7 @@ layout: page.liquid
 title: Bookmarks Privacy policy
 description: Privacy policy for Bookmarks.
 display_title: Bookmarks Privacy policy
-last_updated: "2026-12-18"
+last_updated: "2026-12-21"
 ---
 <div class="ds-prose">
   <p>Last updated: {{ last_updated | formatDate }}</p>
@@ -34,9 +34,10 @@ last_updated: "2026-12-18"
   </p>
 
   <p>
-    <strong>Nothing else.</strong> The app does not collect analytics, advertising identifiers, or location data. Our
-    application logs record the request path, method, status, duration, and server errors. A tag you browse is part of
-    the request path and can appear in a log. Application logs do not record your IP address or user agent.
+    <strong>Nothing else.</strong> We do not use advertising identifiers or ask your browser for location data. The
+    public pages use traccia, our own cookieless pageview analytics, described below. Our application logs record the
+    request path, method, status, duration, and server errors. A tag you browse is part of the request path and can
+    appear in a log. Application logs do not record your IP address or user agent.
   </p>
 
   <h2>Browser extension</h2>
@@ -83,8 +84,19 @@ last_updated: "2026-12-18"
   </p>
 
   <p>
-    There are no advertising, analytics, or tracking cookies. Cloudflare, our CDN provider, and our hosting provider
-    process connection data such as your IP address to deliver the site and protect it from abuse.
+    There are no advertising, analytics, or tracking cookies. Traccia sets no cookies at all. Cloudflare, our CDN
+    provider, and our hosting provider process connection data such as your IP address to deliver the site and protect
+    it from abuse.
+  </p>
+
+  <h2>Analytics</h2>
+
+  <p>
+    The public pages at bookmarks.matto.club use traccia, our own self-hosted analytics, to count page views. It records
+    the page URL, title, referrer, UTM parameters, browser, operating system, device type, language, timezone, screen
+    and viewport size, and the country supplied by Cloudflare. It sets no cookies and keeps no persistent visitor
+    identifier. It hashes the IP address and user agent with a random salt that rotates daily; the raw IP address is not
+    stored. We use this data only to understand how the site is used. No third-party analytics services are used.
   </p>
 
   <h2>How we use your information</h2>

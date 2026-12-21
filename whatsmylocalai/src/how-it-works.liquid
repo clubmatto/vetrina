@@ -7,7 +7,10 @@ specRail: true
 <main id="main" class="page">
   <header class="page-head">
     <h1 class="page-title ds-text-gradient ds-text-gradient--animated">How it works</h1>
-    <p class="page-sub">Everything runs in your browser. Nothing about your machine is uploaded.</p>
+    <p class="page-sub">
+      Everything runs in your browser. The hardware scan stays on your machine; we count page views with cookieless
+      analytics.
+    </p>
   </header>
 
   <section class="how-section">
@@ -45,6 +48,13 @@ specRail: true
       Model data comes from models.dev and the Auxot model registry, refreshed by a weekly job. GPU bandwidth comes from
       GPU Ark. Apple bandwidth is curated from Apple's spec pages. The <a href="/credits/">credits</a> page lists the
       sources.
+    </p>
+
+    <h2>Analytics</h2>
+    <p>
+      We count page views on this site with traccia, our own self-hosted analytics. It sets no cookies and keeps no
+      persistent visitor identifier. It hashes the IP address and user agent with a random salt that rotates daily, so
+      the raw IP address is not stored. The hardware detection above stays in your browser and is never sent to us.
     </p>
   </section>
 

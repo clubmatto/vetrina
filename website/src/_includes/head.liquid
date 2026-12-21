@@ -162,4 +162,12 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="{{ "css/main.css" | asset }}">
+  {% if site.traccia %}
+    <script
+      defer
+      src="https://traccia.matto.club/t.js"
+      data-site="{{ site.traccia.site }}"
+      data-key="{{ site.traccia.key }}"
+    ></script>
+  {% endif %}
 </head>
