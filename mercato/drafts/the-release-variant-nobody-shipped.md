@@ -8,6 +8,7 @@ topics:
   - ci
   - gradle
   - we-measured
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/the-release-variant-nobody-shipped.png
 ---
 
 ## Twitter

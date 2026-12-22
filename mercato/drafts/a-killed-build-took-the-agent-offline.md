@@ -8,6 +8,7 @@ topics:
   - ci
   - gradle
   - we-measured
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/a-killed-build-took-the-agent-offline.png
 ---
 
 ## Twitter

@@ -8,6 +8,7 @@ topics:
   - clubmatto
   - shipped
   - 2026
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/what-we-shipped-in-2026-in-one-thread.png
 ---
 
 ## Twitter

@@ -8,6 +8,7 @@ topics:
   - clubmatto
   - origin-story
   - reshare
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/reshare-hello-world.png
 ---
 
 ## Twitter

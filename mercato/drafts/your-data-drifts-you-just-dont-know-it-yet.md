@@ -7,6 +7,7 @@ publish_date: 2027-01-02
 topics:
   - db-diff
   - take
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/your-data-drifts-you-just-dont-know-it-yet.png
 ---
 
 ## Twitter
