@@ -14,11 +14,11 @@ topics:
 
 ### 1
 
-llama.cpp gives you a model, a context and a sampler. It does not give you a server. We built the missing six parts in Geppetto: the loop, the stream, the hangup, one slot, the gate, and the ledger.
+llama.cpp gives you a model, a context and a sampler. It also ships llama-server. We built our own server around the library: Geppetto's loop, stream, hangup, one slot, gate, and ledger.
 
 ### 2
 
-We called llama.cpp from Go through yzma instead of running llama-server, so every decision stays in our code. The loop applies the GGUF's chat template, tokenizes, prefills, samples, stops at end.
+llama.cpp runs the model; a forward pass leaves a logit for every vocabulary token. We called the library from Go through yzma, not llama-server, and wrote the loop around it: template, tokenize, prefill, greedy sample, stop at end.
 
 ### 3
 
@@ -34,9 +34,9 @@ Not the weights. The shape around them. Read the build: https://matto.club/writi
 
 ## LinkedIn
 
-llama.cpp gives you a model, a context and a sampler. It does not give you a server. We built the missing six parts in Geppetto: the loop, the stream, the hangup, one slot, the gate, and the ledger.
+llama.cpp gives you the model computation and ships llama-server. We built the layer around the library: Geppetto's loop, the stream, the hangup, one slot, the gate, and the ledger.
 
-We called llama.cpp from Go through yzma instead of running llama-server, so every decision stays in our code. We wrote the inference loop first: the GGUF's chat template (with Qwen3's thinking off), tokenization, prefill, greedy sampling, stopping at end. Then came streaming, cancellation, one slot for the shared context, a bounded wait, and a ledger.
+We reach llama.cpp in process through yzma, a Go binding around its C API. llama.cpp runs the model: a forward pass applies the weights to the context and leaves a logit for every vocabulary token; a sampler picks one. Our code owns the loop around that: render the GGUF's chat template with Qwen3's thinking off, call the tokenizer, prefill, sample greedily, stop at end. Then came streaming, cancellation, one slot for the shared context, a bounded wait, and a ledger.
 
 On Qwen3-0.6B, a warm call took 124ms and the first streamed piece arrived at 60ms. A client that hung up after five tokens stopped the loop at five instead of fourteen. Sixteen concurrent requests took a median 1.15s with a one-slot queue. A one-second wait answered eight and returned 429 to eight. The ledger recorded 2,216 prompt tokens, 112 completion tokens, and 576ms average to first token across those eight.
 

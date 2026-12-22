@@ -14,11 +14,11 @@ topics:
 
 ### 1
 
-A model is a file. A file cannot answer HTTP. So we called llama.cpp from Go and built the rest ourselves: Geppetto, a model server that turns a git diff into a commit message.
+A model is a file. A file cannot answer HTTP. So we called llama.cpp as a library from Go and built the server around it: Geppetto, a model server that turns a git diff into a commit message.
 
 ### 2
 
-The loop is ours: apply the chat template, tokenize, prefill, sample greedily, stop at end. On Qwen3-0.6B it takes 277 prompt tokens and returns 14.
+The loop is ours. The model computation is llama.cpp's. We apply the chat template, tokenize, call Decode for a forward pass that leaves a logit per vocabulary token, sample greedily, stop at end. Qwen3-0.6B: 277 prompt tokens, 14 out.
 
 ### 3
 
@@ -40,11 +40,11 @@ Read the build: https://matto.club/writing/scaling-ai/building-geppetto/
 
 ## LinkedIn
 
-A model is a file. A file cannot answer HTTP. So we called llama.cpp from Go and built the rest ourselves: Geppetto, a model server that turns a git diff into a commit message.
+A model is a file. A file cannot answer HTTP. So we called llama.cpp as a library from Go and built the server around it: Geppetto, a model server that turns a git diff into a commit message.
 
-We used yzma to call llama.cpp in-process, so there is no llama-server and no second process. Our code owns the loop: render the GGUF's chat template with Qwen3's thinking off, tokenize the diff, prefill, sample greedily, stop at end. Around it we build a stream, a cancellation path, one context's single slot, a one-second admission gate, and a ledger for tokens and time.
+We used yzma to call llama.cpp in-process. No llama-server, no second process. llama.cpp runs the model: a forward pass applies the weights to the context and leaves a logit for every vocabulary token; a sampler picks one. Our code owns the loop around that: render the GGUF's chat template with Qwen3's thinking off, tokenize the diff, prefill, sample greedily, stop at end. Then come the stream, cancellation, one context's single slot, a one-second admission gate, and the ledger.
 
-On Qwen3-0.6B a warm call took 124ms; the first streamed piece arrived at 60ms. A client that left after five tokens stopped the loop at five instead of fourteen. A 16-request burst answered all sixteen in a median 1.15s (slowest 2.2s). With a one-second wait, eight answered and eight got a 429. The ledger then showed 2,216 prompt tokens, 112 completion tokens, and 576ms average to first token.
+On Qwen3-0.6B a warm call took 124ms; the first streamed piece arrived at 60ms. A client that left after five tokens stopped the loop at five instead of fourteen. A 16-request burst answered all sixteen (median 1.15s, slowest 2.2s). With a one-second wait, eight answered and eight got a 429. The ledger showed 2,216 prompt tokens, 112 completion tokens, and 576ms average to first token.
 
 The server is not a production system. It is the shape of one.
 
