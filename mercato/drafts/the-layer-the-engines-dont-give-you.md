@@ -8,6 +8,7 @@ topics:
   - ai
   - scaling-ai
   - inference
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/the-layer-the-engines-dont-give-you.png
 ---
 
 ## Twitter

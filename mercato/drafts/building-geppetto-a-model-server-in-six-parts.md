@@ -8,6 +8,7 @@ topics:
   - ai
   - scaling-ai
   - inference
+image: https://github.com/clubmatto/vetrina/blob/main/assets/posts/building-geppetto-a-model-server-in-six-parts.png
 ---
 
 ## Twitter
