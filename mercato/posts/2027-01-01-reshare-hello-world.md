@@ -3,7 +3,6 @@ title: "Reshare: Hello, world"
 platforms:
   - twitter
   - linkedin
-publish_date: 2027-01-01
 topics:
   - clubmatto
   - origin-story

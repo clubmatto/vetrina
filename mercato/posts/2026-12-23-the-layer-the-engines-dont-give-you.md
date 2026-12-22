@@ -3,7 +3,6 @@ title: "The layer the engines don't give you"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-23
 topics:
   - ai
   - scaling-ai

@@ -3,7 +3,6 @@ title: "Your data drifts; you just don't know it yet"
 platforms:
   - twitter
   - linkedin
-publish_date: 2027-01-02
 topics:
   - db-diff
   - take

@@ -3,7 +3,6 @@ title: "Building Geppetto, a model server in six parts"
 platforms:
   - twitter
   - linkedin
-publish_date: 2026-12-22
 topics:
   - ai
   - scaling-ai
