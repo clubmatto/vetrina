@@ -2,7 +2,6 @@
 title: "Building Geppetto, a model server in six parts"
 description: "A model is a file, and a file cannot answer HTTP. We call llama.cpp from Go and build the server around it: the loop, the stream, the hangup, one slot, a gate, and a ledger."
 date: 2026-12-22
-draft: true
 tags:
   - ai
   - inference
