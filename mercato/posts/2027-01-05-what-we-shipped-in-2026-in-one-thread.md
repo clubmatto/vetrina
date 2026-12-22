@@ -3,7 +3,6 @@ title: "What we shipped in 2026, in one thread"
 platforms:
   - twitter
   - linkedin
-publish_date: 2027-01-05
 topics:
   - clubmatto
   - shipped

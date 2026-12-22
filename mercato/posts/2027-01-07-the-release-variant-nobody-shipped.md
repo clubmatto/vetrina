@@ -3,7 +3,6 @@ title: "The release variant nobody shipped"
 platforms:
   - twitter
   - linkedin
-publish_date: 2027-01-07
 topics:
   - ci
   - gradle

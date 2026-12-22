@@ -3,7 +3,6 @@ title: "The build that never failed"
 platforms:
   - twitter
   - linkedin
-publish_date: 2027-01-08
 topics:
   - ci
   - gradle

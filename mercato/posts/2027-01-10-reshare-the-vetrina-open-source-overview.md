@@ -3,12 +3,11 @@ title: "Reshare the Vetrina open-source overview"
 platforms:
   - twitter
   - linkedin
-publish_date: 2027-01-10
 topics:
   - vetrina
   - open-source
   - reshare
-image: https://github.com/clubmatto/vetrina/blob/main/assets/logo.png
+image: https://github.com/clubmatto/vetrina/blob/main/assets/banners/x-banner.png
 ---
 
 ## Twitter

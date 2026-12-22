@@ -3,7 +3,6 @@ title: "Reshare the best-performing post of the year"
 platforms:
   - twitter
   - linkedin
-publish_date: 2027-01-09
 topics:
   - whatsmylocalai
   - launch

@@ -3,7 +3,6 @@ title: "Reshare the Pinocchio source, v1 to v5"
 platforms:
   - twitter
   - linkedin
-publish_date: 2027-01-04
 topics:
   - agents
   - reshare

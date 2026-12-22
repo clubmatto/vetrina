@@ -3,7 +3,6 @@ title: "Search latency over N bookmarks"
 platforms:
   - twitter
   - linkedin
-publish_date: 2027-01-03
 topics:
   - bookmarks
   - we-measured

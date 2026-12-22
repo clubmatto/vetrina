@@ -3,7 +3,6 @@ title: "A killed build took the agent offline"
 platforms:
   - twitter
   - linkedin
-publish_date: 2027-01-06
 topics:
   - ci
   - gradle
