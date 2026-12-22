@@ -54,6 +54,14 @@ A model file can't answer an HTTP request. To serve one, we turn a request into
 tokens, evaluate the prompt, then sample one token at a time and turn it back
 into text. That is the loop, and we want to write it ourselves.
 
+The model computation is the part we borrow. The weights are fixed numbers in
+the file. A **forward pass** applies them to the context and produces a
+**logit**, a score, for every token in the vocabulary. A sampler picks the next
+token from those scores. `llama.cpp` does that work, along with tokenization,
+the KV cache and the GPU kernels. Reimplementing it is a project of its own, not
+the serving layer this post is about. We call `llama.cpp` as a library and
+write the loop around it, rather than running `llama-server`.
+
 This is the pipeline from [the first
 post](/writing/scaling-ai/#one-token-at-a-time), now as code: `Tokenize` is the
 tokenizer at work, the first `Decode` is the prefill pass, and every one-token
@@ -61,8 +69,8 @@ tokenizer at work, the first `Decode` is the prefill pass, and every one-token
 
 ![Prefill sends the whole prompt through in one pass. Decode sends one token at a time, and loops back for each new token.](/assets/writing/scaling-ai-phases.png)
 
-We reach llama.cpp through [yzma](https://github.com/hybridgroup/yzma), a Go
-binding that calls its C API. It uses purego, so there is no CGo and no second
+We reach `llama.cpp` in process through [yzma](https://github.com/hybridgroup/yzma),
+a Go binding around its C API. It uses purego, so there is no CGo and no second
 process. The program loads llama.cpp's shared libraries, the model and a
 context. The context is the workspace where a prompt is evaluated and its tokens
 are appended. We start with one context, so there is one workspace and one
@@ -93,11 +101,13 @@ is state: the KV cache from the previous prompt lives in it. Lines 14 to 20 of
 the loop below fetch the memory and call `MemoryClear` before every request. Skip
 that and the last prompt's tokens are still in the workspace.
 
-We then hand the whole prompt to `llama.Decode`, and ask the sampler for one
-token. If it is the end-of-sequence token, we stop. If it is not, we turn it
-into bytes with `TokenToPiece`, emit them, feed the token back with `Decode`,
-and go again. Sampling is greedy, which is what temperature 0 would ask for. We
-stop after 64 tokens if the model has not said end.
+We then hand the whole prompt to `llama.Decode`. That is the forward pass: it
+runs the model over the prompt and leaves a logit for every token in the
+vocabulary. We ask the greedy sampler for the highest-scoring one, which is
+what temperature 0 would ask for. If it is the end-of-sequence token, we stop.
+If it is not, we turn it into bytes with `TokenToPiece`, emit them, feed the
+token back with `Decode`, and go again. We stop after 64 tokens if the model
+has not said end.
 
 {% codefile "writing/geppetto/loop/main.go" "loop" %}
 
