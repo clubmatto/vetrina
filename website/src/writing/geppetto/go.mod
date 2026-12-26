@@ -2,7 +2,7 @@ module geppetto
 
 go 1.27
 
-require github.com/hybridgroup/yzma v1.33.0
+require github.com/hybridgroup/yzma v1.36.0
 
 require (
 	github.com/ardanlabs/jinja v1.1.0 // indirect
